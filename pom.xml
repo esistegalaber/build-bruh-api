@@ -31,7 +31,7 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 
         <!-- MariaDB image used by the Testcontainers test database; override with -Dtest.mariadb.image=... -->
-        <test.mariadb.image>mariadb:10.10</test.mariadb.image>
+        <test.mariadb.image>mariadb:12.3</test.mariadb.image>
 
         <sonar.projectKey>esistegalaber_build-bruh-api</sonar.projectKey>
         <sonar.organization>esistegalaber</sonar.organization>

@@ -14,5 +14,5 @@ import org.testcontainers.utility.DockerImageName
 class TestDatabase {
     @ServiceConnection
     static final MariaDBContainer MARIADB = new MariaDBContainer(
-            DockerImageName.parse(System.getProperty('test.mariadb.image', 'mariadb:10.10')))
+            DockerImageName.parse(System.getProperty('test.mariadb.image', 'mariadb:12.3')))
 }
