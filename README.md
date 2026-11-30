@@ -106,11 +106,11 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests.
 
 ## Run locally
 
-The application needs a MariaDB database:
+The application needs a MariaDB database. Build Bruh is tested on MariaDB 12.3 LTS:
 
 ```shell
 docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh \
-  -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:10.10
+  -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:12.3
 
 ./mvnw spring-boot:run
 ```

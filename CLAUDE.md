@@ -22,13 +22,13 @@ SERVER_PORT=18080 ./mvnw verify      # when something else holds :8080 (the REST
 
 Maven needs **JDK 25 or newer** (`JAVA_HOME`); the Enforcer plugin stops the build on an older JDK. `.sdkmanrc` names the JDK for SDKMAN (`sdk env install`); bump its patch version now and then. CI builds with Temurin 25. Spock specs (Groovy 5, `spock-*-groovy-5.0`) in `src/test/groovy` are compiled by `gmavenplus-plugin`, and Surefire is configured to pick up both `*Spec` and `*Test` classes.
 
-**Tests start their own MariaDB with Testcontainers, so they need a running Docker daemon** and nothing else. `TestDatabase` (in `src/test/groovy`) holds one static `MariaDBContainer`, which both base specs pull in with `@ImportTestcontainers`. `@ServiceConnection` points the datasource at it, overriding `spring.datasource.*`. The image is set by the `test.mariadb.image` Maven property (default `mariadb:10.10`), which you can override with `-Dtest.mariadb.image=mariadb:11.4`.
+**Tests start their own MariaDB with Testcontainers, so they need a running Docker daemon** and nothing else. `TestDatabase` (in `src/test/groovy`) holds one static `MariaDBContainer`, which both base specs pull in with `@ImportTestcontainers`. `@ServiceConnection` points the datasource at it, overriding `spring.datasource.*`. The image is set by the `test.mariadb.image` Maven property (default `mariadb:12.3`), which you can override with `-Dtest.mariadb.image=mariadb:11.8`.
 
 **The app itself (`spring-boot:run`, the jar) still needs a real MariaDB.** `application.properties` expects `jdbc:mariadb://localhost:3306/build_bruh` with user/password/database all set to `build_bruh`. Start one with:
 
 ```bash
 docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh \
-  -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:10.10
+  -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:12.3
 ```
 
 (`setup-db.sh` does roughly the same but uses an inconsistent container name and a `build_bruh` docker network. Create that network first or use the command above.)
