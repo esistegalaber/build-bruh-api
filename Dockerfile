@@ -13,12 +13,12 @@ ARG VERSION
 # The cache mount keeps Maven's repository (and the wrapper's Maven) between builds without putting it in a layer
 RUN --mount=type=cache,target=/root/.m2 \
     ./mvnw -B -ntp package -DskipTests ${VERSION:+-Drevision=$VERSION} \
- && cp target/build-bro-api-*.jar application.jar \
+ && cp target/build-bruh-api-*.jar application.jar \
  && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 # Runtime stage: distroless Java 25, no shell, no package manager, JRE only. Pinned by digest; Dependabot updates it.
 FROM gcr.io/distroless/java25-debian13:nonroot@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde
-LABEL org.opencontainers.image.source="https://github.com/esistegalaber/build-bro-api" \
+LABEL org.opencontainers.image.source="https://github.com/esistegalaber/build-bruh-api" \
       org.opencontainers.image.description="Build Bruh REST API: builds, build sets, servers and deployments" \
       org.opencontainers.image.licenses="Apache-2.0"
 WORKDIR /app

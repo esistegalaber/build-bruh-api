@@ -11,10 +11,10 @@
     </parent>
 
     <groupId>com.egalaber</groupId>
-    <artifactId>build-bro-api</artifactId>
+    <artifactId>build-bruh-api</artifactId>
     <!-- Never bumped: release builds set the version from the git tag (-Drevision=X.Y.Z, #28) -->
     <version>${revision}</version>
-    <name>build-bro-api</name>
+    <name>build-bruh-api</name>
     <description>Build Bruh REST API</description>
 
     <properties>
@@ -33,7 +33,7 @@
         <!-- MariaDB image used by the Testcontainers test database; override with -Dtest.mariadb.image=... -->
         <test.mariadb.image>mariadb:10.10</test.mariadb.image>
 
-        <sonar.projectKey>esistegalaber_build-bro-api</sonar.projectKey>
+        <sonar.projectKey>esistegalaber_build-bruh-api</sonar.projectKey>
         <sonar.organization>esistegalaber</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
@@ -274,11 +274,11 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>${project.basedir}/src/main/resources/openapi/build-bro-api.yaml</inputSpec>
+                            <inputSpec>${project.basedir}/src/main/resources/openapi/build-bruh-api.yaml</inputSpec>
                             <generatorName>spring</generatorName>
                             <output>${project.build.directory}/generated-sources/openapi</output>
-                            <apiPackage>com.egalaber.buildbro.api.v1</apiPackage>
-                            <modelPackage>com.egalaber.buildbro.api.model</modelPackage>
+                            <apiPackage>com.egalaber.buildbruh.api.v1</apiPackage>
+                            <modelPackage>com.egalaber.buildbruh.api.model</modelPackage>
                             <generateSupportingFiles>false</generateSupportingFiles>
                             <generateApiTests>false</generateApiTests>
                             <generateApiDocumentation>false</generateApiDocumentation>
@@ -297,7 +297,7 @@
                                 <useBeanValidation>false</useBeanValidation>
                                 <!-- enums accept any case, e.g. sortDirection "desc" (the UI sends lowercase) -->
                                 <useEnumCaseInsensitive>true</useEnumCaseInsensitive>
-                                <!-- the docs are the contract itself (served at /openapi/build-bro-api.yaml), not annotations -->
+                                <!-- the docs are the contract itself (served at /openapi/build-bruh-api.yaml), not annotations -->
                                 <documentationProvider>none</documentationProvider>
                                 <annotationLibrary>none</annotationLibrary>
                                 <dateLibrary>java8</dateLibrary>

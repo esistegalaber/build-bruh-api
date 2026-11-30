@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 export REDOCLY_TELEMETRY=off
 export REDOCLY_SUPPRESS_UPDATE_NOTICE=true
 
-npx --yes @redocly/cli@2.82.0 build-docs src/main/resources/openapi/build-bro-api.yaml \
+npx --yes @redocly/cli@2.82.0 build-docs src/main/resources/openapi/build-bruh-api.yaml \
   --inlineBundle \
   --title "Build Bruh API" \
   --output target/openapi/redoc/index.html

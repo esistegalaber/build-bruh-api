@@ -1,5 +1,5 @@
 # Read Me First
-* The original package name 'com.egalaber.build-bro-api' is invalid and this project uses 'com.egalaber.buildbroapi' instead.
+* The original package name 'com.egalaber.build-bruh-api' is invalid and this project uses 'com.egalaber.buildbruhapi' instead.
 
 # Getting Started
 
