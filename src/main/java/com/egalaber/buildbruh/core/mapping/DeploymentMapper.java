@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IDeployment;
-import com.egalaber.buildbro.core.domain.Deployment;
+import com.egalaber.buildbruh.api.model.IDeployment;
+import com.egalaber.buildbruh.core.domain.Deployment;
 
 public class DeploymentMapper {
     private DeploymentMapper() {

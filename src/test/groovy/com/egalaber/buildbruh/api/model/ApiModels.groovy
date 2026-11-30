@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.api.model
+package com.egalaber.buildbruh.api.model
 
 import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation
 
@@ -10,7 +10,7 @@ import java.lang.reflect.RecordComponent
  * Omitted components are passed as {@code null} (the records turn null collections into empty ones).
  * Unknown keys fail fast, so a typo can't silently produce a half-empty model.
  *
- * Use with {@code import static com.egalaber.buildbro.api.model.ApiModels.*}
+ * Use with {@code import static com.egalaber.buildbruh.api.model.ApiModels.*}
  */
 final class ApiModels {
 

@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBuild;
-import com.egalaber.buildbro.core.domain.Build;
+import com.egalaber.buildbruh.api.model.IBuild;
+import com.egalaber.buildbruh.core.domain.Build;
 
 public class BuildMapper {
     private BuildMapper() {

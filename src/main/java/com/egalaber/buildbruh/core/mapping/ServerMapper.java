@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IServer;
-import com.egalaber.buildbro.core.domain.Server;
+import com.egalaber.buildbruh.api.model.IServer;
+import com.egalaber.buildbruh.core.domain.Server;
 
 public class ServerMapper {
     private ServerMapper() {

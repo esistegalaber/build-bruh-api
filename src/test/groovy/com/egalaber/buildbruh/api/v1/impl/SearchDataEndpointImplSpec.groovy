@@ -1,9 +1,9 @@
-package com.egalaber.buildbro.api.v1.impl
+package com.egalaber.buildbruh.api.v1.impl
 
-import com.egalaber.buildbro.api.BaseRestSpec
-import com.egalaber.buildbro.api.model.ISearchData
-import com.egalaber.buildbro.api.model.LabelStyle
-import com.egalaber.buildbro.api.model.LabelType
+import com.egalaber.buildbruh.api.BaseRestSpec
+import com.egalaber.buildbruh.api.model.ISearchData
+import com.egalaber.buildbruh.api.model.LabelStyle
+import com.egalaber.buildbruh.api.model.LabelType
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 

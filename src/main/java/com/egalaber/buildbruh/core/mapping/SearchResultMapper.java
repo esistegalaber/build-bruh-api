@@ -1,9 +1,9 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBuildSearchResult;
-import com.egalaber.buildbro.api.model.IDeploymentSearchResult;
-import com.egalaber.buildbro.core.domain.Build;
-import com.egalaber.buildbro.core.domain.Deployment;
+import com.egalaber.buildbruh.api.model.IBuildSearchResult;
+import com.egalaber.buildbruh.api.model.IDeploymentSearchResult;
+import com.egalaber.buildbruh.core.domain.Build;
+import com.egalaber.buildbruh.core.domain.Deployment;
 import org.springframework.data.domain.Page;
 
 public class SearchResultMapper {

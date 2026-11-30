@@ -1,12 +1,12 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.IBuild;
-import com.egalaber.buildbro.core.domain.Branch;
-import com.egalaber.buildbro.core.domain.Project;
-import com.egalaber.buildbro.core.repository.BranchRepository;
-import com.egalaber.buildbro.core.repository.BranchSpecs;
-import com.egalaber.buildbro.core.repository.ProjectRepository;
-import com.egalaber.buildbro.core.repository.ProjectSpecs;
+import com.egalaber.buildbruh.api.model.IBuild;
+import com.egalaber.buildbruh.core.domain.Branch;
+import com.egalaber.buildbruh.core.domain.Project;
+import com.egalaber.buildbruh.core.repository.BranchRepository;
+import com.egalaber.buildbruh.core.repository.BranchSpecs;
+import com.egalaber.buildbruh.core.repository.ProjectRepository;
+import com.egalaber.buildbruh.core.repository.ProjectSpecs;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

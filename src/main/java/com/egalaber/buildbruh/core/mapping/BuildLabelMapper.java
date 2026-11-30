@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBuildLabel;
-import com.egalaber.buildbro.core.domain.BuildLabel;
+import com.egalaber.buildbruh.api.model.IBuildLabel;
+import com.egalaber.buildbruh.core.domain.BuildLabel;
 
 public class BuildLabelMapper {
     private BuildLabelMapper() {

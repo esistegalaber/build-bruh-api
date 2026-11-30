@@ -1,24 +1,24 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.aBuild
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildLabel
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildSearch
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildTemplate
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildLabel
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildSearch
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildTemplate
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.fault.DataNotFoundException
-import com.egalaber.buildbro.api.fault.InvalidRequestException
-import com.egalaber.buildbro.api.model.IBuild
-import com.egalaber.buildbro.api.model.IBuildSearch
-import com.egalaber.buildbro.api.model.IBuildSet
-import com.egalaber.buildbro.api.model.IBuildTemplate
-import com.egalaber.buildbro.core.domain.Build
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.fault.DataNotFoundException
+import com.egalaber.buildbruh.api.fault.InvalidRequestException
+import com.egalaber.buildbruh.api.model.IBuild
+import com.egalaber.buildbruh.api.model.IBuildSearch
+import com.egalaber.buildbruh.api.model.IBuildSet
+import com.egalaber.buildbruh.api.model.IBuildTemplate
+import com.egalaber.buildbruh.core.domain.Build
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import spock.lang.Subject
 import spock.lang.Unroll
 
-class BuildServiceTest extends BaseBuildBroSpec {
+class BuildServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     BuildService service

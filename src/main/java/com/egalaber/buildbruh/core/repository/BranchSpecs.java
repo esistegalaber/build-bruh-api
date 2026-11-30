@@ -1,8 +1,8 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.Branch;
-import com.egalaber.buildbro.core.domain.Branch_;
-import com.egalaber.buildbro.core.domain.Project;
+import com.egalaber.buildbruh.core.domain.Branch;
+import com.egalaber.buildbruh.core.domain.Branch_;
+import com.egalaber.buildbruh.core.domain.Project;
 import org.springframework.data.jpa.domain.Specification;
 
 public class BranchSpecs {

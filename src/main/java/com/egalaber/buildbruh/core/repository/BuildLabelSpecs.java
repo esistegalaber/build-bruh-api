@@ -1,6 +1,6 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.BuildLabel;
+import com.egalaber.buildbruh.core.domain.BuildLabel;
 import org.springframework.data.jpa.domain.Specification;
 
 public class BuildLabelSpecs {

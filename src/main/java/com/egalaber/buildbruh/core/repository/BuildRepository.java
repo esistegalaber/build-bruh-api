@@ -1,6 +1,6 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.Build;
+import com.egalaber.buildbruh.core.domain.Build;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;

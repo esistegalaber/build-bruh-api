@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.api
+package com.egalaber.buildbruh.api
 
 
-import com.egalaber.buildbro.TestDatabase
+import com.egalaber.buildbruh.TestDatabase
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.testcontainers.context.ImportTestcontainers
 import org.springframework.boot.resttestclient.TestRestTemplate

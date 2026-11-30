@@ -1,4 +1,4 @@
-package com.egalaber.buildbro
+package com.egalaber.buildbruh
 
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.testcontainers.context.ImportTestcontainers
@@ -15,5 +15,5 @@ import spock.lang.Specification
 @ContextConfiguration
 @Transactional
 @Sql('/testdata.sql')
-abstract class BaseBuildBroSpec extends Specification {
+abstract class BaseBuildBruhSpec extends Specification {
 }

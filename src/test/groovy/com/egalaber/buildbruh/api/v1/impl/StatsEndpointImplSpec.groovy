@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.api.v1.impl
+package com.egalaber.buildbruh.api.v1.impl
 
-import com.egalaber.buildbro.api.BaseRestSpec
-import com.egalaber.buildbro.api.model.IBuildBroStats
+import com.egalaber.buildbruh.api.BaseRestSpec
+import com.egalaber.buildbruh.api.model.IBuildBruhStats
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -11,7 +11,7 @@ class StatsEndpointImplSpec extends BaseRestSpec {
         String STATS_URL = "${baseUrl()}/stats"
 
         when:
-        ResponseEntity<IBuildBroStats> responseEntity = restTemplate.getForEntity(STATS_URL, IBuildBroStats)
+        ResponseEntity<IBuildBruhStats> responseEntity = restTemplate.getForEntity(STATS_URL, IBuildBruhStats)
 
         then:
         responseEntity.statusCode == HttpStatus.OK

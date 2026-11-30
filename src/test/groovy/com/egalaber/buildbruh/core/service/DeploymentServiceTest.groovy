@@ -1,14 +1,14 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.aBuild
-import static com.egalaber.buildbro.api.model.ApiModels.aDeployment
-import static com.egalaber.buildbro.api.model.ApiModels.aDeploymentSearch
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
+import static com.egalaber.buildbruh.api.model.ApiModels.aDeployment
+import static com.egalaber.buildbruh.api.model.ApiModels.aDeploymentSearch
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.fault.DataNotFoundException
-import com.egalaber.buildbro.api.model.IDeployment
-import com.egalaber.buildbro.api.model.IDeploymentSearch
-import com.egalaber.buildbro.api.model.IDeploymentSearchResult
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.fault.DataNotFoundException
+import com.egalaber.buildbruh.api.model.IDeployment
+import com.egalaber.buildbruh.api.model.IDeploymentSearch
+import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
@@ -20,7 +20,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
-class DeploymentServiceTest extends BaseBuildBroSpec {
+class DeploymentServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     DeploymentService deploymentService

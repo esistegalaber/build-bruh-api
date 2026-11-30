@@ -1,12 +1,12 @@
-package com.egalaber.buildbro.api.v1.impl;
+package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbro.api.v1.BuildSetsApi;
-import com.egalaber.buildbro.api.fault.DataNotFoundException;
-import com.egalaber.buildbro.api.model.IBuildSet;
-import com.egalaber.buildbro.api.model.IBuildSetTemplate;
-import com.egalaber.buildbro.api.model.IBuildTemplate;
-import com.egalaber.buildbro.core.service.BuildService;
-import com.egalaber.buildbro.core.service.BuildSetTemplateService;
+import com.egalaber.buildbruh.api.v1.BuildSetsApi;
+import com.egalaber.buildbruh.api.fault.DataNotFoundException;
+import com.egalaber.buildbruh.api.model.IBuildSet;
+import com.egalaber.buildbruh.api.model.IBuildSetTemplate;
+import com.egalaber.buildbruh.api.model.IBuildTemplate;
+import com.egalaber.buildbruh.core.service.BuildService;
+import com.egalaber.buildbruh.core.service.BuildSetTemplateService;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.transaction.Transactional;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Implements {@link BuildSetsApi}, which is generated from the contract ({@code openapi/build-bro-api.yaml}).
+ * Implements {@link BuildSetsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional

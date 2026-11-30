@@ -1,24 +1,24 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.aBuild
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildLabel
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildSetTemplate
-import static com.egalaber.buildbro.api.model.ApiModels.aBuildTemplate
-import static com.egalaber.buildbro.api.model.ApiModels.aDeployment
-import static com.egalaber.buildbro.api.model.ApiModels.aDeploymentLabel
-import static com.egalaber.buildbro.api.model.ApiModels.aLabelSettings
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildLabel
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildSetTemplate
+import static com.egalaber.buildbruh.api.model.ApiModels.aBuildTemplate
+import static com.egalaber.buildbruh.api.model.ApiModels.aDeployment
+import static com.egalaber.buildbruh.api.model.ApiModels.aDeploymentLabel
+import static com.egalaber.buildbruh.api.model.ApiModels.aLabelSettings
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.fault.InvalidRequestException
-import com.egalaber.buildbro.api.model.IBuild
-import com.egalaber.buildbro.api.model.LabelValidation
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.fault.InvalidRequestException
+import com.egalaber.buildbruh.api.model.IBuild
+import com.egalaber.buildbruh.api.model.LabelValidation
 import org.springframework.beans.factory.annotation.Autowired
 
 /**
  * Label validation on every path that writes labels. The test data defines integration-test (ENUM ok/broken),
  * jenkins-build (URL) and revision (REGEX), all for builds only; part-of-build-set has no definition.
  */
-class LabelValidatorTest extends BaseBuildBroSpec {
+class LabelValidatorTest extends BaseBuildBruhSpec {
     @Autowired
     LabelSettingsService labelSettingsService
     @Autowired

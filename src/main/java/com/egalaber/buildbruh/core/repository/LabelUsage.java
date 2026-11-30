@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
 /**
  * How many builds or deployments carry a label key/value pair. Values that differ only in case are counted

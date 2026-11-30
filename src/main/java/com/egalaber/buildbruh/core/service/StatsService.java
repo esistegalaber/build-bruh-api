@@ -1,10 +1,10 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.IBuildBroStats;
-import com.egalaber.buildbro.core.repository.BranchRepository;
-import com.egalaber.buildbro.core.repository.BuildLabelRepository;
-import com.egalaber.buildbro.core.repository.BuildRepository;
-import com.egalaber.buildbro.core.repository.ProjectRepository;
+import com.egalaber.buildbruh.api.model.IBuildBruhStats;
+import com.egalaber.buildbruh.core.repository.BranchRepository;
+import com.egalaber.buildbruh.core.repository.BuildLabelRepository;
+import com.egalaber.buildbruh.core.repository.BuildRepository;
+import com.egalaber.buildbruh.core.repository.ProjectRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +23,8 @@ public class StatsService {
         this.branchRepository = branchRepository;
     }
 
-    public IBuildBroStats stats() {
-        return new IBuildBroStats(
+    public IBuildBruhStats stats() {
+        return new IBuildBruhStats(
                 projectRepository.count(),
                 branchRepository.count(),
                 buildRepository.count(),

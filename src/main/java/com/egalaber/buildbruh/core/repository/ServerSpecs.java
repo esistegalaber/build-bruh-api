@@ -1,6 +1,6 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.Server;
+import com.egalaber.buildbruh.core.domain.Server;
 import org.springframework.data.jpa.domain.Specification;
 
 public class ServerSpecs {

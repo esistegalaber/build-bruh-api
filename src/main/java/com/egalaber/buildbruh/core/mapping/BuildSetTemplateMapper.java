@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBuildSetTemplate;
-import com.egalaber.buildbro.core.domain.BuildSetTemplate;
+import com.egalaber.buildbruh.api.model.IBuildSetTemplate;
+import com.egalaber.buildbruh.core.domain.BuildSetTemplate;
 
 public class BuildSetTemplateMapper {
     private BuildSetTemplateMapper() {

@@ -1,6 +1,6 @@
-package com.egalaber.buildbro.core.events;
+package com.egalaber.buildbruh.core.events;
 
-import com.egalaber.buildbro.api.model.IBuild;
+import com.egalaber.buildbruh.api.model.IBuild;
 
 public class BuildCreatedEvent {
     private final IBuild build;

@@ -1,10 +1,10 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.fault.InvalidRequestException;
-import com.egalaber.buildbro.api.model.ILabelDefinition;
-import com.egalaber.buildbro.api.model.LabelTarget;
-import com.egalaber.buildbro.api.model.LabelValidation;
-import com.egalaber.buildbro.api.model.LabelViolationReason;
+import com.egalaber.buildbruh.api.fault.InvalidRequestException;
+import com.egalaber.buildbruh.api.model.ILabelDefinition;
+import com.egalaber.buildbruh.api.model.LabelTarget;
+import com.egalaber.buildbruh.api.model.LabelValidation;
+import com.egalaber.buildbruh.api.model.LabelViolationReason;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

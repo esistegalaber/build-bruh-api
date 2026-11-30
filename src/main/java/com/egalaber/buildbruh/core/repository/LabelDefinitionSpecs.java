@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.LabelDefinition;
-import com.egalaber.buildbro.core.domain.LabelDefinition_;
+import com.egalaber.buildbruh.core.domain.LabelDefinition;
+import com.egalaber.buildbruh.core.domain.LabelDefinition_;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Locale;

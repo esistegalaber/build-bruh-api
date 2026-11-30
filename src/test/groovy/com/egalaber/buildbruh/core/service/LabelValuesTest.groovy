@@ -1,10 +1,10 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.aLabelDefinition
+import static com.egalaber.buildbruh.api.model.ApiModels.aLabelDefinition
 
-import com.egalaber.buildbro.api.model.LabelTarget
-import com.egalaber.buildbro.api.model.LabelType
-import com.egalaber.buildbro.api.model.LabelViolationReason
+import com.egalaber.buildbruh.api.model.LabelTarget
+import com.egalaber.buildbruh.api.model.LabelType
+import com.egalaber.buildbruh.api.model.LabelViolationReason
 import spock.lang.Specification
 
 class LabelValuesTest extends Specification {

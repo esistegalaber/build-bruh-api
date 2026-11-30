@@ -1,13 +1,13 @@
-package com.egalaber.buildbro.api.v1.impl;
+package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbro.api.model.ISearchData;
-import com.egalaber.buildbro.api.v1.SearchDataApi;
-import com.egalaber.buildbro.core.service.SearchDataService;
+import com.egalaber.buildbruh.api.model.ISearchData;
+import com.egalaber.buildbruh.api.v1.SearchDataApi;
+import com.egalaber.buildbruh.core.service.SearchDataService;
 import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Implements {@link SearchDataApi}, which is generated from the contract ({@code openapi/build-bro-api.yaml}).
+ * Implements {@link SearchDataApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional

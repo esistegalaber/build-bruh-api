@@ -1,20 +1,20 @@
-package com.egalaber.buildbro.api.v1.impl;
+package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbro.api.fault.DataNotFoundException;
-import com.egalaber.buildbro.api.model.ILabelDefinition;
-import com.egalaber.buildbro.api.model.ILabelDefinitionChange;
-import com.egalaber.buildbro.api.model.ILabelSettings;
-import com.egalaber.buildbro.api.model.ILabelViolation;
-import com.egalaber.buildbro.api.v1.LabelDefinitionsApi;
-import com.egalaber.buildbro.core.service.LabelDefinitionService;
-import com.egalaber.buildbro.core.service.LabelSettingsService;
+import com.egalaber.buildbruh.api.fault.DataNotFoundException;
+import com.egalaber.buildbruh.api.model.ILabelDefinition;
+import com.egalaber.buildbruh.api.model.ILabelDefinitionChange;
+import com.egalaber.buildbruh.api.model.ILabelSettings;
+import com.egalaber.buildbruh.api.model.ILabelViolation;
+import com.egalaber.buildbruh.api.v1.LabelDefinitionsApi;
+import com.egalaber.buildbruh.core.service.LabelDefinitionService;
+import com.egalaber.buildbruh.core.service.LabelSettingsService;
 import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
- * Implements {@link LabelDefinitionsApi}, which is generated from the contract ({@code openapi/build-bro-api.yaml}).
+ * Implements {@link LabelDefinitionsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional

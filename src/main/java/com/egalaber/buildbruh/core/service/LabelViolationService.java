@@ -1,13 +1,13 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.ILabelDefinition;
-import com.egalaber.buildbro.api.model.ILabelViolation;
-import com.egalaber.buildbro.api.model.LabelTarget;
-import com.egalaber.buildbro.api.model.LabelViolationReason;
-import com.egalaber.buildbro.core.repository.BuildLabelRepository;
-import com.egalaber.buildbro.core.repository.DeploymentLabelRepository;
-import com.egalaber.buildbro.core.repository.LabelKeyUsage;
-import com.egalaber.buildbro.core.repository.LabelUsage;
+import com.egalaber.buildbruh.api.model.ILabelDefinition;
+import com.egalaber.buildbruh.api.model.ILabelViolation;
+import com.egalaber.buildbruh.api.model.LabelTarget;
+import com.egalaber.buildbruh.api.model.LabelViolationReason;
+import com.egalaber.buildbruh.core.repository.BuildLabelRepository;
+import com.egalaber.buildbruh.core.repository.DeploymentLabelRepository;
+import com.egalaber.buildbruh.core.repository.LabelKeyUsage;
+import com.egalaber.buildbruh.core.repository.LabelUsage;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

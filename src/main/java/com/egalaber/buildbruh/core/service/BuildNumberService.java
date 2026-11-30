@@ -1,10 +1,10 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.IBuildNumber;
-import com.egalaber.buildbro.core.domain.BuildNumber;
-import com.egalaber.buildbro.core.mapping.BuildNumberMapper;
-import com.egalaber.buildbro.core.repository.BuildNumberRepository;
-import com.egalaber.buildbro.core.repository.BuildNumberSpecs;
+import com.egalaber.buildbruh.api.model.IBuildNumber;
+import com.egalaber.buildbruh.core.domain.BuildNumber;
+import com.egalaber.buildbruh.core.mapping.BuildNumberMapper;
+import com.egalaber.buildbruh.core.repository.BuildNumberRepository;
+import com.egalaber.buildbruh.core.repository.BuildNumberSpecs;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 

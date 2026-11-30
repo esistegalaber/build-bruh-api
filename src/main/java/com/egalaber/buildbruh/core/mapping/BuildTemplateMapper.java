@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBuildTemplate;
-import com.egalaber.buildbro.core.domain.BuildTemplate;
+import com.egalaber.buildbruh.api.model.IBuildTemplate;
+import com.egalaber.buildbruh.core.domain.BuildTemplate;
 
 import java.util.TreeMap;
 

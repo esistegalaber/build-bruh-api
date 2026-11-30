@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.model.IProject
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.model.IProject
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 
-class ProjectServiceTest extends BaseBuildBroSpec {
+class ProjectServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     ProjectService projectService

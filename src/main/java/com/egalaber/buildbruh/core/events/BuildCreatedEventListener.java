@@ -1,6 +1,6 @@
-package com.egalaber.buildbro.core.events;
+package com.egalaber.buildbruh.core.events;
 
-import com.egalaber.buildbro.core.service.TrackingService;
+import com.egalaber.buildbruh.core.service.TrackingService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;

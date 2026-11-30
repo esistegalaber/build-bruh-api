@@ -1,4 +1,4 @@
-package com.egalaber.buildbro
+package com.egalaber.buildbruh
 
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.testcontainers.mariadb.MariaDBContainer

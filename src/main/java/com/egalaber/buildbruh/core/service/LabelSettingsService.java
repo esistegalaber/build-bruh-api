@@ -1,9 +1,9 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.ILabelSettings;
-import com.egalaber.buildbro.api.model.LabelValidation;
-import com.egalaber.buildbro.core.domain.Setting;
-import com.egalaber.buildbro.core.repository.SettingRepository;
+import com.egalaber.buildbruh.api.model.ILabelSettings;
+import com.egalaber.buildbruh.api.model.LabelValidation;
+import com.egalaber.buildbruh.core.domain.Setting;
+import com.egalaber.buildbruh.core.repository.SettingRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

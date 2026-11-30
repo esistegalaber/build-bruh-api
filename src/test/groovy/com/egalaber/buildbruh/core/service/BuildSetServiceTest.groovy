@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.*
+import static com.egalaber.buildbruh.api.model.ApiModels.*
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.fault.InvalidRequestException
-import com.egalaber.buildbro.api.model.IBuildSetTemplate
-import com.egalaber.buildbro.api.model.IBuildTemplate
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.fault.InvalidRequestException
+import com.egalaber.buildbruh.api.model.IBuildSetTemplate
+import com.egalaber.buildbruh.api.model.IBuildTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 import spock.lang.Unroll
@@ -13,7 +13,7 @@ import spock.lang.Unroll
 /**
  * Created by Josip.Mihelko @ Gmail
  */
-class BuildSetServiceTest extends BaseBuildBroSpec {
+class BuildSetServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     BuildSetTemplateService service

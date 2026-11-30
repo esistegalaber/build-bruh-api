@@ -1,10 +1,10 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.ILabelDefinition;
-import com.egalaber.buildbro.api.model.LabelStyle;
-import com.egalaber.buildbro.api.model.LabelTarget;
-import com.egalaber.buildbro.api.model.LabelType;
-import com.egalaber.buildbro.core.domain.LabelDefinition;
+import com.egalaber.buildbruh.api.model.ILabelDefinition;
+import com.egalaber.buildbruh.api.model.LabelStyle;
+import com.egalaber.buildbruh.api.model.LabelTarget;
+import com.egalaber.buildbruh.api.model.LabelType;
+import com.egalaber.buildbruh.core.domain.LabelDefinition;
 
 import java.util.ArrayList;
 import java.util.List;

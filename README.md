@@ -1,19 +1,19 @@
 # Build Bruh
 
-[![Build 'n Sonar](https://github.com/esistegalaber/build-bro-api/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bro-api/actions/workflows/build.yml)
+[![Build 'n Sonar](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml)
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
 
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=coverage)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=bugs)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bro-api&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bro-api)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=coverage)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=bugs)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
 
 Build Bruh is a small REST service that keeps track of **what your CI has built and where it has been deployed**.
 
@@ -71,9 +71,9 @@ curl -s $API/deployments/staging-01
 ## API overview
 
 All endpoints live under `/api/v1`. The API is defined contract first: the OpenAPI contract
-[`src/main/resources/openapi/build-bro-api.yaml`](src/main/resources/openapi/build-bro-api.yaml) is the source of
+[`src/main/resources/openapi/build-bruh-api.yaml`](src/main/resources/openapi/build-bruh-api.yaml) is the source of
 the API surface, and the build generates the endpoint interfaces and API models from it. The running app serves the
-contract at `/openapi/build-bro-api.yaml` and shows it in Swagger UI at
+contract at `/openapi/build-bruh-api.yaml` and shows it in Swagger UI at
 <http://localhost:8080/swagger-ui/index.html>.
 
 For static docs, `./redoc-docs.sh` (needs Node) renders the contract with [Redocly](https://redocly.com/redoc-ce)
@@ -139,8 +139,8 @@ connections, so the checks fail with connection refused instead of `503`; reques
 Published images are on GHCR, public, no login needed:
 
 ```shell
-docker pull ghcr.io/esistegalaber/build-bro-api:latest   # the newest release (also X.Y.Z and X.Y)
-docker pull ghcr.io/esistegalaber/build-bro-api:main     # the newest commit on main (also sha-<7>)
+docker pull ghcr.io/esistegalaber/build-bruh-api:latest   # the newest release (also X.Y.Z and X.Y)
+docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the newest commit on main (also sha-<7>)
 ```
 
 PRs publish `pr-<N>` (the PR number), deleted when the PR closes. Only images whose CI passed (tests, Trivy scan,
@@ -150,12 +150,12 @@ To build it yourself: the image builds from a clean checkout; it compiles the AP
 is needed first.
 
 ```shell
-docker build -t build-bro-api .
+docker build -t build-bruh-api .
 docker run -d --read-only --tmpfs /tmp -p 8080:8080 \
   -e SPRING_DATASOURCE_URL=jdbc:mariadb://<db-host>:3306/build_bruh \
   -e SPRING_DATASOURCE_USERNAME=build_bruh \
   -e SPRING_DATASOURCE_PASSWORD=build_bruh \
-  build-bro-api
+  build-bruh-api
 ```
 
 The image contains no database settings or credentials: pass them with the `SPRING_DATASOURCE_*` variables. It runs

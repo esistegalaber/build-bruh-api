@@ -1,15 +1,15 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.fault.InvalidRequestException;
-import com.egalaber.buildbro.api.model.IBuildSetTemplate;
-import com.egalaber.buildbro.api.model.LabelTarget;
-import com.egalaber.buildbro.core.domain.BuildSetTemplate;
-import com.egalaber.buildbro.core.domain.BuildTemplate;
-import com.egalaber.buildbro.core.mapping.BuildSetTemplateMapper;
-import com.egalaber.buildbro.core.mapping.BuildTemplateMapper;
-import com.egalaber.buildbro.core.repository.BuildSetTemplateRepository;
-import com.egalaber.buildbro.core.repository.BuildSetTemplateSpecs;
-import com.egalaber.buildbro.core.repository.BuildTemplateRepository;
+import com.egalaber.buildbruh.api.fault.InvalidRequestException;
+import com.egalaber.buildbruh.api.model.IBuildSetTemplate;
+import com.egalaber.buildbruh.api.model.LabelTarget;
+import com.egalaber.buildbruh.core.domain.BuildSetTemplate;
+import com.egalaber.buildbruh.core.domain.BuildTemplate;
+import com.egalaber.buildbruh.core.mapping.BuildSetTemplateMapper;
+import com.egalaber.buildbruh.core.mapping.BuildTemplateMapper;
+import com.egalaber.buildbruh.core.repository.BuildSetTemplateRepository;
+import com.egalaber.buildbruh.core.repository.BuildSetTemplateSpecs;
+import com.egalaber.buildbruh.core.repository.BuildTemplateRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;

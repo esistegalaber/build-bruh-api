@@ -1,8 +1,8 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.Build;
-import com.egalaber.buildbro.core.domain.BuildLabel;
-import com.egalaber.buildbro.core.domain.Build_;
+import com.egalaber.buildbruh.core.domain.Build;
+import com.egalaber.buildbruh.core.domain.BuildLabel;
+import com.egalaber.buildbruh.core.domain.Build_;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.lang.NonNull;
 

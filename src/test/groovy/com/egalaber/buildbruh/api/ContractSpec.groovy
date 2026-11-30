@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.api
+package com.egalaber.buildbruh.api
 
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
@@ -9,12 +9,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import org.yaml.snakeyaml.Yaml
 
 /**
- * The contract ({@code openapi/build-bro-api.yaml}) is the source of the API surface: it is served as the API docs,
+ * The contract ({@code openapi/build-bruh-api.yaml}) is the source of the API surface: it is served as the API docs,
  * and the running app implements exactly the operations it describes.
  */
 class ContractSpec extends BaseRestSpec {
 
-    private static final String CONTRACT = '/openapi/build-bro-api.yaml'
+    private static final String CONTRACT = '/openapi/build-bruh-api.yaml'
 
     @Autowired
     @Qualifier('requestMappingHandlerMapping')

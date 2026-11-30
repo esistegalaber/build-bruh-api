@@ -1,19 +1,19 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.fault.DataNotFoundException;
-import com.egalaber.buildbro.api.fault.InvalidRequestException;
-import com.egalaber.buildbro.api.model.IBuild;
-import com.egalaber.buildbro.api.model.IBuildSearch;
-import com.egalaber.buildbro.api.model.IBuildSet;
-import com.egalaber.buildbro.api.model.IBuildTemplate;
-import com.egalaber.buildbro.api.model.LabelTarget;
-import com.egalaber.buildbro.core.domain.Build;
-import com.egalaber.buildbro.core.domain.BuildLabel;
-import com.egalaber.buildbro.core.domain.BuildSetTemplate;
-import com.egalaber.buildbro.core.domain.BuildTemplate;
-import com.egalaber.buildbro.core.mapping.BuildMapper;
-import com.egalaber.buildbro.core.mapping.BuildTemplateMapper;
-import com.egalaber.buildbro.core.repository.*;
+import com.egalaber.buildbruh.api.fault.DataNotFoundException;
+import com.egalaber.buildbruh.api.fault.InvalidRequestException;
+import com.egalaber.buildbruh.api.model.IBuild;
+import com.egalaber.buildbruh.api.model.IBuildSearch;
+import com.egalaber.buildbruh.api.model.IBuildSet;
+import com.egalaber.buildbruh.api.model.IBuildTemplate;
+import com.egalaber.buildbruh.api.model.LabelTarget;
+import com.egalaber.buildbruh.core.domain.Build;
+import com.egalaber.buildbruh.core.domain.BuildLabel;
+import com.egalaber.buildbruh.core.domain.BuildSetTemplate;
+import com.egalaber.buildbruh.core.domain.BuildTemplate;
+import com.egalaber.buildbruh.core.mapping.BuildMapper;
+import com.egalaber.buildbruh.core.mapping.BuildTemplateMapper;
+import com.egalaber.buildbruh.core.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -123,7 +123,7 @@ public class BuildService {
     }
 
     /**
-     * Fetch a {@link Build} based on the provided {@link com.egalaber.buildbro.core.domain.BuildTemplate}.
+     * Fetch a {@link Build} based on the provided {@link com.egalaber.buildbruh.core.domain.BuildTemplate}.
      * <p>
      * If the artifact includes a build number attempt to find
      * the build with said build number.

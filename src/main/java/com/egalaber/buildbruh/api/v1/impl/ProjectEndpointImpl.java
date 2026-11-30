@@ -1,16 +1,16 @@
-package com.egalaber.buildbro.api.v1.impl;
+package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbro.api.model.IBranch;
-import com.egalaber.buildbro.api.model.IProject;
-import com.egalaber.buildbro.api.v1.ProjectsApi;
-import com.egalaber.buildbro.core.service.ProjectService;
+import com.egalaber.buildbruh.api.model.IBranch;
+import com.egalaber.buildbruh.api.model.IProject;
+import com.egalaber.buildbruh.api.v1.ProjectsApi;
+import com.egalaber.buildbruh.core.service.ProjectService;
 import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
- * Implements {@link ProjectsApi}, which is generated from the contract ({@code openapi/build-bro-api.yaml}).
+ * Implements {@link ProjectsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional

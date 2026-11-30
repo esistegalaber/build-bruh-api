@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IProject;
-import com.egalaber.buildbro.core.domain.Project;
+import com.egalaber.buildbruh.api.model.IProject;
+import com.egalaber.buildbruh.core.domain.Project;
 
 public class ProjectMapper {
     private ProjectMapper() {

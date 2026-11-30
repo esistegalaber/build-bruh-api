@@ -1,15 +1,15 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import static com.egalaber.buildbro.api.model.ApiModels.*
+import static com.egalaber.buildbruh.api.model.ApiModels.*
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.fault.DataNotFoundException
-import com.egalaber.buildbro.api.model.IServer
-import com.egalaber.buildbro.core.domain.Server
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.fault.DataNotFoundException
+import com.egalaber.buildbruh.api.model.IServer
+import com.egalaber.buildbruh.core.domain.Server
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 
-class ServerServiceTest extends BaseBuildBroSpec {
+class ServerServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     ServerService serverService

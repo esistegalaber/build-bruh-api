@@ -1,13 +1,13 @@
-package com.egalaber.buildbro.api.fault;
+package com.egalaber.buildbruh.api.fault;
 
 import org.springframework.http.HttpStatus;
 
-public abstract class BuildBroException extends RuntimeException {
+public abstract class BuildBruhException extends RuntimeException {
     private final HttpStatus status;
     private final String key;
     private final String description;
 
-    BuildBroException(String message, HttpStatus status, String key, String description) {
+    BuildBruhException(String message, HttpStatus status, String key, String description) {
         super(message);
         this.status = status;
         this.key = key;

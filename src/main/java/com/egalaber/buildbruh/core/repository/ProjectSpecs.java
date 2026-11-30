@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.repository;
+package com.egalaber.buildbruh.core.repository;
 
-import com.egalaber.buildbro.core.domain.Project;
-import com.egalaber.buildbro.core.domain.Project_;
+import com.egalaber.buildbruh.core.domain.Project;
+import com.egalaber.buildbruh.core.domain.Project_;
 import org.springframework.data.jpa.domain.Specification;
 
 public class ProjectSpecs {

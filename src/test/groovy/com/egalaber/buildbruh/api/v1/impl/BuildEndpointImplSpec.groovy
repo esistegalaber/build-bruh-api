@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.api.v1.impl
+package com.egalaber.buildbruh.api.v1.impl
 
-import static com.egalaber.buildbro.api.model.ApiModels.*
+import static com.egalaber.buildbruh.api.model.ApiModels.*
 
-import com.egalaber.buildbro.api.BaseRestSpec
-import com.egalaber.buildbro.api.model.IBuild
-import com.egalaber.buildbro.api.model.IBuildSearch
-import com.egalaber.buildbro.api.model.IBuildSearchResult
+import com.egalaber.buildbruh.api.BaseRestSpec
+import com.egalaber.buildbruh.api.model.IBuild
+import com.egalaber.buildbruh.api.model.IBuildSearch
+import com.egalaber.buildbruh.api.model.IBuildSearchResult
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 

@@ -1,18 +1,18 @@
-package com.egalaber.buildbro.api.v1.impl;
+package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbro.api.model.IBuildLabel;
-import com.egalaber.buildbro.api.model.IDeployment;
-import com.egalaber.buildbro.api.model.IDeploymentSearch;
-import com.egalaber.buildbro.api.model.IDeploymentSearchResult;
-import com.egalaber.buildbro.api.v1.DeploymentsApi;
-import com.egalaber.buildbro.core.service.DeploymentService;
+import com.egalaber.buildbruh.api.model.IBuildLabel;
+import com.egalaber.buildbruh.api.model.IDeployment;
+import com.egalaber.buildbruh.api.model.IDeploymentSearch;
+import com.egalaber.buildbruh.api.model.IDeploymentSearchResult;
+import com.egalaber.buildbruh.api.v1.DeploymentsApi;
+import com.egalaber.buildbruh.core.service.DeploymentService;
 import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
- * Implements {@link DeploymentsApi}, which is generated from the contract ({@code openapi/build-bro-api.yaml}).
+ * Implements {@link DeploymentsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional

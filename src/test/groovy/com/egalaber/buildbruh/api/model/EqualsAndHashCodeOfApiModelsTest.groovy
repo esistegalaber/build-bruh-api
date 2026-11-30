@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.api.model
+package com.egalaber.buildbruh.api.model
 
 
 import nl.jqno.equalsverifier.EqualsVerifier
@@ -28,9 +28,9 @@ class EqualsAndHashCodeOfApiModelsTest extends Specification {
                 .verify()
     }
 
-    def "Equals and hashCode of IBuildBroStats"() {
+    def "Equals and hashCode of IBuildBruhStats"() {
         expect:
-        EqualsVerifier.simple().forClass(IBuildBroStats)
+        EqualsVerifier.simple().forClass(IBuildBruhStats)
                 .usingGetClass()
                 .verify()
     }

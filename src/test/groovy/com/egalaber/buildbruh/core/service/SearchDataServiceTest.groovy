@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.core.service
+package com.egalaber.buildbruh.core.service
 
-import com.egalaber.buildbro.BaseBuildBroSpec
-import com.egalaber.buildbro.api.model.ISearchData
+import com.egalaber.buildbruh.BaseBuildBruhSpec
+import com.egalaber.buildbruh.api.model.ISearchData
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 
-class SearchDataServiceTest extends BaseBuildBroSpec {
+class SearchDataServiceTest extends BaseBuildBruhSpec {
     @Subject
     @Autowired
     SearchDataService service

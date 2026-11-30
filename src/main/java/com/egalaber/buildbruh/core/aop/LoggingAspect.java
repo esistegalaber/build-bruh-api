@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.core.aop;
+package com.egalaber.buildbruh.core.aop;
 
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
@@ -14,7 +14,7 @@ import java.util.Arrays;
 @Aspect
 public class LoggingAspect {
 
-    @Pointcut("within(com.egalaber.buildbro.core.service.* || com.egalaber.buildbro.api.v1.impl.*)")
+    @Pointcut("within(com.egalaber.buildbruh.core.service.* || com.egalaber.buildbruh.api.v1.impl.*)")
     void loggingPointcut() {
     }
 

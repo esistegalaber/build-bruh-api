@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.fault.DataNotFoundException;
-import com.egalaber.buildbro.api.model.IServer;
-import com.egalaber.buildbro.core.domain.Server;
-import com.egalaber.buildbro.core.mapping.ServerMapper;
-import com.egalaber.buildbro.core.repository.ServerRepository;
-import com.egalaber.buildbro.core.repository.ServerSpecs;
+import com.egalaber.buildbruh.api.fault.DataNotFoundException;
+import com.egalaber.buildbruh.api.model.IServer;
+import com.egalaber.buildbruh.core.domain.Server;
+import com.egalaber.buildbruh.core.mapping.ServerMapper;
+import com.egalaber.buildbruh.core.repository.ServerRepository;
+import com.egalaber.buildbruh.core.repository.ServerSpecs;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;

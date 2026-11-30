@@ -1,8 +1,8 @@
-package com.egalaber.buildbro.api.v1.impl
+package com.egalaber.buildbruh.api.v1.impl
 
-import com.egalaber.buildbro.api.BaseRestSpec
-import com.egalaber.buildbro.api.model.IBranch
-import com.egalaber.buildbro.api.model.IProject
+import com.egalaber.buildbruh.api.BaseRestSpec
+import com.egalaber.buildbruh.api.model.IBranch
+import com.egalaber.buildbruh.api.model.IProject
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 

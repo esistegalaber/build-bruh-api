@@ -1,4 +1,4 @@
-package com.egalaber.buildbro.core.domain
+package com.egalaber.buildbruh.core.domain
 
 
 import nl.jqno.equalsverifier.EqualsVerifier

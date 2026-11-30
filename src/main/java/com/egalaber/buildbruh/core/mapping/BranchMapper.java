@@ -1,7 +1,7 @@
-package com.egalaber.buildbro.core.mapping;
+package com.egalaber.buildbruh.core.mapping;
 
-import com.egalaber.buildbro.api.model.IBranch;
-import com.egalaber.buildbro.core.domain.Branch;
+import com.egalaber.buildbruh.api.model.IBranch;
+import com.egalaber.buildbruh.core.domain.Branch;
 
 public class BranchMapper {
     private BranchMapper() {

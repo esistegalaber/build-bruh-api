@@ -1,11 +1,11 @@
-package com.egalaber.buildbro.core.service;
+package com.egalaber.buildbruh.core.service;
 
-import com.egalaber.buildbro.api.model.ISearchData;
-import com.egalaber.buildbro.core.domain.Branch;
-import com.egalaber.buildbro.core.domain.Project;
-import com.egalaber.buildbro.core.repository.BuildLabelRepository;
-import com.egalaber.buildbro.core.repository.ProjectRepository;
-import com.egalaber.buildbro.core.repository.ProjectSpecs;
+import com.egalaber.buildbruh.api.model.ISearchData;
+import com.egalaber.buildbruh.core.domain.Branch;
+import com.egalaber.buildbruh.core.domain.Project;
+import com.egalaber.buildbruh.core.repository.BuildLabelRepository;
+import com.egalaber.buildbruh.core.repository.ProjectRepository;
+import com.egalaber.buildbruh.core.repository.ProjectSpecs;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
