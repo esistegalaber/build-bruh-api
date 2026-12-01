@@ -53,14 +53,14 @@ class LegacySchemaSpec extends BaseBuildBruhSpec {
         }
         def before = snapshot()
 
-        when: "the app's Flyway configuration validates it"
+        when: "the app's Flyway configuration migrates it, as the app does at start"
         Flyway.configure()
                 .configuration(appFlyway.configuration)
                 .dataSource(legacy)
                 .load()
-                .validate()
+                .migrate()
 
-        then: 'validation fails'
+        then: 'it fails'
         thrown(FlywayValidateException)
 
         and:
