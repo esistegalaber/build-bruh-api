@@ -6,6 +6,7 @@ import java.sql.SQLException
 import javax.sql.DataSource
 
 import org.flywaydb.core.api.configuration.FluentConfiguration
+import org.springframework.core.env.SystemEnvironmentPropertySource
 import org.springframework.mock.env.MockEnvironment
 import spock.lang.Specification
 
@@ -44,10 +45,27 @@ class FlywayLocationsSpec extends Specification {
         'MySQL'      | 'classpath:db/migration/mysql'
     }
 
-    def "customize leaves locations alone that the operator set"() {
+    def "customize leaves locations alone that the operator set, in any form"() {
         given:
         FluentConfiguration configuration = new FluentConfiguration().dataSource(dataSourceOf('PostgreSQL'))
-        MockEnvironment environment = new MockEnvironment().withProperty('spring.flyway.locations', 'classpath:custom')
+        MockEnvironment environment = new MockEnvironment().withProperty(name, 'classpath:custom')
+
+        when:
+        new FlywayLocations(environment).customize(configuration)
+
+        then:
+        configuration.locations*.toString() == ['classpath:db/migration']
+
+        where:
+        name << ['spring.flyway.locations', 'spring.flyway.locations[0]']
+    }
+
+    def "customize leaves locations alone that the operator set as an environment variable"() {
+        given:
+        FluentConfiguration configuration = new FluentConfiguration().dataSource(dataSourceOf('PostgreSQL'))
+        MockEnvironment environment = new MockEnvironment()
+        environment.propertySources.addFirst(new SystemEnvironmentPropertySource('systemEnvironment',
+                [SPRING_FLYWAY_LOCATIONS: 'classpath:custom'] as Map<String, Object>))
 
         when:
         new FlywayLocations(environment).customize(configuration)

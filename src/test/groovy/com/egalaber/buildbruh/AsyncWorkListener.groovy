@@ -21,7 +21,13 @@ class AsyncWorkListener extends AbstractTestExecutionListener {
 
     @Override
     void afterTestMethod(TestContext testContext) {
-        testContext.applicationContext.getBeansOfType(ThreadPoolTaskExecutor).values().each { executor ->
+        Collection<ThreadPoolTaskExecutor> executors = testContext.applicationContext.getBeansOfType(ThreadPoolTaskExecutor).values()
+        if (executors.isEmpty()) {
+            throw new IllegalStateException('AsyncWorkListener found no ThreadPoolTaskExecutor to wait for '
+                    + '(is spring.threads.virtual.enabled set? Boot then uses a SimpleAsyncTaskExecutor): '
+                    + 'make it wait for the app\'s @Async work another way')
+        }
+        executors.each { executor ->
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS)
             def pool = executor.threadPoolExecutor
             while (pool.completedTaskCount < pool.taskCount) {

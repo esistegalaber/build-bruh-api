@@ -5,6 +5,8 @@ import java.sql.SQLException;
 import javax.sql.DataSource;
 
 import org.flywaydb.core.api.configuration.FluentConfiguration;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.flyway.autoconfigure.FlywayConfigurationCustomizer;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -32,10 +34,15 @@ class FlywayLocations implements FlywayConfigurationCustomizer {
 
     @Override
     public void customize(FluentConfiguration configuration) {
-        if (environment.containsProperty(LOCATIONS_PROPERTY)) {
+        if (operatorSetLocations()) {
             return;
         }
         configuration.locations(locationFor(productName(configuration.getDataSource())));
+    }
+
+    /** Whether the operator set the locations, in any form: plain, list, indexed ({@code [0]}), YAML list or environment variable. */
+    private boolean operatorSetLocations() {
+        return Binder.get(environment).bind(LOCATIONS_PROPERTY, Bindable.listOf(String.class)).isBound();
     }
 
     /** The location for a JDBC {@code databaseProductName}: PostgreSQL's own set, the MariaDB/MySQL set otherwise. */
