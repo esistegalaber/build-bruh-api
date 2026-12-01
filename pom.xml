@@ -32,6 +32,8 @@
 
         <!-- MariaDB image used by the Testcontainers test database; override with -Dtest.mariadb.image=... -->
         <test.mariadb.image>mariadb:12.3</test.mariadb.image>
+        <!-- MySQL image used when TEST_DB=mysql; override with -Dtest.mysql.image=... -->
+        <test.mysql.image>mysql:9.7</test.mysql.image>
 
         <sonar.projectKey>esistegalaber_build-bruh-api</sonar.projectKey>
         <sonar.organization>esistegalaber</sonar.organization>
@@ -90,6 +92,12 @@
             <artifactId>mariadb-java-client</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- jdbc:mysql:// URLs: gives Hibernate's MySQLDialect (GPLv2 with the Universal FOSS Exception) -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
 
         <!-- Test -->
         <dependency>
@@ -108,7 +116,7 @@
             <artifactId>spring-boot-restclient</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- MariaDB for tests, started by Testcontainers (needs a running Docker daemon) -->
+        <!-- MariaDB or MySQL for tests (TEST_DB), started by Testcontainers (needs a running Docker daemon) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
@@ -117,6 +125,11 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-mariadb</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -227,6 +240,7 @@
                     <argLine>@{argLine} -javaagent:${net.bytebuddy:byte-buddy-agent:jar}</argLine>
                     <systemPropertyVariables>
                         <test.mariadb.image>${test.mariadb.image}</test.mariadb.image>
+                        <test.mysql.image>${test.mysql.image}</test.mysql.image>
                     </systemPropertyVariables>
                     <includes>
                         <include>**/*Spec</include>

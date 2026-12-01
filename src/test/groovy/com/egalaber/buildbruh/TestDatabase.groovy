@@ -1,18 +1,50 @@
 package com.egalaber.buildbruh
 
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection
+import org.testcontainers.containers.JdbcDatabaseContainer
 import org.testcontainers.mariadb.MariaDBContainer
+import org.testcontainers.mysql.MySQLContainer
 import org.testcontainers.utility.DockerImageName
 
 /**
- * MariaDB started by Testcontainers for all Spring tests.
+ * The database started by Testcontainers for all Spring tests: MariaDB or MySQL, as the environment variable
+ * {@code TEST_DB} says ({@code mariadb} or {@code mysql}; unset means {@code mariadb}).
  * Pulled in with {@code @ImportTestcontainers(TestDatabase)}; {@code @ServiceConnection} points the
  * datasource at the container, overriding {@code spring.datasource.*} from application.properties.
  * The field is static, so one container is shared by every test context in the JVM.
- * The image comes from the {@code test.mariadb.image} Maven property (set in pom.xml, passed via Surefire).
+ * The images come from the {@code test.mariadb.image} and {@code test.mysql.image} Maven properties
+ * (set in pom.xml, passed via Surefire); there is no fallback in this class.
  */
 class TestDatabase {
+    static final String MARIADB = 'mariadb'
+    static final String MYSQL = 'mysql'
+
     @ServiceConnection
-    static final MariaDBContainer MARIADB = new MariaDBContainer(
-            DockerImageName.parse(System.getProperty('test.mariadb.image', 'mariadb:12.3')))
+    static final JdbcDatabaseContainer DATABASE = choose(System.getenv('TEST_DB'))
+
+    /**
+     * The container for a {@code TEST_DB} value ({@code null} or blank: MariaDB).
+     * @throws IllegalArgumentException for any other value, naming the allowed ones
+     */
+    static JdbcDatabaseContainer choose(String testDb) {
+        switch (testDb?.trim() ?: MARIADB) {
+            case MARIADB:
+                return new MariaDBContainer(image('test.mariadb.image'))
+            case MYSQL:
+                return new MySQLContainer(image('test.mysql.image'))
+            default:
+                throw new IllegalArgumentException(
+                        "Unknown TEST_DB '${testDb}': use '${MARIADB}' or '${MYSQL}' (unset means '${MARIADB}')")
+        }
+    }
+
+    /** The image the pom names (passed to Surefire as a system property); no fallback, so the pom stays the one place. */
+    private static DockerImageName image(String property) {
+        String image = System.getProperty(property)
+        if (!image?.trim()) {
+            throw new IllegalStateException(
+                    "The system property '${property}' is not set: it comes from the pom (Surefire's systemPropertyVariables)")
+        }
+        DockerImageName.parse(image.trim())
+    }
 }

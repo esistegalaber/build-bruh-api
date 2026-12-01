@@ -79,6 +79,44 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         responseEntity.statusCode == HttpStatus.BAD_REQUEST
     }
 
+    // TC3 (guard)
+    def "Search matches the project in any case"() {
+        given:
+        String SEARCH_URL = "${baseUrl()}/builds/search"
+
+        when:
+        IBuildSearchResult lower = restTemplate.postForEntity(SEARCH_URL, aBuildSearch(project: 'backend', pageSize: 100), IBuildSearchResult).body
+        IBuildSearchResult upper = restTemplate.postForEntity(SEARCH_URL, aBuildSearch(project: 'BACKEND', pageSize: 100), IBuildSearchResult).body
+
+        then:
+        !lower.data.isEmpty()
+
+        and:
+        upper.totalElements == lower.totalElements
+        upper.data*.id == lower.data*.id
+    }
+
+    // TC4 (guard)
+    def "Search matches a label value regardless of accents and case"() {
+        given: 'a build labelled owner = René'
+        IBuild created = restTemplate.postForEntity("${baseUrl()}/builds/create", aBuild(
+                project: 'backend',
+                branch: 'main',
+                buildNumber: 99,
+                labels: [aBuildLabel(key: 'owner', value: 'Ren\u00e9')]
+        ), IBuild).body
+
+        when:
+        IBuildSearchResult result = restTemplate.postForEntity("${baseUrl()}/builds/search", aBuildSearch(
+                project: 'backend',
+                labels: [owner: 'rene']
+        ), IBuildSearchResult).body
+
+        then:
+        created.id
+        result.data*.id == [created.id]
+    }
+
     def "Get"() {
         given:
         Long buildId = 1
