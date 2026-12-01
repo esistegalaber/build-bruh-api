@@ -33,7 +33,7 @@
         <jacoco.version>0.8.16</jacoco.version>
         <!-- default for Surefire -->
         <skipTests>false</skipTests>
-        <openapi-generator.version>7.27.0</openapi-generator.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 
         <!-- MariaDB image used by the Testcontainers test database; override with -Dtest.mariadb.image=... -->
