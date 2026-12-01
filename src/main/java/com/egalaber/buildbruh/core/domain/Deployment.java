@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -40,7 +41,9 @@ public class Deployment implements Serializable {
 
     @PrePersist
     public void prePersist() {
-        this.deployedAt = Instant.now();
+        // The column is a datetime without fractions: MariaDB truncates the fraction and MySQL rounds it, so keep
+        // whole seconds, which both store as they are (#52)
+        this.deployedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
     @Override
