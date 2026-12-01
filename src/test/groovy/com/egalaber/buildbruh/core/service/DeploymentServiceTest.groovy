@@ -40,8 +40,11 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         when:
         IDeployment created = deploymentService.create(aDeployment(serverName: 'prod-1', builds: [aBuild(id: 1)]))
         entityManager.flush()
+        // On PostgreSQL the column is a timestamptz, which the driver would hand over in the JVM's zone: ask for the UTC wall-clock time
+        boolean postgres = jdbcTemplate.dataSource.connection.withCloseable { it.metaData.databaseProductName == 'PostgreSQL' }
+        String columnInUtc = postgres ? "deployed_at AT TIME ZONE 'UTC'" : 'deployed_at'
         LocalDateTime column = jdbcTemplate.queryForObject(
-                'SELECT deployed_at FROM deployment WHERE id = ?', LocalDateTime, created.id)
+                "SELECT ${columnInUtc} FROM deployment WHERE id = ?".toString(), LocalDateTime, created.id)
 
         then: 'the column holds the UTC wall-clock time of the instant'
         column.toInstant(ZoneOffset.UTC) == created.deployedAt.truncatedTo(ChronoUnit.SECONDS)

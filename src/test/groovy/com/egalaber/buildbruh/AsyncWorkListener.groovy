@@ -1,0 +1,35 @@
+package com.egalaber.buildbruh
+
+import java.util.concurrent.TimeUnit
+
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import org.springframework.test.context.TestContext
+import org.springframework.test.context.support.AbstractTestExecutionListener
+
+/**
+ * Waits after each test until the app's {@code @Async} work has finished (issue #53).
+ * <p>
+ * Creating a build publishes an event whose listener creates the project and branch rows asynchronously
+ * ({@code BuildCreatedEventListener}). Without the wait, those inserts can land in the middle of the next test's
+ * {@code testdata.sql} (between {@code delete from branch} and {@code delete from project}), which fails with a
+ * foreign-key violation. It showed up on PostgreSQL, where the next test starts a few milliseconds after the insert.
+ * Merged into both base specs with {@code @TestExecutionListeners}.
+ */
+class AsyncWorkListener extends AbstractTestExecutionListener {
+
+    private static final long TIMEOUT_SECONDS = 10
+
+    @Override
+    void afterTestMethod(TestContext testContext) {
+        testContext.applicationContext.getBeansOfType(ThreadPoolTaskExecutor).values().each { executor ->
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS)
+            def pool = executor.threadPoolExecutor
+            while (pool.completedTaskCount < pool.taskCount) {
+                if (System.nanoTime() > deadline) {
+                    throw new IllegalStateException("Async work still running ${TIMEOUT_SECONDS} s after the test")
+                }
+                Thread.sleep(5)
+            }
+        }
+    }
+}
