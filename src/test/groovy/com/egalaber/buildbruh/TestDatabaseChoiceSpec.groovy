@@ -13,5 +13,6 @@ class TestDatabaseChoiceSpec extends Specification {
         Exception e = thrown()
         e.message.contains('mariadb')
         e.message.contains('mysql')
+        e.message.contains('postgresql')
     }
 }

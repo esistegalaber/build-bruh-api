@@ -93,8 +93,8 @@ CI publishes both as the `api-docs` build artifact.
 
 ## Tech stack
 
-Java 25, Spring Boot 4, Spring Data JPA / Hibernate, MariaDB or MySQL with Flyway migrations, OpenAPI contract first (openapi-generator, Swagger UI).
-Tests are Spock specifications that run against a MariaDB or MySQL started by Testcontainers.
+Java 25, Spring Boot 4, Spring Data JPA / Hibernate, MariaDB, MySQL or PostgreSQL with Flyway migrations, OpenAPI contract first (openapi-generator, Swagger UI).
+Tests are Spock specifications that run against a MariaDB, MySQL or PostgreSQL started by Testcontainers.
 
 ## Build
 
@@ -103,20 +103,28 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests.
 ```shell
 ./mvnw verify                  # the tests run on MariaDB 12.3
 TEST_DB=mysql ./mvnw verify    # the tests run on MySQL 9.7
+TEST_DB=postgresql ./mvnw verify    # the tests run on PostgreSQL 19
 ```
 
-`TEST_DB` is `mariadb` (the default) or `mysql`; any other value fails the build. CI runs the tests on both.
+`TEST_DB` is `mariadb` (the default), `mysql` or `postgresql`; any other value fails the build. CI runs the tests on all three.
 
 ## Supported databases
 
-Build Bruh runs on **MariaDB 12.3 LTS** and **MySQL 9.7 LTS**, on the same schema. The driver follows the
-`SPRING_DATASOURCE_URL` (`jdbc:mariadb://` or `jdbc:mysql://`). Every table uses `utf8mb4` with the
-`utf8mb4_unicode_520_ci` collation, which matches project, branch and label values without regard to case and accents.
+Build Bruh runs on **MariaDB 12.3 LTS**, **MySQL 9.7 LTS** and **PostgreSQL 19**. The driver follows the
+`SPRING_DATASOURCE_URL` (`jdbc:mariadb://`, `jdbc:mysql://` or `jdbc:postgresql://`), and the app picks the matching
+migrations by itself: nothing else to configure. All three have the same tables, columns, keys and index names, and
+match project, branch and label values without regard to case and accents. On MariaDB and MySQL every table uses
+`utf8mb4` with the `utf8mb4_unicode_520_ci` collation; on PostgreSQL every text column uses an ICU collation
+(`und-u-ks-level1`).
 
 | Database         | Start it                                                                                                                                                                                                           | `SPRING_DATASOURCE_URL`                          |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
 | MariaDB 12.3 LTS | `docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:12.3`                                | `jdbc:mariadb://<db-host>:3306/build_bruh`       |
 | MySQL 9.7 LTS    | `docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mysql:9.7`                                   | `jdbc:mysql://<db-host>:3306/build_bruh`         |
+| PostgreSQL 19    | `docker run --name build_bruh_db -d -p 5432:5432 -e POSTGRES_DB=build_bruh -e POSTGRES_USER=build_bruh -e POSTGRES_PASSWORD=build_bruh postgres:19`                                                                | `jdbc:postgresql://<db-host>:5432/build_bruh`    |
+
+**A known difference:** on MariaDB and MySQL, values that differ only in trailing spaces (`'main'` and `'main '`) match
+each other; on PostgreSQL they don't.
 
 **Upgrading from an earlier version:** the schema was reset once (the migrations `V1_1` to `V1_3` became one
 `V1__Schema.sql`), and the API refuses to start on a database created by an earlier version, without changing it.
@@ -125,7 +133,7 @@ From this schema on, every change is a new migration and upgrades keep working.
 
 ## Run locally
 
-Start a database as above (the dev default is MariaDB on `localhost:3306`), then:
+Start a database as above (the dev default is MariaDB on `localhost:3306`; for another database, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`), then:
 
 ```shell
 ./mvnw spring-boot:run
@@ -160,7 +168,7 @@ docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the newest commit on
 ```
 
 PRs publish `pr-<N>` (the PR number), deleted when the PR closes. Only images whose CI passed (tests, Trivy scan,
-smoke test, each on MariaDB and MySQL) are published. The images are amd64 only.
+smoke test, each on MariaDB, MySQL and PostgreSQL) are published. The images are amd64 only.
 
 To build it yourself: the image builds from a clean checkout; it compiles the API itself, so no `./mvnw package`
 is needed first.
@@ -175,7 +183,7 @@ docker run -d --read-only --tmpfs /tmp -p 8080:8080 \
 ```
 
 The image contains no database settings or credentials: pass them with the `SPRING_DATASOURCE_*` variables (for MySQL,
-use a `jdbc:mysql://` URL). It runs
+use a `jdbc:mysql://` URL, for PostgreSQL a `jdbc:postgresql://` one). It runs
 as a non-root user (`65532`) on a distroless Java 25 base without a shell, and works with a read-only root filesystem
 when `/tmp` is writable (`--tmpfs /tmp`). JVM memory follows the container's limit (`-XX:MaxRAMPercentage=75`);
 override it with `-e JAVA_TOOL_OPTIONS=...`.

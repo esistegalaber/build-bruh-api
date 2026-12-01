@@ -6,7 +6,10 @@ import org.flywaydb.core.api.exception.FlywayValidateException
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.DriverManagerDataSource
+import spock.lang.IgnoreIf
 
+// The old migrations are MySQL syntax and no PostgreSQL installation predates the clean schema (issue #53).
+@IgnoreIf({ env.TEST_DB == 'postgresql' })
 class LegacySchemaSpec extends BaseBuildBruhSpec {
 
     private static final String LEGACY_SCHEMA = 'legacy_install'

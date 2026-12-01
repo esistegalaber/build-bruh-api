@@ -13,8 +13,13 @@ class TestDatabaseSpec extends BaseBuildBruhSpec {
     def "The datasource is connected to the database that TEST_DB picks"() {
         given: 'TEST_DB unset means mariadb'
         String testDb = System.getenv('TEST_DB') ?: 'mariadb'
-        String expectedProduct = testDb == 'mysql' ? 'MySQL' : 'MariaDB'
-        String expectedVersion = testDb == 'mysql' ? '9.7' : '12.3'
+        Map<String, List<String>> expected = [
+                mariadb   : ['MariaDB', '12.3'],
+                mysql     : ['MySQL', '9.7'],
+                postgresql: ['PostgreSQL', '19']
+        ]
+        String expectedProduct = expected[testDb][0]
+        String expectedVersion = expected[testDb][1]
 
         when:
         String product = dataSource.connection.withCloseable { it.metaData.databaseProductName }
