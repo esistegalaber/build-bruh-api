@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM gcr.io/distroless/java25-debian13:nonroot@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde
 LABEL org.opencontainers.image.source="https://github.com/esistegalaber/build-bruh-api" \
       org.opencontainers.image.description="Build Bruh REST API: builds, build sets, servers and deployments" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 # One layer each, least to most often changed: a code change doesn't re-ship the dependencies
 COPY --from=build /build/extracted/dependencies/ ./

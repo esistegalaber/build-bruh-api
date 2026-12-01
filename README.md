@@ -196,4 +196,6 @@ version comes from the tag only: `pom.xml` stays at `1.0-SNAPSHOT` and is never 
 
 ## License
 
-See [LICENSE](LICENSE).
+build-bruh-api is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`) from `v0.6.0` on. Releases up to `v0.5.0` stay under Apache 2.0.
+
+The API contract (`src/main/resources/openapi/build-bruh-api.yaml`) and any copy of it, such as `api/build-bruh-api.yaml` in build-bruh-ui and build-bruh-cli, stays under Apache 2.0, so anyone may build a client from it without AGPL obligations.
