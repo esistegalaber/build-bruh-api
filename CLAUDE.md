@@ -2,14 +2,15 @@
 
 ## Overview
 
-Build Bruh is a Spring Boot 4.2 (Java 25) REST API that tracks CI builds, build numbers, build-set templates ("environments"), servers and deployments. It is backed by MariaDB with Flyway migrations. Tests are written in Groovy with Spock.
+Build Bruh is a Spring Boot 4.2 (Java 25) REST API that tracks CI builds, build numbers, build-set templates ("environments"), servers and deployments. It is backed by MariaDB or MySQL with Flyway migrations. Tests are written in Groovy with Spock.
 
 **The API is contract first.** The OpenAPI contract `src/main/resources/openapi/build-bruh-api.yaml` is the source of the API surface. `openapi-generator` (execution `api-from-contract` in `pom.xml`) generates the endpoint interfaces and the API model records from it into `target/generated-sources/openapi` during `generate-sources`. To change the API, edit the contract first, then implement what the regenerated code demands. The UI (`../build-bruh-ui`) depends on the JSON, so property names, types and order must stay stable unless the change is meant to break clients.
 
 ## Commands
 
 ```bash
-./mvnw verify                        # compile + run all tests + JaCoCo report (target/site/jacoco)
+./mvnw verify                        # compile + run all tests + JaCoCo report (target/site/jacoco), on MariaDB
+TEST_DB=mysql ./mvnw verify          # the same on MySQL (TEST_DB: mariadb (default) or mysql; anything else fails)
 ./mvnw test                          # tests only
 ./mvnw test -Dtest='BuildEndpointImplSpec'          # single spec
 ./mvnw test -Dtest='BuildEndpointImplSpec#Search'   # single feature method
@@ -22,9 +23,11 @@ SERVER_PORT=18080 ./mvnw verify      # when something else holds :8080 (the REST
 
 Maven needs **JDK 25 or newer** (`JAVA_HOME`); the Enforcer plugin stops the build on an older JDK. `.sdkmanrc` names the JDK for SDKMAN (`sdk env install`); bump its patch version now and then. CI builds with Temurin 25. Spock specs (Groovy 5, `spock-*-groovy-5.0`) in `src/test/groovy` are compiled by `gmavenplus-plugin`, and Surefire is configured to pick up both `*Spec` and `*Test` classes.
 
-**Tests start their own MariaDB with Testcontainers, so they need a running Docker daemon** and nothing else. `TestDatabase` (in `src/test/groovy`) holds one static `MariaDBContainer`, which both base specs pull in with `@ImportTestcontainers`. `@ServiceConnection` points the datasource at it, overriding `spring.datasource.*`. The image is set by the `test.mariadb.image` Maven property (default `mariadb:12.3`), which you can override with `-Dtest.mariadb.image=mariadb:11.8`.
+**Tests start their own database with Testcontainers, so they need a running Docker daemon** and nothing else. The environment variable `TEST_DB` picks it: `mariadb` (unset means this) or `mysql`; any other value makes `TestDatabase.choose` throw, naming the allowed ones. `TestDatabase` (in `src/test/groovy`) holds one static container (`MariaDBContainer` or `MySQLContainer`), which both base specs pull in with `@ImportTestcontainers`. `@ServiceConnection` points the datasource at it, overriding `spring.datasource.*`. The images are the Maven properties `test.mariadb.image` (`mariadb:12.3`) and `test.mysql.image` (`mysql:9.7`), passed to Surefire; they are the one place that names the versions (CI's smoke jobs read them from `pom.xml`). Override with e.g. `-Dtest.mariadb.image=mariadb:11.8`. Every spec must pass on both databases: CI runs them on both.
 
-**The app itself (`spring-boot:run`, the jar) still needs a real MariaDB.** `application.properties` expects `jdbc:mariadb://localhost:3306/build_bruh` with user/password/database all set to `build_bruh`. Start one with:
+**The schema is clean and shared by MariaDB and MySQL** (issue #52): one migration `V1__Schema.sql` (no backticks, display widths or `engine`; `boolean`; every table `default charset = utf8mb4 collate = utf8mb4_unicode_520_ci`, the same Unicode 5.2 implementation on both databases, so matching is case- and accent-insensitive on both). It replaced `V1_1` to `V1_3` once, so the API refuses to start on a database created by an earlier version (Flyway validation fails, nothing is changed); the old files live on as the test resource `src/test/resources/db/legacy-migration` for `LegacySchemaSpec`. From here on every change is a new migration again. Index names are unique per schema (`idx_build_project_branch_number`), because PostgreSQL requires that. Write queries that both databases accept: for example MySQL rejects `SELECT DISTINCT x … ORDER BY y`.
+
+**The app itself (`spring-boot:run`, the jar) still needs a real database.** The JDBC driver comes from `spring.datasource.url` (`jdbc:mariadb://` or `jdbc:mysql://`; both drivers are on the classpath, no `driverClassName`), which picks Hibernate's dialect too. `application.properties` expects `jdbc:mariadb://localhost:3306/build_bruh` with user/password/database all set to `build_bruh`. Start one with the command below (use `mysql:9.7` instead of `mariadb:12.3` for MySQL), and recreate it after the schema reset of #52 (`docker rm -f build_bruh_db`, then start it again):
 
 ```bash
 docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh \
@@ -40,9 +43,9 @@ docker run --read-only --tmpfs /tmp -p 8080:8080 -e SPRING_DATASOURCE_URL=jdbc:m
   -e SPRING_DATASOURCE_USERNAME=build_bruh -e SPRING_DATASOURCE_PASSWORD=build_bruh build-bruh-api
 ```
 
-Nothing may write outside `/tmp` (logging goes to stdout only, `logback.xml`). CI's `docker` job (after `build`) builds the image for amd64, fails on fixable HIGH/CRITICAL Trivy findings, checks that the user isn't root, and runs it read-only against a MariaDB service until `/actuator/health/readiness` answers 200.
+Nothing may write outside `/tmp` (logging goes to stdout only, `logback.xml`). CI's jobs (`.github/workflows/build.yml`): `build (mariadb)` and `build (mysql)` (a matrix over `TEST_DB`, `fail-fast: false`) run `./mvnw verify`; Sonar and the Redocly API docs run only in `build (mariadb)`. After both, `image` builds the image once for amd64, fails on fixable HIGH/CRITICAL Trivy findings, checks that the user isn't root and saves it as a workflow artifact. Then `smoke (mariadb)` and `smoke (mysql)` load it, start the database with `docker run` (image read from the pom property) and run the image read-only until `/actuator/health/readiness` answers 200. `publish` runs after both smoke jobs.
 
-**Published images** (issue #28): only after all of that passes, the same job pushes the tested image (retagged, not rebuilt) to the public package `ghcr.io/esistegalaber/build-bruh-api`: `pr-<N>` for a PR (moves with each push), `main` plus `sha-<7>` for each push to `main`, and `X.Y.Z`, `X.Y` and `latest` for a release. Dependabot and fork PRs get a read-only token, so their image is checked but not published. `docker/metadata-action` makes the tags and the OCI labels (version, revision, created). Runs are serialised per ref (queued on `main`, so `main` ends on the newest commit; cancelled on PRs). `.github/workflows/ghcr-cleanup.yml` (`dataaxiom/ghcr-cleanup-action`) deletes a PR's `pr-<N>` when it closes and, weekly, untagged images and all but the 20 newest `main` `sha-…` images; release tags and `main` are never deleted.
+**Published images** (issue #28): only after all of that passes, the `publish` job pushes the tested image (retagged, not rebuilt) to the public package `ghcr.io/esistegalaber/build-bruh-api`: `pr-<N>` for a PR (moves with each push), `main` plus `sha-<7>` for each push to `main`, and `X.Y.Z`, `X.Y` and `latest` for a release. Dependabot and fork PRs get a read-only token, so their image is checked but not published. `docker/metadata-action` makes the tags and the OCI labels (version, revision, created). Runs are serialised per ref (queued on `main`, so `main` ends on the newest commit; cancelled on PRs). `.github/workflows/ghcr-cleanup.yml` (`dataaxiom/ghcr-cleanup-action`) deletes a PR's `pr-<N>` when it closes and, weekly, untagged images and all but the 20 newest `main` `sha-…` images; release tags and `main` are never deleted.
 
 **Releases and the version:** a release is a GitHub release with a tag `vX.Y.Z` on a `main` commit (documented, not enforced). The tag run builds, tests (without Sonar), scans and smoke-tests from the tag and publishes `X.Y.Z`, `X.Y` and `latest` (`latest` not for pre-releases). The version comes from the tag: `pom.xml` has `<version>${revision}</version>` with `<revision>1.0-SNAPSHOT</revision>`, which is never bumped, and the tag run passes `VERSION=X.Y.Z` to the image build (`-Drevision`). So release images log `vX.Y.Z` and all others `v1.0-SNAPSHOT`. Nothing reads the pom version at run time; the contract's `info.version` is separate.
 
@@ -67,7 +70,7 @@ Cross-cutting pieces:
 ## Tests
 
 - `BaseBuildBruhSpec`: `@SpringBootTest` + `@Transactional` service-level specs.
-- Both base specs import the shared Testcontainers MariaDB (`@ImportTestcontainers(TestDatabase)`). New Spring test base classes need the same annotation.
+- Both base specs import the shared Testcontainers database (`@ImportTestcontainers(TestDatabase)`). New Spring test base classes need the same annotation.
 - `BaseRestSpec`: boots the server on the real port (`DEFINED_PORT`, 8080, so it will clash with a locally running app; use `SERVER_PORT=18080 ./mvnw verify`) and calls `/api/v1` through `TestRestTemplate`. In Boot 4 that class lives in `org.springframework.boot.resttestclient` and needs the `spring-boot-resttestclient` and `spring-boot-restclient` test dependencies. It is not transactional.
 - Both run `@Sql('/testdata.sql')` before each feature. That script deletes all tables and reseeds fixtures, so assertions rely on its data (e.g. project `backend`, branch `main`). When adding tables, add them to the delete list in FK-safe order. Write comments in it as `-- …`, never `# …`: Spring's script runner joins each statement onto one line, so a `#` comment silently swallows the statement after it.
 - Specs build API models with the named-argument factories in `ApiModels` (`aBuild(project: 'backend', buildNumber: 1)`, `aServer(...)`, …), via explicit `import static com.egalaber.buildbruh.api.model.ApiModels.aBuild` etc. Use explicit imports, not a wildcard: Sonar can't see dynamic Groovy calls and flags a wildcard import as unused, and removing it breaks the specs at runtime, not at compile time. Unknown keys throw. Records can't be changed, so to "modify" one, build a new one.

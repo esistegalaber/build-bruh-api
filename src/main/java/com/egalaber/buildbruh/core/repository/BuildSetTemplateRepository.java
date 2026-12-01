@@ -9,6 +9,6 @@ import org.springframework.data.repository.PagingAndSortingRepository;
 import java.util.List;
 
 public interface BuildSetTemplateRepository extends CrudRepository<BuildSetTemplate, Long>, PagingAndSortingRepository<BuildSetTemplate, Long>, JpaSpecificationExecutor<BuildSetTemplate> {
-    @Query("SELECT DISTINCT bs.name FROM BuildSetTemplate bs ORDER BY bs.id")
+    @Query("SELECT bs.name FROM BuildSetTemplate bs ORDER BY bs.id")
     List<String> allNames();
 }
