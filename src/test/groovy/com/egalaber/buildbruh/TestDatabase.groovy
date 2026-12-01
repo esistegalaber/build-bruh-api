@@ -15,4 +15,9 @@ class TestDatabase {
     @ServiceConnection
     static final MariaDBContainer MARIADB = new MariaDBContainer(
             DockerImageName.parse(System.getProperty('test.mariadb.image', 'mariadb:12.3')))
+
+    /** Stub (#52): the container for a {@code TEST_DB} value; not implemented yet. */
+    static Object choose(String testDb) {
+        throw new UnsupportedOperationException('not implemented')
+    }
 }
