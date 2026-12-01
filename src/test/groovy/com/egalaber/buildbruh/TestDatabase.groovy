@@ -13,7 +13,7 @@ import org.testcontainers.utility.DockerImageName
  * datasource at the container, overriding {@code spring.datasource.*} from application.properties.
  * The field is static, so one container is shared by every test context in the JVM.
  * The images come from the {@code test.mariadb.image} and {@code test.mysql.image} Maven properties
- * (set in pom.xml, passed via Surefire).
+ * (set in pom.xml, passed via Surefire); there is no fallback in this class.
  */
 class TestDatabase {
     static final String MARIADB = 'mariadb'
@@ -29,14 +29,22 @@ class TestDatabase {
     static JdbcDatabaseContainer choose(String testDb) {
         switch (testDb?.trim() ?: MARIADB) {
             case MARIADB:
-                return new MariaDBContainer(
-                        DockerImageName.parse(System.getProperty('test.mariadb.image', 'mariadb:12.3')))
+                return new MariaDBContainer(image('test.mariadb.image'))
             case MYSQL:
-                return new MySQLContainer(
-                        DockerImageName.parse(System.getProperty('test.mysql.image', 'mysql:9.7')))
+                return new MySQLContainer(image('test.mysql.image'))
             default:
                 throw new IllegalArgumentException(
                         "Unknown TEST_DB '${testDb}': use '${MARIADB}' or '${MYSQL}' (unset means '${MARIADB}')")
         }
+    }
+
+    /** The image the pom names (passed to Surefire as a system property); no fallback, so the pom stays the one place. */
+    private static DockerImageName image(String property) {
+        String image = System.getProperty(property)
+        if (!image?.trim()) {
+            throw new IllegalStateException(
+                    "The system property '${property}' is not set: it comes from the pom (Surefire's systemPropertyVariables)")
+        }
+        DockerImageName.parse(image.trim())
     }
 }
