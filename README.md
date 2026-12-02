@@ -117,7 +117,7 @@ Java (`src/main/java`) and Groovy (`src/test/groovy`) are formatted by [Spotless
 ./mvnw spotless:check    # checks it, and names the files that don't follow it
 ```
 
-`./mvnw verify` runs the check, so CI fails on a badly formatted file. Wildcard imports in Java (`import x.*;`) fail the check too, but `spotless:apply` can't fix them: replace them by explicit imports by hand. Groovy specs may keep them.
+`./mvnw verify` runs the check, so CI fails on a badly formatted file. A run names the files with one kind of problem only (Java format, Groovy format or wildcard imports): fix them, then run the check again. Wildcard imports in Java (`import x.*;`) fail the check too, but `spotless:apply` can't fix them: replace them by explicit imports by hand. Groovy specs may keep them.
 
 ## Supported databases
 
