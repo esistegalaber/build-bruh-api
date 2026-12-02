@@ -16,3 +16,5 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - **`BaseRestSpec` boots on the real port 8080.** If something else holds it, run `SERVER_PORT=18080 ./mvnw verify`.
 - Use `./mvnw clean verify` when switching `TEST_DB` or after moving migrations: stale files in `target/` break runs.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.
+- **`/api/auth/` is outside the contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`.
+- **CSRF is off on purpose** (`auth.SecurityConfig`): a session grants nothing yet, and the default would answer every `POST`/`PUT`/`DELETE` with `403`. Revisit it when sign-in starts to grant anything.

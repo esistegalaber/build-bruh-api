@@ -188,6 +188,53 @@ as a non-root user (`65532`) on a distroless Java 25 base without a shell, and w
 when `/tmp` is writable (`--tmpfs /tmp`). JVM memory follows the container's limit (`-XX:MaxRAMPercentage=75`);
 override it with `-e JAVA_TOOL_OPTIONS=...`.
 
+## Sign in with GitHub
+
+The API can run a GitHub sign-in: a browser that opens `/api/auth/oauth2/authorization/github` is sent to GitHub,
+and after the user approves, back to the API, which logs who signed in (one line with the GitHub id, login and
+name, and the names of the other attributes GitHub returned, never the access token or the secret) and sends the
+browser on. Nothing requires sign-in: every endpoint works as before, signed in or not. The `/api/auth/` paths are
+not part of the API contract.
+
+Sign-in is on only when a GitHub client ID is set. Without it the API starts and works as before, and
+`/api/auth/oauth2/authorization/github` answers `404`.
+
+**Register your own GitHub OAuth app** (GitHub: Settings, Developer settings, OAuth Apps, New OAuth App) and
+set its **Authorization callback URL** to the address your browser sees, plus the callback path:
+
+| Where the browser reaches Build Bruh | Authorization callback URL |
+|---|---|
+| Local development, `npm start` in the UI | `http://localhost:4200/api/auth/login/oauth2/code/github` |
+| Behind the UI image | `<public address>/api/auth/login/oauth2/code/github` |
+| The API alone | `http://localhost:8080/api/auth/login/oauth2/code/github` |
+
+Then pass the app's client ID and secret, and the callback URL, to the API:
+
+| Environment variable | Meaning | Default |
+|---|---|---|
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID` | The OAuth app's client ID. Setting it turns sign-in on | unset: sign-in off |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_SECRET` | The OAuth app's client secret | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_REDIRECT_URI` | The callback URL registered at GitHub. Set it to your public address behind a proxy, such as the UI image: a URL built from the request would show the API's own host | `{baseUrl}/api/auth/login/oauth2/code/github`, right when the API is reached directly |
+| `BUILDBRUH_AUTH_SUCCESS_URL` | Where the browser goes after a successful sign-in | `/home` |
+| `BUILDBRUH_AUTH_FAILURE_URL` | Where it goes after a failed or cancelled sign-in | `/login?error` |
+| `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_AUTHORIZATION_URI` | GitHub's authorization address, to point the API at a mock identity provider | GitHub's |
+| `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_TOKEN_URI` | GitHub's token address, likewise | GitHub's |
+| `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_USER_INFO_URI` | GitHub's user address, likewise | GitHub's |
+
+The two return addresses are relative by default: the browser resolves them against the address it used, which is the
+UI's when it runs behind the UI image or `npm start`.
+
+```shell
+docker run -d -p 8080:8080 ... \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID=<client id> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_SECRET=<client secret> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_REDIRECT_URI=https://bruh.example.com/api/auth/login/oauth2/code/github \
+  ghcr.io/esistegalaber/build-bruh-api:latest
+```
+
+The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
+lost on restart and not shared between API replicas. That is fine while signing in grants nothing.
+
 ## Releases
 
 Create a GitHub release with a new tag `vX.Y.Z` on a commit of `main`. CI builds, tests and checks that commit and
