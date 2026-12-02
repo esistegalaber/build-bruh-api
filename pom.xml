@@ -29,6 +29,7 @@
         <swagger-ui.version>5.36.0</swagger-ui.version>
         <spock.version>2.5-groovy-5.0</spock.version>
         <equalsverifier.version>4.5.2</equalsverifier.version>
+        <wiremock.version>3.13.2</wiremock.version>
         <gmavenplus.version>5.1.0</gmavenplus.version>
         <jacoco.version>0.8.16</jacoco.version>
         <!-- default for Surefire -->
@@ -177,6 +178,13 @@
             <groupId>nl.jqno.equalsverifier</groupId>
             <artifactId>equalsverifier</artifactId>
             <version>${equalsverifier.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mock GitHub (token and user endpoints) for the sign-in specs, started in the test JVM (#68) -->
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock-standalone</artifactId>
+            <version>${wiremock.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
