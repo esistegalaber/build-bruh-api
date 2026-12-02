@@ -4,8 +4,7 @@ import com.egalaber.buildbruh.api.model.IBuild;
 import com.egalaber.buildbruh.core.domain.Build;
 
 public class BuildMapper {
-    private BuildMapper() {
-    }
+    private BuildMapper() {}
 
     public static IBuild toApi(Build build) {
         return new IBuild(
@@ -13,7 +12,6 @@ public class BuildMapper {
                 build.getProject(),
                 build.getBranch(),
                 build.getBuildNumber(),
-                build.getLabels().stream().map(BuildLabelMapper::forApi).toList()
-        );
+                build.getLabels().stream().map(BuildLabelMapper::forApi).toList());
     }
 }

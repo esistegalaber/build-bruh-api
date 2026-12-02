@@ -1,6 +1,5 @@
 package com.egalaber.buildbruh.api.fault;
 
-
 import org.springframework.http.HttpStatus;
 
 public class DataNotFoundException extends BuildBruhException {

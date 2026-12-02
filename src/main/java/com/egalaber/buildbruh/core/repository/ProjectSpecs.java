@@ -5,13 +5,10 @@ import com.egalaber.buildbruh.core.domain.Project_;
 import org.springframework.data.jpa.domain.Specification;
 
 public class ProjectSpecs {
-    private ProjectSpecs() {
-    }
+    private ProjectSpecs() {}
 
     public static Specification<Project> projectNamed(String projectName) {
-        return (root, query, criteriaBuilder) -> (
-                criteriaBuilder.equal(root.get(Project_.NAME), projectName)
-        );
+        return (root, query, criteriaBuilder) -> (criteriaBuilder.equal(root.get(Project_.NAME), projectName));
     }
 
     public static Specification<Project> allProjects(boolean includeInactive) {

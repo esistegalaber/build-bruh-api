@@ -11,10 +11,9 @@ import com.egalaber.buildbruh.core.repository.BranchRepository;
 import com.egalaber.buildbruh.core.repository.ProjectRepository;
 import com.egalaber.buildbruh.core.repository.ProjectSpecs;
 import jakarta.transaction.Transactional;
+import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @Transactional
@@ -28,21 +27,22 @@ public class ProjectService {
     }
 
     public List<IProject> projectData(boolean includeInactive) {
-        return projectRepository.findAll(ProjectSpecs.allProjects(includeInactive), Sort.by("id"))
-                .stream()
+        return projectRepository.findAll(ProjectSpecs.allProjects(includeInactive), Sort.by("id")).stream()
                 .map(ProjectMapper::toApi)
                 .toList();
     }
 
     public IProject setProjectActive(Long projectId, boolean active) {
-        Project project = projectRepository.findById(projectId)
+        Project project = projectRepository
+                .findById(projectId)
                 .orElseThrow(() -> new DataNotFoundException("No Project found with id='" + projectId + "'"));
         project.setActive(active);
         return ProjectMapper.toApi(projectRepository.save(project));
     }
 
     public IBranch setBranchActive(Long branchId, boolean active) {
-        Branch branch = branchRepository.findById(branchId)
+        Branch branch = branchRepository
+                .findById(branchId)
                 .orElseThrow(() -> new DataNotFoundException("No Branch found with id='" + branchId + "'"));
         branch.setActive(active);
         return BranchMapper.toApi(branchRepository.save(branch));

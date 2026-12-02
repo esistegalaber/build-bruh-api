@@ -14,8 +14,7 @@ import org.springframework.data.domain.Sort;
  */
 final class Paging {
 
-    private Paging() {
-    }
+    private Paging() {}
 
     static PageRequest of(IBuildSearch search) {
         return of(search.page(), search.pageSize(), search.sortAttribute(), search.sortDirection());

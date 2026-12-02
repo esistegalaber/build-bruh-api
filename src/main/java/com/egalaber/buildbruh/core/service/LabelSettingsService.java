@@ -24,12 +24,14 @@ public class LabelSettingsService {
     }
 
     public ILabelSettings save(ILabelSettings settings) {
-        settingRepository.save(new Setting(LABEL_VALIDATION, settings.labelValidation().getValue()));
+        settingRepository.save(
+                new Setting(LABEL_VALIDATION, settings.labelValidation().getValue()));
         return get();
     }
 
     public LabelValidation validation() {
-        return settingRepository.findById(LABEL_VALIDATION)
+        return settingRepository
+                .findById(LABEL_VALIDATION)
                 .map(setting -> LabelValidation.fromValue(setting.getValue()))
                 .orElse(LabelValidation.OFF);
     }

@@ -16,7 +16,11 @@ public class StatsService {
     private final ProjectRepository projectRepository;
     private final BranchRepository branchRepository;
 
-    public StatsService(BuildRepository buildRepository, BuildLabelRepository buildLabelRepository, ProjectRepository projectRepository, BranchRepository branchRepository) {
+    public StatsService(
+            BuildRepository buildRepository,
+            BuildLabelRepository buildLabelRepository,
+            ProjectRepository projectRepository,
+            BranchRepository branchRepository) {
         this.buildRepository = buildRepository;
         this.buildLabelRepository = buildLabelRepository;
         this.projectRepository = projectRepository;
@@ -30,6 +34,6 @@ public class StatsService {
                 buildRepository.count(),
                 buildLabelRepository.count(),
                 0L // numberOfDeploys: not counted yet
-        );
+                );
     }
 }

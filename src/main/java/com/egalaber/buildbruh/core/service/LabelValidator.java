@@ -5,14 +5,13 @@ import com.egalaber.buildbruh.api.model.ILabelDefinition;
 import com.egalaber.buildbruh.api.model.LabelTarget;
 import com.egalaber.buildbruh.api.model.LabelValidation;
 import com.egalaber.buildbruh.api.model.LabelViolationReason;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.stereotype.Service;
 
 /**
  * Checks labels against their label definitions before they are stored (issue #7). Only active when label
@@ -29,8 +28,7 @@ public class LabelValidator {
     }
 
     /** A label to check. */
-    public record Label(String key, String value) {
-    }
+    public record Label(String key, String value) {}
 
     public void check(LabelTarget target, Map<String, String> labels) {
         check(target, labels.entrySet(), entry -> new Label(entry.getKey(), entry.getValue()));
@@ -56,7 +54,8 @@ public class LabelValidator {
         }
     }
 
-    private static String problem(ILabelDefinition definition, LabelTarget target, Label label, LabelViolationReason reason) {
+    private static String problem(
+            ILabelDefinition definition, LabelTarget target, Label label, LabelViolationReason reason) {
         if (reason == LabelViolationReason.WRONG_TARGET) {
             return "Label '" + label.key() + "' is not meant for " + plural(target);
         }

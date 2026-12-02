@@ -5,15 +5,13 @@ import com.egalaber.buildbruh.api.model.LabelStyle;
 import com.egalaber.buildbruh.api.model.LabelTarget;
 import com.egalaber.buildbruh.api.model.LabelType;
 import com.egalaber.buildbruh.core.domain.LabelDefinition;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 public class LabelDefinitionMapper {
-    private LabelDefinitionMapper() {
-    }
+    private LabelDefinitionMapper() {}
 
     public static ILabelDefinition toApi(LabelDefinition definition) {
         List<LabelTarget> appliesTo = new ArrayList<>();
@@ -34,8 +32,7 @@ public class LabelDefinitionMapper {
                 new ArrayList<>(definition.getAllowedValues()), // copies, not the persistent collections
                 definition.getPattern(),
                 definition.getStyle() == null ? null : LabelStyle.fromValue(definition.getStyle()),
-                valueStyles
-        );
+                valueStyles);
     }
 
     /**

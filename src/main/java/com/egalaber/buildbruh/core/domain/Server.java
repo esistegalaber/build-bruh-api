@@ -1,19 +1,22 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.Objects;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(
         name = "server",
-        indexes = {
-                @Index(name = "unq_server_name", columnList = "name", unique = true)
-        }
-)
+        indexes = {@Index(name = "unq_server_name", columnList = "name", unique = true)})
 @Getter
 @Setter
 public class Server implements Serializable {
@@ -21,12 +24,15 @@ public class Server implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
+
     @Basic(optional = false)
     @Column(name = "name", nullable = false)
     private String name;
+
     @Basic()
     @Column(name = "nick_name")
     private String nickName;
+
     @Basic()
     @Column(name = "description")
     private String description;
@@ -36,7 +42,9 @@ public class Server implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Server server = (Server) o;
-        return Objects.equals(getName(), server.getName()) && Objects.equals(getNickName(), server.getNickName()) && Objects.equals(getDescription(), server.getDescription());
+        return Objects.equals(getName(), server.getName())
+                && Objects.equals(getNickName(), server.getNickName())
+                && Objects.equals(getDescription(), server.getDescription());
     }
 
     @Override

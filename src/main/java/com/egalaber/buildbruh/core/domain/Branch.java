@@ -1,11 +1,20 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.ConstraintMode;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.Objects;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "branch")
@@ -15,12 +24,18 @@ public class Branch implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @Basic(optional = false)
     @Column(name = "name", nullable = false)
     private String name;
+
     @ManyToOne
-    @JoinColumn(name = "project_id", nullable = false, foreignKey = @ForeignKey(name = "fk_project_id", value = ConstraintMode.CONSTRAINT))
+    @JoinColumn(
+            name = "project_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_project_id", value = ConstraintMode.CONSTRAINT))
     private Project project;
+
     @Basic(optional = false)
     @Column(name = "active", nullable = false)
     private Boolean active = true;
@@ -30,7 +45,9 @@ public class Branch implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Branch branch = (Branch) o;
-        return Objects.equals(getName(), branch.getName()) && Objects.equals(getProject(), branch.getProject()) && Objects.equals(getActive(), branch.getActive());
+        return Objects.equals(getName(), branch.getName())
+                && Objects.equals(getProject(), branch.getProject())
+                && Objects.equals(getActive(), branch.getActive());
     }
 
     @Override
@@ -40,11 +57,6 @@ public class Branch implements Serializable {
 
     @Override
     public String toString() {
-        return "Branch{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", project=" + project +
-                ", active=" + active +
-                '}';
+        return "Branch{" + "id=" + id + ", name='" + name + '\'' + ", project=" + project + ", active=" + active + '}';
     }
 }

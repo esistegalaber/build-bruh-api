@@ -108,6 +108,17 @@ TEST_DB=postgresql ./mvnw verify    # the tests run on PostgreSQL 19
 
 `TEST_DB` is `mariadb` (the default), `mysql` or `postgresql`; any other value fails the build. CI runs the tests on all three.
 
+## Formatting
+
+Java (`src/main/java`) and Groovy (`src/test/groovy`) are formatted by [Spotless](https://github.com/diffplug/spotless): palantir-java-format for Java (4 spaces, 120 columns, imports ordered, unused imports removed) and a few light rules for Groovy (import order, no semicolons, 4-space indent, no trailing whitespace).
+
+```shell
+./mvnw spotless:apply    # fixes the formatting of all Java and Groovy files
+./mvnw spotless:check    # checks it, and names the files that don't follow it
+```
+
+`./mvnw verify` runs the check, so CI fails on a badly formatted file. Wildcard imports in Java (`import x.*;`) fail the check too, but `spotless:apply` can't fix them: replace them by explicit imports by hand. Groovy specs may keep them.
+
 ## Supported databases
 
 Build Bruh runs on **MariaDB 12.3 LTS**, **MySQL 9.7 LTS** and **PostgreSQL 19**. The driver follows the

@@ -11,12 +11,11 @@ import com.egalaber.buildbruh.core.repository.BuildSetTemplateRepository;
 import com.egalaber.buildbruh.core.repository.BuildSetTemplateSpecs;
 import com.egalaber.buildbruh.core.repository.BuildTemplateRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.stereotype.Service;
-import org.springframework.util.ObjectUtils;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
+import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 @Service
 @Transactional
@@ -25,7 +24,10 @@ public class BuildSetTemplateService {
     private final BuildTemplateRepository buildTemplateRepository;
     private final LabelValidator labelValidator;
 
-    public BuildSetTemplateService(BuildSetTemplateRepository buildSetTemplateRepository, BuildTemplateRepository buildTemplateRepository, LabelValidator labelValidator) {
+    public BuildSetTemplateService(
+            BuildSetTemplateRepository buildSetTemplateRepository,
+            BuildTemplateRepository buildTemplateRepository,
+            LabelValidator labelValidator) {
         this.labelValidator = labelValidator;
         this.buildSetTemplateRepository = buildSetTemplateRepository;
         this.buildTemplateRepository = buildTemplateRepository;
@@ -36,8 +38,7 @@ public class BuildSetTemplateService {
     }
 
     public Optional<IBuildSetTemplate> byName(String name) {
-        return buildSetTemplateName(name)
-                .map(BuildSetTemplateMapper::toApi);
+        return buildSetTemplateName(name).map(BuildSetTemplateMapper::toApi);
     }
 
     public Optional<BuildSetTemplate> buildSetTemplateName(String name) {
@@ -46,7 +47,8 @@ public class BuildSetTemplateService {
 
     public IBuildSetTemplate save(IBuildSetTemplate template) {
         // a template matches build labels, so its labels must be valid build labels
-        template.buildTemplates().forEach(buildTemplate -> labelValidator.check(LabelTarget.BUILD, buildTemplate.labels()));
+        template.buildTemplates()
+                .forEach(buildTemplate -> labelValidator.check(LabelTarget.BUILD, buildTemplate.labels()));
         BuildSetTemplate theTemplate;
         if (ObjectUtils.isEmpty(template.id())) {
             // new template case
@@ -59,9 +61,7 @@ public class BuildSetTemplateService {
                 .map(BuildTemplateMapper::toDomain)
                 .toList();
         theTemplate.getBuildTemplates().addAll(buildTemplates);
-        return BuildSetTemplateMapper.toApi(
-                buildSetTemplateRepository.save(theTemplate)
-        );
+        return BuildSetTemplateMapper.toApi(buildSetTemplateRepository.save(theTemplate));
     }
 
     private BuildSetTemplate create(IBuildSetTemplate template) {
@@ -74,21 +74,19 @@ public class BuildSetTemplateService {
     }
 
     private BuildSetTemplate update(IBuildSetTemplate template) {
-        BuildSetTemplate toUpdate = buildSetTemplateRepository.findById(template.id())
-                .orElseThrow(() -> new InvalidRequestException("BuildSetTemplate with id='" + template.id() + "' not found"));
+        BuildSetTemplate toUpdate = buildSetTemplateRepository
+                .findById(template.id())
+                .orElseThrow(() ->
+                        new InvalidRequestException("BuildSetTemplate with id='" + template.id() + "' not found"));
         toUpdate.setName(template.name());
         buildTemplateRepository.deleteAllById(
-                toUpdate.getBuildTemplates().stream()
-                        .map(BuildTemplate::getId)
-                        .toList()
-        );
+                toUpdate.getBuildTemplates().stream().map(BuildTemplate::getId).toList());
         toUpdate.getBuildTemplates().clear();
         return buildSetTemplateRepository.save(toUpdate);
     }
 
     public void delete(String buildSetName) {
-        buildSetTemplateName(buildSetName)
-                .ifPresent(buildSetTemplateRepository::delete);
+        buildSetTemplateName(buildSetName).ifPresent(buildSetTemplateRepository::delete);
     }
 
     public List<IBuildSetTemplate> allBuildSetTemplates() {

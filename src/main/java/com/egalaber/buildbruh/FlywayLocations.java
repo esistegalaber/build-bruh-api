@@ -3,7 +3,6 @@ package com.egalaber.buildbruh;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
-
 import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -42,7 +41,9 @@ class FlywayLocations implements FlywayConfigurationCustomizer {
 
     /** Whether the operator set the locations, in any form: plain, list, indexed ({@code [0]}), YAML list or environment variable. */
     private boolean operatorSetLocations() {
-        return Binder.get(environment).bind(LOCATIONS_PROPERTY, Bindable.listOf(String.class)).isBound();
+        return Binder.get(environment)
+                .bind(LOCATIONS_PROPERTY, Bindable.listOf(String.class))
+                .isBound();
     }
 
     /** The location for a JDBC {@code databaseProductName}: PostgreSQL's own set, the MariaDB/MySQL set otherwise. */
