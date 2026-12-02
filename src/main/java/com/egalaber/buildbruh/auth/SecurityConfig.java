@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
 
 /**
  * Sign in with GitHub (#68). Nothing requires sign-in: every request is permitted. The only thing Spring Security
@@ -51,6 +53,22 @@ public class SecurityConfig {
                     .failureHandler(new SignInFailureHandler(failureUrl)));
         }
         return http.build();
+    }
+
+    /**
+     * Spring Security's default firewall answers 400 to paths with an encoded %, ; or ., a backslash or a double slash.
+     * Branch, project, build set, server and label names are free text and sit in paths, so such names would become
+     * unreadable. The firewall accepts what reached the controllers before Spring Security came in.
+     */
+    @Bean
+    WebSecurityCustomizer relaxedUrlFirewall() {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowUrlEncodedPercent(true);
+        firewall.setAllowSemicolon(true);
+        firewall.setAllowUrlEncodedPeriod(true);
+        firewall.setAllowBackSlash(true);
+        firewall.setAllowUrlEncodedDoubleSlash(true);
+        return web -> web.httpFirewall(firewall);
     }
 
     /**
