@@ -337,6 +337,54 @@
                             </importMappings>
                         </configuration>
                     </execution>
+                    <!--
+                      The UI's own user contract (auth.api, auth.api.model): outside the served openapi/ folder, so it is
+                      neither served nor in Swagger UI. Same options as api-from-contract.
+                    -->
+                    <execution>
+                        <id>user-from-contract</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/resources/auth-openapi/build-bruh-user.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <output>${project.build.directory}/generated-sources/auth-openapi</output>
+                            <apiPackage>com.egalaber.buildbruh.auth.api</apiPackage>
+                            <modelPackage>com.egalaber.buildbruh.auth.api.model</modelPackage>
+                            <generateSupportingFiles>false</generateSupportingFiles>
+                            <generateApiTests>false</generateApiTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelTests>false</generateModelTests>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <configOptions>
+                                <interfaceOnly>true</interfaceOnly>
+                                <skipDefaultInterface>true</skipDefaultInterface>
+                                <useTags>true</useTags>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <useResponseEntity>false</useResponseEntity>
+                                <useRecords>true</useRecords>
+                                <serializableModel>true</serializableModel>
+                                <!-- jackson-databind-nullable needs Jackson 2; Boot 4 uses Jackson 3 -->
+                                <openApiNullable>false</openApiNullable>
+                                <useBeanValidation>false</useBeanValidation>
+                                <!-- enums accept any case, e.g. sortDirection "desc" (the UI sends lowercase) -->
+                                <useEnumCaseInsensitive>true</useEnumCaseInsensitive>
+                                <!-- the docs are the contract itself (not served for this one), not annotations -->
+                                <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
+                                <dateLibrary>java8</dateLibrary>
+                            </configOptions>
+                            <!-- date-time as Instant: always UTC, written as "2026-11-22T19:42:48Z" (#15) -->
+                            <typeMappings>
+                                <typeMapping>DateTime=Instant</typeMapping>
+                            </typeMappings>
+                            <importMappings>
+                                <importMapping>Instant=java.time.Instant</importMapping>
+                            </importMappings>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 

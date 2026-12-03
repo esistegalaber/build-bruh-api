@@ -6,7 +6,7 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 
 ## Gotchas
 
-- **Contract first.** `src/main/resources/openapi/build-bruh-api.yaml` generates the endpoint interfaces (`api.v1`) and the `I*` model records (`api.model`). Never edit or hand-write them, and put no logic in them. Change the contract, run `./mvnw generate-sources`, then implement what the compiler asks for.
+- **Contract first.** `src/main/resources/openapi/build-bruh-api.yaml` generates the endpoint interfaces (`api.v1`) and the `I*` model records (`api.model`). Never edit or hand-write them, and put no logic in them. Change the contract, run `./mvnw generate-sources`, then implement what the compiler asks for. The UI's user contract, `src/main/resources/auth-openapi/build-bruh-user.yaml` (→ `auth.api` / `auth.api.model`), works the same way, but is not served and is only for the UI; keep it out of `openapi/`.
 - **Record constructor order is the contract's property order.** Mappers call constructors positionally, so reordering properties can silently swap arguments of the same type. Hand over copies of collections, never Hibernate's persistent ones.
 - **Every schema change is a new migration in `db/migration`,** and updates `SchemaNamesSpec`. Hibernate only validates (`ddl-auto=validate`). Never edit an existing migration: installed databases checksum it.
 - **Build queries by composing `Specification`s** in `*Specs` classes, not derived query methods or JPQL.
@@ -17,5 +17,5 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - Use `./mvnw clean verify` after moving migrations: stale files in `target/` break runs.
 - **Run `./mvnw spotless:apply` before committing Java or Groovy changes.** `verify` fails on unformatted files, and on wildcard imports in Java, which `spotless:apply` can't fix: replace them by hand.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.
-- **`/api/auth/` is outside the contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`.
+- **`/api/auth/` is outside the public contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`. The one exception is `/api/auth/user`, from the user contract, and the only path that requires sign-in (an empty `401` otherwise); everything else is `permitAll`.
 - **CSRF is off on purpose** (`auth.SecurityConfig`): a session grants nothing yet, and the default would answer every `POST`/`PUT`/`DELETE` with `403`. Revisit it when sign-in starts to grant anything.

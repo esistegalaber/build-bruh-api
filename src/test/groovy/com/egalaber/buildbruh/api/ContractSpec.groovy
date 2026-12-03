@@ -15,6 +15,7 @@ import org.yaml.snakeyaml.Yaml
 class ContractSpec extends BaseRestSpec {
 
     private static final String CONTRACT = '/openapi/build-bruh-api.yaml'
+    private static final String USER_CONTRACT = '/auth-openapi/build-bruh-user.yaml'
 
     @Autowired
     @Qualifier('requestMappingHandlerMapping')
@@ -50,10 +51,8 @@ class ContractSpec extends BaseRestSpec {
 
     def "The app implements exactly the operations of the contract"() {
         given: 'METHOD /path of every operation in the contract'
-        Map contract = new Yaml().load(contractText()) as Map
-        Set<String> inContract = contract.paths.collectMany { String path, Map operations ->
-            operations.keySet().collect { String method -> "${method.toUpperCase()} ${path}".toString() }
-        } as Set
+        Set<String> inContract = operationsOf(contractText())
+        Set<String> inUserContract = operationsOf(ContractSpec.getResource(USER_CONTRACT).text)
 
         and: 'METHOD /path of every /api handler of the running app'
         Set<String> implemented = handlerMapping.handlerMethods.keySet().collectMany { RequestMappingInfo info ->
@@ -62,10 +61,21 @@ class ContractSpec extends BaseRestSpec {
             }
         } as Set
 
-        expect: 'a generated interface without a @RestController would show up as missing'
+        expect: 'the UI-only user contract is implemented, but is not part of the public one'
+        inUserContract == ['GET /api/auth/user'] as Set
+        implemented.containsAll(inUserContract)
+
+        and: 'a generated interface without a @RestController would show up as missing'
         inContract.size() == 34
         (inContract - implemented) == [] as Set
-        (implemented - inContract) == [] as Set
+        (implemented - inUserContract - inContract) == [] as Set
+    }
+
+    private static Set<String> operationsOf(String contractYaml) {
+        Map contract = new Yaml().load(contractYaml) as Map
+        contract.paths.collectMany { String path, Map operations ->
+            operations.keySet().collect { String method -> "${method.toUpperCase()} ${path}".toString() }
+        } as Set
     }
 
     private static String contractText() {

@@ -1,10 +1,12 @@
 package com.egalaber.buildbruh.auth;
 
+import com.egalaber.buildbruh.auth.api.UserApi;
 import com.egalaber.buildbruh.auth.service.UserService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -15,11 +17,15 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
- * Sign in with GitHub (#68). Nothing requires sign-in: every request is permitted. The only thing Spring Security
- * does here is run the OAuth2 login flow, and only when a GitHub client registration is configured.
+ * Sign in with GitHub (#68). Only {@code /api/auth/user} requires sign-in; every other request is permitted. The
+ * rest of what Spring Security does here is run the OAuth2 login flow, and only when a GitHub client registration is
+ * configured.
  */
 @Configuration
 @EnableWebSecurity
@@ -27,6 +33,7 @@ public class SecurityConfig {
 
     static final String REGISTRATION_ID = "github";
     static final String AUTHORIZATION_BASE_URI = "/api/auth/oauth2/authorization";
+    static final String SIGNED_IN_USER_PATH = UserApi.PATH_GET_SIGNED_IN_USER;
     static final String CALLBACK_URI = "/api/auth/login/oauth2/code/*";
 
     /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
@@ -41,7 +48,15 @@ public class SecurityConfig {
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl) {
-        http.authorizeHttpRequests(requests -> requests.anyRequest().permitAll());
+        // The one path that needs a session is the signed-in user (user contract); it answers 401, never a redirect
+        // to sign in, with or without GitHub configured. Everything else is permitted.
+        RequestMatcher signedInUser = PathPatternRequestMatcher.withDefaults().matcher(SIGNED_IN_USER_PATH);
+        http.authorizeHttpRequests(requests -> requests.requestMatchers(signedInUser)
+                .authenticated()
+                .anyRequest()
+                .permitAll());
+        http.exceptionHandling(handling -> handling.defaultAuthenticationEntryPointFor(
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), signedInUser));
         // CSRF protection is off on purpose: a session grants nothing yet, so there is nothing to protect, while
         // Spring Security's default would reject every POST/PUT/DELETE of the UI and the CLI with 403. The OAuth2
         // flow itself is protected by its state parameter. Revisit once a session grants anything.
