@@ -1,0 +1,90 @@
+package com.egalaber.buildbruh.auth
+
+import com.egalaber.buildbruh.auth.service.UserService
+import java.time.Instant
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.security.config.oauth2.client.CommonOAuth2Provider
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserService
+import org.springframework.security.oauth2.core.OAuth2AccessToken
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User
+import org.springframework.security.oauth2.core.user.OAuth2User
+import org.springframework.transaction.TransactionSystemException
+import spock.lang.Specification
+
+/** The pieces of storing the signed-in user that the REST specs don't reach. */
+class StoringOAuth2UserServiceSpec extends Specification {
+
+    UserService users = Mock()
+    OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
+    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users)
+
+    private static OAuth2UserRequest request() {
+        def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
+        def token = new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, 'gho_test', Instant.now(), Instant.now().plusSeconds(60))
+        new OAuth2UserRequest(registration, token)
+    }
+
+    private static OAuth2User githubUser(Map<String, Object> attributes) {
+        new DefaultOAuth2User([], attributes, 'id')
+    }
+
+    def "A Long id is stored as it is, and the user from GitHub is returned unchanged"() {
+        given:
+        OAuth2User github = githubUser([id: 5_000_000_000L, login: 'ada', name: 'Ada', avatar_url: 'https://a/1'])
+        delegate.loadUser(_) >> github
+
+        when:
+        OAuth2User loaded = service.loadUser(request())
+
+        then:
+        loaded.is(github)
+        1 * users.signedIn('github', 5_000_000_000L, 'ada', 'Ada', 'https://a/1')
+    }
+
+    def "A name or an avatar that isn't text is stored as null"() {
+        given:
+        delegate.loadUser(_) >> githubUser([id: 1, login: 'ada', name: 7])
+
+        when:
+        service.loadUser(request())
+
+        then:
+        1 * users.signedIn('github', 1L, 'ada', null, null)
+    }
+
+    def "A user without a numeric id or a login can't be stored"() {
+        given:
+        delegate.loadUser(_) >> githubUser(attributes)
+
+        when:
+        service.loadUser(request())
+
+        then:
+        OAuth2AuthenticationException e = thrown()
+        e.error.errorCode == 'user_not_stored'
+        0 * users._
+
+        where:
+        attributes << [[id: 'one', login: 'ada'], [id: 1, name: 'Ada']]
+    }
+
+    def "A database or transaction error becomes user_not_stored, without its message"() {
+        given:
+        delegate.loadUser(_) >> githubUser([id: 1, login: 'ada'])
+        users.signedIn(*_) >> { throw failure }
+
+        when:
+        service.loadUser(request())
+
+        then:
+        OAuth2AuthenticationException e = thrown()
+        e.error.errorCode == 'user_not_stored'
+        e.error.description == null
+
+        where:
+        failure << [new DataIntegrityViolationException('insert into app_user ... secret'),
+                    new TransactionSystemException('commit failed')]
+    }
+}

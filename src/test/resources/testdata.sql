@@ -1,6 +1,8 @@
 -- noinspection SqlWithoutWhereForFile
 
 delete
+from app_user;
+delete
 from label_definition_value_style;
 delete
 from label_definition_allowed_value;

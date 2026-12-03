@@ -1,5 +1,6 @@
 package com.egalaber.buildbruh.auth;
 
+import com.egalaber.buildbruh.auth.service.UserService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +37,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            UserService users,
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl) {
@@ -51,6 +53,7 @@ public class SecurityConfig {
                     login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
                             .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
                             .loginProcessingUrl(CALLBACK_URI)
+                            .userInfoEndpoint(endpoint -> endpoint.userService(new StoringOAuth2UserService(users)))
                             .successHandler(new SignInSuccessHandler(successUrl))
                             .failureHandler(new SignInFailureHandler(failureUrl)));
         }

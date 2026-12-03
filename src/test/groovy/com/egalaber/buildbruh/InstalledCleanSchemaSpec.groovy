@@ -56,10 +56,11 @@ class InstalledCleanSchemaSpec extends BaseBuildBruhSpec {
         }
         def before = snapshot()
 
-        when: "the app's Flyway configuration validates it, from the app's own location"
+        when: "the app's Flyway configuration validates it, from the app's own location (later migrations are pending)"
         Flyway.configure()
                 .configuration(appFlyway.configuration)
                 .dataSource(installed)
+                .ignoreMigrationPatterns('*:pending')
                 .load()
                 .validate()
 

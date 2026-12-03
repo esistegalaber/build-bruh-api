@@ -2,7 +2,7 @@
 
 Spring Boot 4.2 (Java 25) REST API, backed by PostgreSQL 18 with Flyway. Tests are Spock specs (Groovy) on Testcontainers. Build, test and run: see `README.md`.
 
-Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities).
+Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities). The auth domain (users, later Teams and tokens) lives apart from `core`, in `auth.domain` / `auth.repository` / `auth.service`.
 
 ## Gotchas
 
