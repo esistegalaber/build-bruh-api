@@ -2,12 +2,14 @@ package com.egalaber.buildbruh.auth;
 
 import com.egalaber.buildbruh.auth.api.UserApi;
 import com.egalaber.buildbruh.auth.service.MembershipService;
+import com.egalaber.buildbruh.auth.service.TokenService;
 import com.egalaber.buildbruh.auth.service.UserService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -18,6 +20,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -25,10 +28,10 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
- * Sign in with GitHub (#68). Only {@code /api/auth/user} and {@code /api/auth/token} (with what is below it) require
- * sign-in; every other request is permitted. The
- * rest of what Spring Security does here is run the OAuth2 login flow, and only when a GitHub client registration is
- * configured.
+ * Sign in with GitHub (#68), and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
+ * session with {@code X-Build-Bruh-Team} ({@link TeamCredentialFilter}). {@code /api/auth/user} and
+ * {@code /api/auth/token} (with what is below it) require sign-in; every other request is permitted. The rest of what
+ * Spring Security does here is run the OAuth2 login flow, and only when a GitHub client registration is configured.
  */
 @Configuration
 @EnableWebSecurity
@@ -38,6 +41,7 @@ public class SecurityConfig {
     static final String AUTHORIZATION_BASE_URI = "/api/auth/oauth2/authorization";
     static final String SIGNED_IN_USER_PATH = UserApi.PATH_GET_SIGNED_IN_USER;
     static final String TOKEN_PATHS = "/api/auth/token/**";
+    static final String API_PATHS = "/api/v1/**";
     static final String CALLBACK_URI = "/api/auth/login/oauth2/code/*";
 
     /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
@@ -50,26 +54,39 @@ public class SecurityConfig {
             HttpSecurity http,
             UserService users,
             MembershipService memberships,
+            TokenService tokens,
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl,
             @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri) {
         // The paths that need a session are the signed-in user and the tokens (user contract); they answer 401, never
-        // a redirect to sign in, with or without GitHub configured. Everything else is permitted.
+        // a redirect to sign in, with or without GitHub configured. /api/v1 needs a Team: the filter resolves the
+        // credential into the Team's authentication, and answers 401 with an IExceptionInfo itself when there is none,
+        // so a request that gets past it unresolved is refused here too. Everything else is permitted.
         RequestMatcher signedIn = new OrRequestMatcher(
                 PathPatternRequestMatcher.withDefaults().matcher(SIGNED_IN_USER_PATH),
                 PathPatternRequestMatcher.withDefaults().matcher(TOKEN_PATHS));
-        http.authorizeHttpRequests(requests ->
-                requests.requestMatchers(signedIn).authenticated().anyRequest().permitAll());
+        RequestMatcher api = PathPatternRequestMatcher.withDefaults().matcher(API_PATHS);
+        http.authorizeHttpRequests(requests -> requests.requestMatchers(signedIn)
+                .authenticated()
+                .requestMatchers(api)
+                .access((authentication, context) ->
+                        new AuthorizationDecision(authentication.get() instanceof TeamAuthentication))
+                .anyRequest()
+                .permitAll());
         http.exceptionHandling(handling -> handling.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), signedIn));
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new OrRequestMatcher(signedIn, api)));
+        // Built here, not a bean: a Filter bean would also be registered with the servlet container, before Spring
+        // Security's chain
+        http.addFilterBefore(new TeamCredentialFilter(tokens, users, memberships), AuthorizationFilter.class);
         // CSRF protection is off on purpose: Spring Security's default would reject every POST/PUT/DELETE of the UI
-        // and the CLI with 403, and the UI would need to carry a token for little gain. A session now grants
-        // something (creating and revoking a Team's tokens), so a cross-site request is stopped otherwise: the
-        // session cookie is SameSite=Lax (application.properties), so browsers leave it off cross-site POSTs and
-        // DELETEs, and creating a token accepts only application/json, which a cross-site form can't send and a
-        // cross-site script can send only after a CORS preflight, which the API doesn't allow. The OAuth2 flow
-        // itself is protected by its state parameter.
+        // and the CLI with 403, and the UI would need to carry a token for little gain. A session grants something
+        // (creating and revoking a Team's tokens, and /api/v1 with X-Build-Bruh-Team), so a cross-site request is
+        // stopped otherwise: the session cookie is SameSite=Lax (application.properties), so browsers leave it off
+        // cross-site POSTs and DELETEs; creating a token accepts only application/json; and a session request to
+        // /api/v1 needs the custom X-Build-Bruh-Team header. A cross-site form can't send either, and a cross-site
+        // script can send them only after a CORS preflight, which the API doesn't allow. The OAuth2 flow itself is
+        // protected by its state parameter.
         http.csrf(AbstractHttpConfigurer::disable);
 
         ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());

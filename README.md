@@ -44,29 +44,46 @@ server X right now?* Build Bruh answers them by acting as a central record that 
 
 ## A typical pipeline flow
 
+Every request to `/api/v1` needs a Team's token (see [Credentials](#credentials)); the examples send it as `$TOKEN`.
+
 ```shell
 API=http://localhost:8080/api/v1
+AUTH="Authorization: Bearer $TOKEN"
 
 # 1. Get the next build number for this project/branch
-curl -s -X POST $API/build-numbers/next -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/build-numbers/next -H 'Content-Type: application/json' \
      -d '{"project":"backend","branch":"main"}'
 # -> {"project":"backend","branch":"main","number":42}
 
 # 2. Build, then register the build with some labels
-curl -s -X POST $API/builds/create -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/builds/create -H 'Content-Type: application/json' \
      -d '{"project":"backend","branch":"main","buildNumber":42,
           "labels":[{"key":"git-sha","value":"3f2c1ab"}]}'
 
 # 3. Later: resolve an environment template into the concrete builds to deploy
-curl -s $API/build-sets/of/staging
+curl -s -H "$AUTH" $API/build-sets/of/staging
 
 # 4. After deploying, record what went where
-curl -s -X POST $API/deployments -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/deployments -H 'Content-Type: application/json' \
      -d '{"serverName":"staging-01","builds":[{"id":123}]}'
 
 # 5. What is running on that server now?
-curl -s $API/deployments/staging-01
+curl -s -H "$AUTH" $API/deployments/staging-01
 ```
+
+## Credentials
+
+Every `/api/v1` request needs one of two credentials, or the API answers `401` with an `IExceptionInfo` (key `unauthorized`) whose message says why (no credential, an unknown or revoked token, not a Bearer token, `X-Build-Bruh-Team` missing, not a member of the Team):
+
+- **A Team's token,** for pipelines: `Authorization: Bearer bruh_<token>`. A member of the Team creates it after signing in (see [Sign in with GitHub](#sign-in-with-github)); the token belongs to one Team. If an `Authorization` header is present it alone decides: a bad token is refused even with a session.
+- **A session,** for the UI: the `JSESSIONID` cookie of a GitHub sign-in plus `X-Build-Bruh-Team: <organisation login>`, one of the user's organisations (in any case, their own account included). The user becomes a member of that organisation's Team.
+
+```shell
+curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/projects
+curl -s -b "JSESSIONID=$SESSION" -H 'X-Build-Bruh-Team: acme' http://localhost:8080/api/v1/projects
+```
+
+`/api/auth/**`, `/actuator/health/**`, Swagger UI and `/openapi/*.yaml` need neither. The data is still shared between Teams.
 
 ## API overview
 
@@ -274,7 +291,7 @@ API logs a warning (`GitHub organisations not read: <HTTP status or exception cl
 OAuth app access stay hidden until an owner approves the app.
 
 The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
-lost on restart and not shared between API replicas. That is fine while signing in grants nothing.
+lost on restart and not shared between API replicas: after a restart, users sign in again.
 
 ## Releases
 

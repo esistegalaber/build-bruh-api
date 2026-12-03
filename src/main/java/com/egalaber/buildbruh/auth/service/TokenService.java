@@ -16,6 +16,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -72,6 +73,11 @@ public class TokenService {
             return Optional.empty();
         }
         return tokenRepository.findOne(TokenSpecs.bySecretHash(hash(secret)).and(TokenSpecs.notRevoked()));
+    }
+
+    /** The Team of the token of a presented secret, with what a caller outside a transaction reads of it loaded. */
+    public Optional<Team> activeTeam(String secret) {
+        return active(secret).map(token -> Hibernate.unproxy(token.getTeam(), Team.class));
     }
 
     private String newSecret() {

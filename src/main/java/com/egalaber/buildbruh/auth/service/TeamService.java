@@ -18,6 +18,10 @@ public class TeamService {
         this.teamRepository = teamRepository;
     }
 
+    public Optional<Team> byId(long id) {
+        return teamRepository.findById(id);
+    }
+
     public Optional<Team> byProviderId(String provider, long providerId) {
         return teamRepository.findOne(TeamSpecs.byProvider(provider).and(TeamSpecs.byProviderId(providerId)));
     }
