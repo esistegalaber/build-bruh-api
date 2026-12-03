@@ -1,6 +1,8 @@
 -- noinspection SqlWithoutWhereForFile
 
 delete
+from token;
+delete
 from team;
 delete
 from app_user;
