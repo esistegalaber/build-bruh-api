@@ -5,13 +5,10 @@ import org.flywaydb.core.Flyway
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.DriverManagerDataSource
-import spock.lang.IgnoreIf
 
-// MariaDB and MySQL only: PostgreSQL has no installation made with #52's schema.
-@IgnoreIf({ env.TEST_DB == 'postgresql' })
 class InstalledCleanSchemaSpec extends BaseBuildBruhSpec {
 
-    private static final String INSTALLED_SCHEMA = 'installed_clean'
+    private static final String INSTALLED_DATABASE = 'installed_v060'
 
     @Autowired
     HikariDataSource dataSource
@@ -23,39 +20,43 @@ class InstalledCleanSchemaSpec extends BaseBuildBruhSpec {
     DriverManagerDataSource installed
 
     def setup() {
-        // The test container's user may not create databases, but its root user has the same password.
+        // The test container's user owns the server, so it may create databases.
         String url = dataSource.jdbcUrl
-        String base = url.substring(0, url.lastIndexOf('/') + 1)
-        admin = new DriverManagerDataSource(base, 'root', dataSource.password)
-        installed = new DriverManagerDataSource(base + INSTALLED_SCHEMA, 'root', dataSource.password)
+        admin = new DriverManagerDataSource(url, dataSource.username, dataSource.password)
+        installed = new DriverManagerDataSource(
+                url.replaceFirst(/(jdbc:postgresql:\/\/[^\/]+\/)[^?]*/, '$1' + INSTALLED_DATABASE),
+                dataSource.username, dataSource.password)
         new JdbcTemplate(admin).with {
-            execute("drop database if exists ${INSTALLED_SCHEMA}".toString())
-            execute("create database ${INSTALLED_SCHEMA}".toString())
+            execute("drop database if exists ${INSTALLED_DATABASE} with (force)".toString())
+            execute("create database ${INSTALLED_DATABASE}".toString())
         }
     }
 
     def cleanup() {
-        new JdbcTemplate(admin).execute("drop database if exists ${INSTALLED_SCHEMA}".toString())
+        new JdbcTemplate(admin).execute("drop database if exists ${INSTALLED_DATABASE} with (force)".toString())
     }
 
-    // TC6 (guard)
-    def "A database migrated with the clean V1__Schema.sql of #52 passes the app's validation and stays unchanged"() {
-        given: 'an empty database migrated with a copy of #52\'s V1__Schema.sql, kept as a test resource'
+    // TC2 (guard)
+    def "A database migrated with v0.6.0's V1__Schema.sql passes the app's validation and stays unchanged"() {
+        given: 'an empty database migrated with a copy of v0.6.0\'s V1__Schema.sql, kept as a test resource'
         Flyway.configure()
                 .dataSource(installed)
-                .locations('classpath:db/clean-v1')
+                .locations('classpath:db/installed-v0.6.0')
                 .load()
                 .migrate()
         JdbcTemplate jdbc = new JdbcTemplate(installed)
         def snapshot = {
             [
-                    jdbc.queryForList("select table_name, table_collation from information_schema.tables where table_schema = '${INSTALLED_SCHEMA}' order by table_name".toString()),
-                    jdbc.queryForList('select version, checksum, success from flyway_schema_history order by installed_rank')
+                    jdbc.queryForList("select table_name from information_schema.tables where table_schema = 'public' order by table_name"),
+                    jdbc.queryForList("select table_name, column_name, data_type, collation_name from information_schema.columns where table_schema = 'public' order by table_name, ordinal_position"),
+                    jdbc.queryForList("select indexname, indexdef from pg_indexes where schemaname = 'public' order by indexname"),
+                    jdbc.queryForList('select collname from pg_collation c join pg_namespace n on n.oid = c.collnamespace where n.nspname = \'public\' order by collname'),
+                    jdbc.queryForList('select version, script, checksum, success from flyway_schema_history order by installed_rank')
             ]
         }
         def before = snapshot()
 
-        when: "the app's Flyway configuration validates it"
+        when: "the app's Flyway configuration validates it, from the app's own location"
         Flyway.configure()
                 .configuration(appFlyway.configuration)
                 .dataSource(installed)
@@ -67,5 +68,6 @@ class InstalledCleanSchemaSpec extends BaseBuildBruhSpec {
 
         and:
         snapshot() == before
+        before[4]*.script == ['V1__Schema.sql']
     }
 }

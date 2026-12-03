@@ -79,6 +79,33 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         !found.getBody().data.isEmpty()
     }
 
+    // TC1 (a one-in-a-million chance of an all-zero fraction is accepted)
+    def "A created deployment's deployedAt has microseconds and is the same when read again"() {
+        given:
+        String serverName = 'prod-1'
+        IDeployment newDeployment = aDeployment(
+                serverName: serverName,
+                builds: [aBuild(id: 1)],
+                labels: [aDeploymentLabel(key: 'additional', value: 'info')]
+        )
+
+        when: 'creating it and reading it again, as raw JSON'
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments", newDeployment, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/deployments/${serverName}", Map)
+
+        then:
+        created.getStatusCode() == HttpStatus.OK
+        read.getStatusCode() == HttpStatus.OK
+
+        and: 'the fraction has at most 6 digits and is not all zeros'
+        def matcher = created.getBody().deployedAt =~ /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.(\d{1,6})Z$/
+        matcher.matches()
+        matcher.group(1) =~ /[1-9]/
+
+        and: 'the read shows the value the create response showed'
+        read.getBody().deployedAt == created.getBody().deployedAt
+    }
+
     def "AddLabelsToBuilds"() {
         given:
         String ADD_BUILD_LABELS_URL = "${baseUrl()}/deployments/add-labels-to-builds/1"

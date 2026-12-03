@@ -26,19 +26,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The specs and the build, once per database (#52, #53): TEST_DB picks the Testcontainers database (MariaDB, MySQL
-  # or PostgreSQL, images named by the pom properties test.mariadb.image, test.mysql.image and test.postgresql.image).
-  # A failure in any fails the run and the image isn't published. Sonar and the API docs only in the PostgreSQL job:
-  # same sources, same coverage.
+  # The specs and the build on PostgreSQL 18 (#74): the Testcontainers database, its image named by the pom property
+  # test.postgresql.image. A failure fails the run and the image isn't published. Sonar and the API docs come from
+  # this job too.
   build:
-    name: build (${{ matrix.db }})
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        db: [ mariadb, mysql, postgresql ]
-    env:
-      TEST_DB: ${{ matrix.db }}
     steps:
       # Tests start their own database via Testcontainers (Docker is preinstalled on ubuntu-latest)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,29 +41,27 @@ jobs:
           distribution: 'temurin'
           cache: maven
       # Without Sonar: Dependabot runs get no Actions secrets (SONAR_TOKEN would be empty), release tags
-      # would show up in Sonar as a branch each, and the MariaDB and MySQL jobs run the same sources again
-      - name: Build (Dependabot, release tags, MariaDB and MySQL, without Sonar)
-        if: matrix.db != 'postgresql' || github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v')
+      # would show up in Sonar as a branch each
+      - name: Build (Dependabot and release tags, without Sonar)
+        if: github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v')
         run: ./mvnw -B verify
       - name: Build and SonarLyze
-        if: matrix.db == 'postgresql' && github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v')
+        if: github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
       # Node is preinstalled on ubuntu-latest; the script pins the Redocly CLI version
       - name: Render API docs with Redocly
-        if: matrix.db == 'postgresql'
         run: ./redoc-docs.sh
       - name: Upload static API docs
-        if: matrix.db == 'postgresql'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: api-docs
           path: target/openapi/
 
-  # Builds and scans the Docker image (#23) once, after all build jobs, and saves it as a workflow artifact:
-  # the smoke jobs test, and publish pushes, exactly this image (#28).
+  # Builds and scans the Docker image (#23) once, after the build job, and saves it as a workflow artifact:
+  # the smoke job tests, and publish pushes, exactly this image (#28).
   image:
     needs: build
     runs-on: ubuntu-latest
@@ -138,30 +128,13 @@ jobs:
           path: build-bruh-api-image.tar.gz
           retention-days: 1
 
-  # Runs the image against each database: MariaDB, MySQL and PostgreSQL, started with docker run from the images the
-  # pom names (test.mariadb.image, test.mysql.image, test.postgresql.image), so a version is named in one place.
+  # Runs the image against PostgreSQL 18, started with docker run from the image the pom names
+  # (test.postgresql.image), so the version is named in one place.
   # Read-only root filesystem, like production should run it. Readiness answers 200 once Flyway has migrated, the API
   # is up and it reaches the database (#24).
   smoke:
-    name: smoke (${{ matrix.db }})
     needs: image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - db: mariadb
-            scheme: mariadb
-            port: 3306
-            health_cmd: healthcheck.sh --connect --innodb_initialized
-          - db: mysql
-            scheme: mysql
-            port: 3306
-            health_cmd: mysqladmin ping -h 127.0.0.1 --silent
-          - db: postgresql
-            scheme: postgresql
-            port: 5432
-            health_cmd: pg_isready -U build_bruh -d build_bruh -h 127.0.0.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -176,22 +149,14 @@ jobs:
           echo "::add-mask::$password"
           echo "DB_PASSWORD=$password" >> "$GITHUB_ENV"
       - name: Start the database
-        env:
-          DB: ${{ matrix.db }}
-          PORT: ${{ matrix.port }}
-          HEALTH_CMD: ${{ matrix.health_cmd }}
         run: |
-          image=$(sed -n "s:^ *<test.$DB.image>\([^$]*\)</test.$DB.image>.*:\1:p" pom.xml)
+          image=$(sed -n "s:^ *<test.postgresql.image>\([^$]*\)</test.postgresql.image>.*:\1:p" pom.xml)
           echo "Database image: $image"
           test -n "$image"
-          if [ "$DB" = postgresql ]; then
-            db_env=(-e POSTGRES_DB=build_bruh -e POSTGRES_USER=build_bruh -e POSTGRES_PASSWORD="$DB_PASSWORD")
-          else
-            db_env=(-e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh \
-              -e MYSQL_PASSWORD="$DB_PASSWORD" -e MYSQL_ROOT_PASSWORD="$DB_PASSWORD")
-          fi
-          docker run -d --name db -p "$PORT:$PORT" "${db_env[@]}" \
-            --health-cmd "$HEALTH_CMD" --health-interval 5s --health-timeout 5s --health-retries 20 \
+          docker run -d --name db -p 5432:5432 \
+            -e POSTGRES_DB=build_bruh -e POSTGRES_USER=build_bruh -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+            --health-cmd "pg_isready -U build_bruh -d build_bruh -h 127.0.0.1" \
+            --health-interval 5s --health-timeout 5s --health-retries 20 \
             "$image"
           for _ in $(seq 1 60); do
             status=$(docker inspect --format '{{.State.Health.Status}}' db)
@@ -201,12 +166,9 @@ jobs:
           echo "::error::The database was not healthy within 120 s"
           exit 1
       - name: Smoke test
-        env:
-          SCHEME: ${{ matrix.scheme }}
-          PORT: ${{ matrix.port }}
         run: |
           docker run -d --name api --read-only --tmpfs /tmp --network host \
-            -e SPRING_DATASOURCE_URL=jdbc:$SCHEME://127.0.0.1:$PORT/build_bruh \
+            -e SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:5432/build_bruh \
             -e SPRING_DATASOURCE_USERNAME=build_bruh \
             -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
             build-bruh-api:ci
@@ -222,8 +184,8 @@ jobs:
           docker logs api || true
           docker logs db || true
 
-  # Publishes the image that was tested (retagged, not rebuilt) to GHCR (#28). Runs after all smoke jobs, so
-  # only an image that passed Trivy and the smoke test on every database is published.
+  # Publishes the image that was tested (retagged, not rebuilt) to GHCR (#28). Runs after the smoke job, so
+  # only an image that passed Trivy and the smoke test is published.
   publish:
     needs: smoke
     runs-on: ubuntu-latest

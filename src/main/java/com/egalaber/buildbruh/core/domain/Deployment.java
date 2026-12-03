@@ -53,9 +53,9 @@ public class Deployment implements Serializable {
 
     @PrePersist
     public void prePersist() {
-        // The column is a datetime without fractions: MariaDB truncates the fraction and MySQL rounds it, so keep
-        // whole seconds, which both store as they are (#52)
-        this.deployedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        // The column is timestamp(6): PostgreSQL rounds nanoseconds on save, so truncate to its precision to make
+        // the value the API creates equal the value it reads back
+        this.deployedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     @Override
