@@ -93,20 +93,20 @@ CI publishes both as the `api-docs` build artifact.
 
 ## Tech stack
 
-Java 25, Spring Boot 4, Spring Data JPA / Hibernate, MariaDB, MySQL or PostgreSQL with Flyway migrations, OpenAPI contract first (openapi-generator, Swagger UI).
-Tests are Spock specifications that run against a MariaDB, MySQL or PostgreSQL started by Testcontainers.
+Java 25, Spring Boot 4, Spring Data JPA / Hibernate, PostgreSQL, MariaDB or MySQL with Flyway migrations, OpenAPI contract first (openapi-generator, Swagger UI).
+Tests are Spock specifications that run against a PostgreSQL, MariaDB or MySQL started by Testcontainers (PostgreSQL by default).
 
 ## Build
 
 Requires JDK 25 or newer, and a running Docker daemon for the tests.
 
 ```shell
-./mvnw verify                  # the tests run on MariaDB 12.3
-TEST_DB=mysql ./mvnw verify    # the tests run on MySQL 9.7
-TEST_DB=postgresql ./mvnw verify    # the tests run on PostgreSQL 19
+./mvnw verify                       # the tests run on PostgreSQL 18
+TEST_DB=mariadb ./mvnw verify       # the tests run on MariaDB 12.3
+TEST_DB=mysql ./mvnw verify         # the tests run on MySQL 9.7
 ```
 
-`TEST_DB` is `mariadb` (the default), `mysql` or `postgresql`; any other value fails the build. CI runs the tests on all three.
+`TEST_DB` is `postgresql` (the default), `mariadb` or `mysql`; any other value fails the build. CI runs the tests on all three.
 
 ## Formatting
 
@@ -121,7 +121,7 @@ Java (`src/main/java`) and Groovy (`src/test/groovy`) are formatted by [Spotless
 
 ## Supported databases
 
-Build Bruh runs on **MariaDB 12.3 LTS**, **MySQL 9.7 LTS** and **PostgreSQL 19**. The driver follows the
+Build Bruh runs on **PostgreSQL 18** (the default), **MariaDB 12.3 LTS** and **MySQL 9.7 LTS**. The driver follows the
 `SPRING_DATASOURCE_URL` (`jdbc:mariadb://`, `jdbc:mysql://` or `jdbc:postgresql://`), and the app picks the matching
 migrations by itself: nothing else to configure. All three have the same tables, columns, keys and index names, and
 match project, branch and label values without regard to case and accents. On MariaDB and MySQL every table uses
@@ -130,9 +130,12 @@ match project, branch and label values without regard to case and accents. On Ma
 
 | Database         | Start it                                                                                                                                                                                                           | `SPRING_DATASOURCE_URL`                          |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
+| PostgreSQL 18    | `docker run --name build_bruh_db -d -p 5432:5432 -e POSTGRES_DB=build_bruh -e POSTGRES_USER=build_bruh -e POSTGRES_PASSWORD=build_bruh postgres:18`                                                                | `jdbc:postgresql://<db-host>:5432/build_bruh`    |
 | MariaDB 12.3 LTS | `docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mariadb:12.3`                                | `jdbc:mariadb://<db-host>:3306/build_bruh`       |
 | MySQL 9.7 LTS    | `docker run --name build_bruh_db -d -p 3306:3306 -e MYSQL_DATABASE=build_bruh -e MYSQL_USER=build_bruh -e MYSQL_PASSWORD=build_bruh -e MYSQL_ROOT_PASSWORD=build_bruh mysql:9.7`                                   | `jdbc:mysql://<db-host>:3306/build_bruh`         |
-| PostgreSQL 19    | `docker run --name build_bruh_db -d -p 5432:5432 -e POSTGRES_DB=build_bruh -e POSTGRES_USER=build_bruh -e POSTGRES_PASSWORD=build_bruh postgres:19`                                                                | `jdbc:postgresql://<db-host>:5432/build_bruh`    |
+
+**A managed PostgreSQL** needs an ICU-enabled build and the right to `CREATE COLLATION`: the schema creates the
+collation `case_accent_insensitive`.
 
 **A known difference:** on MariaDB and MySQL, values that differ only in trailing spaces (`'main'` and `'main '`) match
 each other; on PostgreSQL they don't.
@@ -144,7 +147,7 @@ From this schema on, every change is a new migration and upgrades keep working.
 
 ## Run locally
 
-Start a database as above (the dev default is MariaDB on `localhost:3306`; for another database, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`), then:
+Start a database as above (the dev default is PostgreSQL on `localhost:5432`; for another database, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`), then:
 
 ```shell
 ./mvnw spring-boot:run
@@ -179,7 +182,7 @@ docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the newest commit on
 ```
 
 PRs publish `pr-<N>` (the PR number), deleted when the PR closes. Only images whose CI passed (tests, Trivy scan,
-smoke test, each on MariaDB, MySQL and PostgreSQL) are published. The images are amd64 only.
+smoke test, each on PostgreSQL, MariaDB and MySQL) are published. The images are amd64 only.
 
 To build it yourself: the image builds from a clean checkout; it compiles the API itself, so no `./mvnw package`
 is needed first.
@@ -187,14 +190,14 @@ is needed first.
 ```shell
 docker build -t build-bruh-api .
 docker run -d --read-only --tmpfs /tmp -p 8080:8080 \
-  -e SPRING_DATASOURCE_URL=jdbc:mariadb://<db-host>:3306/build_bruh \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://<db-host>:5432/build_bruh \
   -e SPRING_DATASOURCE_USERNAME=build_bruh \
   -e SPRING_DATASOURCE_PASSWORD=build_bruh \
   build-bruh-api
 ```
 
-The image contains no database settings or credentials: pass them with the `SPRING_DATASOURCE_*` variables (for MySQL,
-use a `jdbc:mysql://` URL, for PostgreSQL a `jdbc:postgresql://` one). It runs
+The image contains no database settings or credentials: pass them with the `SPRING_DATASOURCE_*` variables (for MariaDB,
+use a `jdbc:mariadb://` URL, for MySQL a `jdbc:mysql://` one). It runs
 as a non-root user (`65532`) on a distroless Java 25 base without a shell, and works with a read-only root filesystem
 when `/tmp` is writable (`--tmpfs /tmp`). JVM memory follows the container's limit (`-XX:MaxRAMPercentage=75`);
 override it with `-e JAVA_TOOL_OPTIONS=...`.
