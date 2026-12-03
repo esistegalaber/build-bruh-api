@@ -10,15 +10,14 @@ import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IDeploymentSearch
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
 import jakarta.persistence.EntityManager
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.jdbc.core.JdbcTemplate
-import spock.lang.Subject
-import spock.lang.Unroll
-
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import spock.lang.Subject
+import spock.lang.Unroll
 
 class DeploymentServiceTest extends BaseBuildBruhSpec {
     @Subject

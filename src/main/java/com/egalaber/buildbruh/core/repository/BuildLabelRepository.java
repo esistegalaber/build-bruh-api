@@ -1,17 +1,19 @@
 package com.egalaber.buildbruh.core.repository;
 
 import com.egalaber.buildbruh.core.domain.BuildLabel;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-
-public interface BuildLabelRepository extends CrudRepository<BuildLabel, Long>, PagingAndSortingRepository<BuildLabel, Long>, JpaSpecificationExecutor<BuildLabel> {
+public interface BuildLabelRepository
+        extends CrudRepository<BuildLabel, Long>,
+                PagingAndSortingRepository<BuildLabel, Long>,
+                JpaSpecificationExecutor<BuildLabel> {
     @Query("SELECT DISTINCT l.key FROM BuildLabel l ORDER BY l.key")
     Set<String> distinctLabelKeys();
 

@@ -1,9 +1,19 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -11,6 +21,8 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "deployment")
@@ -26,10 +38,10 @@ public class Deployment implements Serializable {
     private Instant deployedAt;
 
     @OneToMany(targetEntity = Build.class, fetch = FetchType.EAGER)
-    @JoinTable(name = "deployed_builds",
+    @JoinTable(
+            name = "deployed_builds",
             joinColumns = @JoinColumn(name = "deployment_id"),
-            inverseJoinColumns = @JoinColumn(name = "build_Id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "build_Id"))
     private Set<Build> builds = new HashSet<>();
 
     @ManyToOne(cascade = CascadeType.ALL)

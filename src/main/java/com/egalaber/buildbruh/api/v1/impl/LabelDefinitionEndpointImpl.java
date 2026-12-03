@@ -9,9 +9,8 @@ import com.egalaber.buildbruh.api.v1.LabelDefinitionsApi;
 import com.egalaber.buildbruh.core.service.LabelDefinitionService;
 import com.egalaber.buildbruh.core.service.LabelSettingsService;
 import jakarta.transaction.Transactional;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Implements {@link LabelDefinitionsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
@@ -22,7 +21,8 @@ public class LabelDefinitionEndpointImpl implements LabelDefinitionsApi {
     private final LabelDefinitionService labelDefinitionService;
     private final LabelSettingsService labelSettingsService;
 
-    public LabelDefinitionEndpointImpl(LabelDefinitionService labelDefinitionService, LabelSettingsService labelSettingsService) {
+    public LabelDefinitionEndpointImpl(
+            LabelDefinitionService labelDefinitionService, LabelSettingsService labelSettingsService) {
         this.labelDefinitionService = labelDefinitionService;
         this.labelSettingsService = labelSettingsService;
     }
@@ -34,7 +34,8 @@ public class LabelDefinitionEndpointImpl implements LabelDefinitionsApi {
 
     @Override
     public ILabelDefinition getLabelDefinition(String key) {
-        return labelDefinitionService.byKey(key)
+        return labelDefinitionService
+                .byKey(key)
                 .orElseThrow(() -> new DataNotFoundException("No label definition found for key='" + key + "'"));
     }
 

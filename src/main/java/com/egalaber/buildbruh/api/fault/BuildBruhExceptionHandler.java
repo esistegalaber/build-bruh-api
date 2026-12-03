@@ -12,11 +12,8 @@ public class BuildBruhExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BuildBruhException.class)
     ResponseEntity<IExceptionInfo> handleConversion(BuildBruhException ex) {
-        IExceptionInfo body = new IExceptionInfo(
-                IExceptionInfo.KeyEnum.fromValue(ex.getKey()),
-                ex.getDescription(),
-                ex.getMessage()
-        );
+        IExceptionInfo body =
+                new IExceptionInfo(IExceptionInfo.KeyEnum.fromValue(ex.getKey()), ex.getDescription(), ex.getMessage());
         return new ResponseEntity<>(body, new HttpHeaders(), ex.getStatus());
     }
 }

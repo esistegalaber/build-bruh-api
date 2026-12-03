@@ -14,5 +14,4 @@ public class BuildBruhApiApplication {
     public static void main(String[] args) {
         SpringApplication.run(BuildBruhApiApplication.class, args);
     }
-
 }

@@ -5,9 +5,8 @@ import com.egalaber.buildbruh.api.model.IProject;
 import com.egalaber.buildbruh.api.v1.ProjectsApi;
 import com.egalaber.buildbruh.core.service.ProjectService;
 import jakarta.transaction.Transactional;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Implements {@link ProjectsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).

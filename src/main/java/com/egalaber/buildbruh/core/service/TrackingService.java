@@ -11,8 +11,6 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 @Transactional
 @Slf4j
@@ -26,11 +24,17 @@ public class TrackingService {
     }
 
     public void handleBuildCreated(IBuild build) {
-        Project theProject = projectRepository.findOne(ProjectSpecs.projectNamed(build.project()))
+        Project theProject = projectRepository
+                .findOne(ProjectSpecs.projectNamed(build.project()))
                 .orElseGet(() -> createProject(build.project()));
-        Branch theBranch = branchRepository.findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
+        Branch theBranch = branchRepository
+                .findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
                 .orElseGet(() -> createBranch(theProject, build.branch()));
-        log.info("handleBuildCreated(build={}) - theProject.id={}, theBranch.id={}", build, theProject.getId(), theBranch.getId());
+        log.info(
+                "handleBuildCreated(build={}) - theProject.id={}, theBranch.id={}",
+                build,
+                theProject.getId(),
+                theBranch.getId());
     }
 
     private Project createProject(String projectName) {

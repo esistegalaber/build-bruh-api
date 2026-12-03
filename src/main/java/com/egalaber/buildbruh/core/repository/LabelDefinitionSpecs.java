@@ -2,13 +2,11 @@ package com.egalaber.buildbruh.core.repository;
 
 import com.egalaber.buildbruh.core.domain.LabelDefinition;
 import com.egalaber.buildbruh.core.domain.LabelDefinition_;
+import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
 
-import java.util.Locale;
-
 public class LabelDefinitionSpecs {
-    private LabelDefinitionSpecs() {
-    }
+    private LabelDefinitionSpecs() {}
 
     /** The definition of {@code key}, ignoring case. */
     public static Specification<LabelDefinition> byKey(String key) {

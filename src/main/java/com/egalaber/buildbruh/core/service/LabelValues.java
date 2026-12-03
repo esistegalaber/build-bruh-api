@@ -3,7 +3,6 @@ package com.egalaber.buildbruh.core.service;
 import com.egalaber.buildbruh.api.model.ILabelDefinition;
 import com.egalaber.buildbruh.api.model.LabelTarget;
 import com.egalaber.buildbruh.api.model.LabelViolationReason;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
@@ -17,11 +16,11 @@ import java.util.regex.Pattern;
 public final class LabelValues {
     private static final Pattern INTEGER = Pattern.compile("[+-]?\\d+");
 
-    private LabelValues() {
-    }
+    private LabelValues() {}
 
     /** Why a label with {@code value} on {@code target} does not fit {@code definition}, or empty if it fits. */
-    public static Optional<LabelViolationReason> violation(ILabelDefinition definition, LabelTarget target, String value) {
+    public static Optional<LabelViolationReason> violation(
+            ILabelDefinition definition, LabelTarget target, String value) {
         if (!definition.appliesTo().contains(target)) {
             return Optional.of(LabelViolationReason.WRONG_TARGET);
         }
@@ -41,7 +40,9 @@ public final class LabelValues {
             case INTEGER -> INTEGER.matcher(value.trim()).matches();
             case URL -> isHttpUrl(value.trim());
             case ENUM -> definition.allowedValues().stream().anyMatch(value::equalsIgnoreCase);
-            case REGEX -> definition.pattern() != null && compile(definition.pattern()).matcher(value).matches();
+            case REGEX ->
+                definition.pattern() != null
+                        && compile(definition.pattern()).matcher(value).matches();
         };
     }
 

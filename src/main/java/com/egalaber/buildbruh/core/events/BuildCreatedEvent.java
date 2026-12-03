@@ -15,8 +15,6 @@ public class BuildCreatedEvent {
 
     @Override
     public String toString() {
-        return "BuildCreatedEvent{" +
-                "build=" + build +
-                '}';
+        return "BuildCreatedEvent{" + "build=" + build + '}';
     }
 }

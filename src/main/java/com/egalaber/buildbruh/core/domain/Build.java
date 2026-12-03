@@ -1,26 +1,31 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(
         name = "build",
-        indexes = {
-                @Index(name = "unq_idx_project_branch", columnList = "project,branch,build_number")
-        }
-)
+        indexes = {@Index(name = "unq_idx_project_branch", columnList = "project,branch,build_number")})
 @Getter
 @Setter
 public class Build implements Serializable {
-    public Build() {
-    }
+    public Build() {}
 
     public Build(String project, String branch, Long buildNumber) {
         this.project = project;
@@ -31,8 +36,8 @@ public class Build implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Basic(optional = false)
 
+    @Basic(optional = false)
     @Column(name = "project")
     private String project;
 
@@ -52,7 +57,9 @@ public class Build implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Build build = (Build) o;
-        return Objects.equals(getProject(), build.getProject()) && Objects.equals(getBranch(), build.getBranch()) && Objects.equals(getBuildNumber(), build.getBuildNumber());
+        return Objects.equals(getProject(), build.getProject())
+                && Objects.equals(getBranch(), build.getBranch())
+                && Objects.equals(getBuildNumber(), build.getBuildNumber());
     }
 
     @Override
@@ -62,11 +69,10 @@ public class Build implements Serializable {
 
     @Override
     public String toString() {
-        return "Build{" +
-                "id=" + id +
-                ", project='" + project + '\'' +
-                ", branch='" + branch + '\'' +
-                ", buildNumber=" + buildNumber +
-                '}';
+        return "Build{" + "id="
+                + id + ", project='"
+                + project + '\'' + ", branch='"
+                + branch + '\'' + ", buildNumber="
+                + buildNumber + '}';
     }
 }

@@ -1,5 +1,7 @@
 package com.egalaber.buildbruh.api.v1.impl;
 
+import static com.egalaber.buildbruh.core.mapping.SearchResultMapper.buildSearchResultToApi;
+
 import com.egalaber.buildbruh.api.fault.DataNotFoundException;
 import com.egalaber.buildbruh.api.model.IBuild;
 import com.egalaber.buildbruh.api.model.IBuildSearch;
@@ -9,13 +11,10 @@ import com.egalaber.buildbruh.core.domain.Build;
 import com.egalaber.buildbruh.core.events.BuildCreatedEvent;
 import com.egalaber.buildbruh.core.service.BuildService;
 import jakarta.transaction.Transactional;
+import java.util.Map;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
-
-import static com.egalaber.buildbruh.core.mapping.SearchResultMapper.buildSearchResultToApi;
 
 /**
  * Implements {@link BuildsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
@@ -39,7 +38,8 @@ public class BuildEndpointImpl implements BuildsApi {
 
     @Override
     public IBuild getBuild(Long buildId) {
-        return buildService.byId(buildId)
+        return buildService
+                .byId(buildId)
                 .orElseThrow(() -> new DataNotFoundException("No Build found for buildId='" + buildId + "'"));
     }
 
