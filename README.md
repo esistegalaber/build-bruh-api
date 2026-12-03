@@ -202,6 +202,21 @@ as a non-root user (`65532`) on a distroless Java 25 base without a shell, and w
 when `/tmp` is writable (`--tmpfs /tmp`). JVM memory follows the container's limit (`-XX:MaxRAMPercentage=75`);
 override it with `-e JAVA_TOOL_OPTIONS=...`.
 
+### Local image from your own build
+
+For local development only: `local.Dockerfile` packs the jar you built instead of compiling from source, for your
+machine's architecture, on a plain JRE base (with a shell, running as root). The `local-image` profile builds the jar
+and then the image, tagged `ghcr.io/esistegalaber/build-bruh-api:local`:
+
+```shell
+./mvnw package -Plocal-image -DskipTests
+# or, from a jar already in target/:
+docker build -f local.Dockerfile -t ghcr.io/esistegalaber/build-bruh-api:local .
+```
+
+`local.Dockerfile.dockerignore` lets only the jar into its build context (the normal `.dockerignore` leaves out
+`target/`).
+
 ## Sign in with GitHub
 
 The API can run a GitHub sign-in: a browser that opens `/api/auth/oauth2/authorization/github` is sent to GitHub,
