@@ -39,17 +39,8 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
 
-        <!-- MariaDB image used when TEST_DB=mariadb; override with -Dtest.mariadb.image=... -->
-        <test.mariadb.image>mariadb:12.3</test.mariadb.image>
-        <!-- MySQL image used when TEST_DB=mysql; override with -Dtest.mysql.image=... -->
-        <test.mysql.image>mysql:9.7</test.mysql.image>
-        <!-- PostgreSQL image used by the Testcontainers test database (the default, TEST_DB=postgresql); override with -Dtest.postgresql.image=... -->
+        <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
-
-        <!-- The database the specs run on (TEST_DB): postgresql unless the environment variable TEST_DB is set
-             (see the profile test-db-from-env); Surefire passes it on as TEST_DB, so the specs that check
-             env.TEST_DB see it as well when it is unset or blank -->
-        <test.db>postgresql</test.db>
 
         <sonar.projectKey>esistegalaber_build-bruh-api</sonar.projectKey>
         <sonar.organization>esistegalaber</sonar.organization>
@@ -91,10 +82,6 @@
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-mysql</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
         <dependency>
@@ -115,17 +102,6 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mariadb.jdbc</groupId>
-            <artifactId>mariadb-java-client</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <!-- jdbc:mysql:// URLs: gives Hibernate's MySQLDialect (GPLv2 with the Universal FOSS Exception) -->
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>runtime</scope>
         </dependency>
         <!-- jdbc:postgresql:// URLs: gives Hibernate's PostgreSQLDialect (BSD-2-Clause) -->
         <dependency>
@@ -151,20 +127,10 @@
             <artifactId>spring-boot-restclient</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- MariaDB, MySQL or PostgreSQL for tests (TEST_DB), started by Testcontainers (needs a running Docker daemon) -->
+        <!-- PostgreSQL for tests, started by Testcontainers (needs a running Docker daemon) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>testcontainers-mariadb</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>testcontainers-mysql</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -285,12 +251,7 @@
                     <!-- @{argLine} keeps JaCoCo's agent. Mocking needs ByteBuddy's agent: load it at startup, since
                          JDK 21+ warns about attaching it dynamically and a future JDK will refuse to -->
                     <argLine>@{argLine} -javaagent:${net.bytebuddy:byte-buddy-agent:jar}</argLine>
-                    <environmentVariables>
-                        <TEST_DB>${test.db}</TEST_DB>
-                    </environmentVariables>
                     <systemPropertyVariables>
-                        <test.mariadb.image>${test.mariadb.image}</test.mariadb.image>
-                        <test.mysql.image>${test.mysql.image}</test.mysql.image>
                         <test.postgresql.image>${test.postgresql.image}</test.postgresql.image>
                     </systemPropertyVariables>
                     <includes>
@@ -465,19 +426,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <!-- TEST_DB set (and not empty): it picks the database, whatever its value; TestDatabase rejects unknown ones -->
-        <profile>
-            <id>test-db-from-env</id>
-            <activation>
-                <property>
-                    <name>env.TEST_DB</name>
-                </property>
-            </activation>
-            <properties>
-                <test.db>${env.TEST_DB}</test.db>
-            </properties>
-        </profile>
-    </profiles>
 </project>

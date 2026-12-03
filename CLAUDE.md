@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Spring Boot 4.2 (Java 25) REST API, backed by MariaDB, MySQL or PostgreSQL with Flyway. Tests are Spock specs (Groovy) on Testcontainers. Build, test and run: see `README.md`.
+Spring Boot 4.2 (Java 25) REST API, backed by PostgreSQL 18 with Flyway. Tests are Spock specs (Groovy) on Testcontainers. Build, test and run: see `README.md`.
 
 Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities).
 
@@ -8,13 +8,13 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 
 - **Contract first.** `src/main/resources/openapi/build-bruh-api.yaml` generates the endpoint interfaces (`api.v1`) and the `I*` model records (`api.model`). Never edit or hand-write them, and put no logic in them. Change the contract, run `./mvnw generate-sources`, then implement what the compiler asks for.
 - **Record constructor order is the contract's property order.** Mappers call constructors positionally, so reordering properties can silently swap arguments of the same type. Hand over copies of collections, never Hibernate's persistent ones.
-- **Every schema change adds the same migration version to both `db/migration/mysql` and `db/migration/postgresql`,** and updates `SchemaNamesSpec`. Hibernate only validates (`ddl-auto=validate`).
-- **Queries must run on all three databases** (e.g. MySQL rejects `SELECT DISTINCT x … ORDER BY y`). Build them by composing `Specification`s in `*Specs` classes, not derived query methods or JPQL.
+- **Every schema change is a new migration in `db/migration`,** and updates `SchemaNamesSpec`. Hibernate only validates (`ddl-auto=validate`). Never edit an existing migration: installed databases checksum it.
+- **Build queries by composing `Specification`s** in `*Specs` classes, not derived query methods or JPQL.
 - **Entities:** Lombok `@Getter`/`@Setter` only, never `@Data` or `@EqualsAndHashCode`.
 - **`testdata.sql`:** add new tables to its delete list in FK-safe order. Comments must be `-- …`, never `# …`: a `#` comment swallows the next statement.
 - **Specs import `ApiModels` factories by explicit static import, never a wildcard.** Sonar flags the wildcard as unused, and removing it breaks the specs at runtime.
 - **`BaseRestSpec` boots on the real port 8080.** If something else holds it, run `SERVER_PORT=18080 ./mvnw verify`.
-- Use `./mvnw clean verify` when switching `TEST_DB` or after moving migrations: stale files in `target/` break runs.
+- Use `./mvnw clean verify` after moving migrations: stale files in `target/` break runs.
 - **Run `./mvnw spotless:apply` before committing Java or Groovy changes.** `verify` fails on unformatted files, and on wildcard imports in Java, which `spotless:apply` can't fix: replace them by hand.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.
 - **`/api/auth/` is outside the contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`.

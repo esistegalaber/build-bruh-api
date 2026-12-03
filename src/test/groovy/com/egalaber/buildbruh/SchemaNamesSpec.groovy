@@ -1,13 +1,11 @@
 package com.egalaber.buildbruh
 
-import javax.sql.DataSource
-
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
 class SchemaNamesSpec extends BaseBuildBruhSpec {
 
-    /** Every application table with its columns (sorted); the same on MariaDB, MySQL and PostgreSQL. */
+    /** Every application table with its columns (sorted); as Flyway creates them. */
     private static final Map<String, List<String>> COLUMNS = [
             branch                        : ['active', 'id', 'name', 'project_id'],
             build                         : ['branch', 'build_number', 'id', 'project'],
@@ -28,7 +26,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             setting                       : ['setting_key', 'setting_value']
     ]
 
-    /** Every index that isn't a primary key, by table (primary-key index names differ: PRIMARY or <table>_pkey). */
+    /** Every index that isn't a primary key, by table (the primary keys are named <table>_pkey). */
     private static final Map<String, List<String>> INDEXES = [
             branch                        : ['fk_project_id'],
             build                         : ['idx_build_project_branch_number'],
@@ -46,42 +44,27 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
     @Autowired
     JdbcTemplate jdbcTemplate
 
-    @Autowired
-    DataSource dataSource
-
     // TC4
-    def "The application tables, their columns and indexes are named the same on every database"() {
-        given:
-        boolean postgres = dataSource.connection.withCloseable { it.metaData.databaseProductName == 'PostgreSQL' }
-        String schema = postgres ? 'current_schema()' : 'database()'
-
+    def "The application tables, their columns and indexes are named as the schema says"() {
         when:
         List<Map<String, Object>> columnRows = jdbcTemplate.queryForList("""
                 select c.table_name as table_name, c.column_name as column_name
                 from information_schema.columns c
                 join information_schema.tables t
                   on t.table_schema = c.table_schema and t.table_name = c.table_name
-                where c.table_schema = ${schema}
+                where c.table_schema = current_schema()
                   and t.table_type = 'BASE TABLE'
                   and c.table_name <> 'flyway_schema_history'
-                """.toString())
-        List<Map<String, Object>> indexRows = postgres
-                ? jdbcTemplate.queryForList('''
-                        select i.tablename as table_name, i.indexname as index_name
-                        from pg_indexes i
-                        where i.schemaname = current_schema()
-                          and i.tablename <> 'flyway_schema_history'
-                          and not exists (select 1 from pg_constraint k
-                                          where k.contype = 'p' and k.conname = i.indexname
-                                            and k.connamespace = (select oid from pg_namespace where nspname = current_schema()))
-                        ''')
-                : jdbcTemplate.queryForList('''
-                        select distinct s.table_name as table_name, s.index_name as index_name
-                        from information_schema.statistics s
-                        where s.table_schema = database()
-                          and s.table_name <> 'flyway_schema_history'
-                          and s.index_name <> 'PRIMARY'
-                        ''')
+                """)
+        List<Map<String, Object>> indexRows = jdbcTemplate.queryForList('''
+                select i.tablename as table_name, i.indexname as index_name
+                from pg_indexes i
+                where i.schemaname = current_schema()
+                  and i.tablename <> 'flyway_schema_history'
+                  and not exists (select 1 from pg_constraint k
+                                  where k.contype = 'p' and k.conname = i.indexname
+                                    and k.connamespace = (select oid from pg_namespace where nspname = current_schema()))
+                ''')
 
         and:
         Map<String, List<String>> actualColumns = columnRows.groupBy { it.table_name.toString() }
