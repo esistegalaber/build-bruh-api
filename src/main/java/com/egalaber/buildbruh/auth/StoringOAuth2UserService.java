@@ -1,11 +1,14 @@
 package com.egalaber.buildbruh.auth;
 
+import com.egalaber.buildbruh.auth.domain.User;
 import com.egalaber.buildbruh.auth.service.MembershipService;
 import com.egalaber.buildbruh.auth.service.UserService;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -24,8 +27,9 @@ import org.springframework.web.client.RestClientResponseException;
 /**
  * Loads the GitHub user as Spring does, then stores it. Storing here, before the sign-in succeeds, lets a database
  * error fail the sign-in. The principal holds what GitHub returned plus {@code organisations}: the user's GitHub
- * organisations (login and avatar URL of GitHub's first page, at most 30), read once here. If that call fails, the
- * list is empty and the sign-in goes on.
+ * organisations (login, avatar URL and GitHub's id of GitHub's first page, at most 30; one without a numeric id is
+ * left out), read once here. If that call fails, the list is empty and the sign-in goes on. If it succeeds, the
+ * user's memberships of GitHub Teams the list doesn't hold are removed; if it fails, none is.
  */
 class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
@@ -61,9 +65,14 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
     @Override
     public OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {
         OAuth2User user = delegate.loadUser(request);
-        store(request.getClientRegistration().getRegistrationId(), user.getAttributes());
+        String provider = request.getClientRegistration().getRegistrationId();
+        User stored = store(provider, user.getAttributes());
         Map<String, Object> attributes = new LinkedHashMap<>(user.getAttributes());
-        attributes.put(ORGANISATIONS, organisations(request.getAccessToken().getTokenValue()));
+        Organisations organisations = organisations(request.getAccessToken().getTokenValue());
+        if (organisations.read()) {
+            keepOnly(stored, provider, organisations.entries());
+        }
+        attributes.put(ORGANISATIONS, organisations.entries());
         return new DefaultOAuth2User(user.getAuthorities(), attributes, nameAttributeKey(request));
     }
 
@@ -79,37 +88,60 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
      * One request, GitHub's first page: a {@code Link} to more is ignored. Any failure gives an empty list and a
      * warning that names only the status or the exception class: never the token, the secret or the body.
      */
-    private List<Map<String, String>> organisations(String accessToken) {
+    private Organisations organisations(String accessToken) {
         try {
             List<Map<String, Object>> listed = github.get()
                     .uri(organisationsUri)
                     .headers(headers -> headers.setBearerAuth(accessToken))
                     .retrieve()
                     .body(ORGANISATION_LIST);
-            List<Map<String, String>> organisations = new ArrayList<>();
+            List<Map<String, Object>> organisations = new ArrayList<>();
             for (Map<String, Object> organisation : listed == null ? List.<Map<String, Object>>of() : listed) {
-                if (organisation != null && organisation.get("login") instanceof String login) {
-                    Map<String, String> entry = new LinkedHashMap<>();
+                if (organisation != null
+                        && organisation.get("login") instanceof String login
+                        && wholeNumber(organisation.get("id")) instanceof Long id) {
+                    Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("login", login);
                     entry.put("avatarUrl", text(organisation.get("avatar_url")));
+                    entry.put("id", id);
                     organisations.add(entry);
                 }
             }
-            return organisations;
+            return new Organisations(organisations, true);
         } catch (RestClientResponseException e) {
             LOG.warn("GitHub organisations not read: {}", e.getStatusCode().value());
         } catch (RuntimeException e) {
             LOG.warn("GitHub organisations not read: {}", e.getClass().getSimpleName());
         }
-        return new ArrayList<>();
+        return new Organisations(new ArrayList<>(), false);
     }
 
-    private void store(String provider, Map<String, Object> attributes) {
+    /** Removes the user's memberships of organisations GitHub didn't list. A database error fails the sign-in. */
+    private void keepOnly(User stored, String provider, List<Map<String, Object>> organisations) {
+        Set<Long> ids = new HashSet<>();
+        for (Map<String, Object> organisation : organisations) {
+            ids.add((Long) organisation.get("id"));
+        }
+        try {
+            memberships.keepOnly(stored, provider, ids);
+        } catch (DataAccessException | TransactionException e) {
+            throw notStored(e);
+        }
+    }
+
+    /** GitHub's organisations as read, and whether the call succeeded (a failed call reads as an empty list). */
+    private record Organisations(List<Map<String, Object>> entries, boolean read) {}
+
+    private static Long wholeNumber(Object value) {
+        return value instanceof Integer || value instanceof Long ? ((Number) value).longValue() : null;
+    }
+
+    private User store(String provider, Map<String, Object> attributes) {
         if (!(attributes.get("id") instanceof Number id) || !(attributes.get("login") instanceof String login)) {
             throw notStored(null);
         }
         try {
-            users.signedIn(
+            return users.signedIn(
                     provider, id.longValue(), login, text(attributes.get("name")), text(attributes.get("avatar_url")));
         } catch (DataAccessException | TransactionException e) {
             // Only the kind of failure travels on: its message may hold SQL and values

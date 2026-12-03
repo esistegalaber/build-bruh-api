@@ -3,6 +3,8 @@
 delete
 from token;
 delete
+from team_member;
+delete
 from team;
 delete
 from app_user;
