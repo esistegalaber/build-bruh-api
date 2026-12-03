@@ -2,7 +2,7 @@
 
 Spring Boot 4.2 (Java 25) REST API, backed by PostgreSQL 18 with Flyway. Tests are Spock specs (Groovy) on Testcontainers. Build, test and run: see `README.md`.
 
-Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities). The auth domain (users, later Teams and tokens) lives apart from `core`, in `auth.domain` / `auth.repository` / `auth.service`.
+Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities). The auth domain (users, Teams, memberships and tokens) lives apart from `core`, in `auth.domain` / `auth.repository` / `auth.service`.
 
 ## Gotchas
 
@@ -17,5 +17,5 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - Use `./mvnw clean verify` after moving migrations: stale files in `target/` break runs.
 - **Run `./mvnw spotless:apply` before committing Java or Groovy changes.** `verify` fails on unformatted files, and on wildcard imports in Java, which `spotless:apply` can't fix: replace them by hand.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.
-- **`/api/auth/` is outside the public contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`. The one exception is `/api/auth/user`, from the user contract, and the only path that requires sign-in (an empty `401` otherwise); everything else is `permitAll`.
-- **CSRF is off on purpose** (`auth.SecurityConfig`): a session grants nothing yet, and the default would answer every `POST`/`PUT`/`DELETE` with `403`. Revisit it when sign-in starts to grant anything.
+- **`/api/auth/` is outside the public contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`. The exceptions are `/api/auth/user` and `/api/auth/token` (with what is below it), from the user contract: they require sign-in (an empty `401` otherwise); everything else under `/api/auth/` is `permitAll`.
+- **CSRF is off on purpose** (`auth.SecurityConfig`): instead the session cookie is `SameSite=Lax` (`application.properties`) and creating a token accepts only `application/json`. Revisit it when a session grants anything that a cross-site form or a simple request could do.

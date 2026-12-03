@@ -21,10 +21,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
- * Sign in with GitHub (#68). Only {@code /api/auth/user} requires sign-in; every other request is permitted. The
+ * Sign in with GitHub (#68). Only {@code /api/auth/user} and {@code /api/auth/token} (with what is below it) require
+ * sign-in; every other request is permitted. The
  * rest of what Spring Security does here is run the OAuth2 login flow, and only when a GitHub client registration is
  * configured.
  */
@@ -35,6 +37,7 @@ public class SecurityConfig {
     static final String REGISTRATION_ID = "github";
     static final String AUTHORIZATION_BASE_URI = "/api/auth/oauth2/authorization";
     static final String SIGNED_IN_USER_PATH = UserApi.PATH_GET_SIGNED_IN_USER;
+    static final String TOKEN_PATHS = "/api/auth/token/**";
     static final String CALLBACK_URI = "/api/auth/login/oauth2/code/*";
 
     /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
@@ -51,18 +54,22 @@ public class SecurityConfig {
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl,
             @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri) {
-        // The one path that needs a session is the signed-in user (user contract); it answers 401, never a redirect
-        // to sign in, with or without GitHub configured. Everything else is permitted.
-        RequestMatcher signedInUser = PathPatternRequestMatcher.withDefaults().matcher(SIGNED_IN_USER_PATH);
-        http.authorizeHttpRequests(requests -> requests.requestMatchers(signedInUser)
-                .authenticated()
-                .anyRequest()
-                .permitAll());
+        // The paths that need a session are the signed-in user and the tokens (user contract); they answer 401, never
+        // a redirect to sign in, with or without GitHub configured. Everything else is permitted.
+        RequestMatcher signedIn = new OrRequestMatcher(
+                PathPatternRequestMatcher.withDefaults().matcher(SIGNED_IN_USER_PATH),
+                PathPatternRequestMatcher.withDefaults().matcher(TOKEN_PATHS));
+        http.authorizeHttpRequests(requests ->
+                requests.requestMatchers(signedIn).authenticated().anyRequest().permitAll());
         http.exceptionHandling(handling -> handling.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), signedInUser));
-        // CSRF protection is off on purpose: a session grants nothing yet, so there is nothing to protect, while
-        // Spring Security's default would reject every POST/PUT/DELETE of the UI and the CLI with 403. The OAuth2
-        // flow itself is protected by its state parameter. Revisit once a session grants anything.
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), signedIn));
+        // CSRF protection is off on purpose: Spring Security's default would reject every POST/PUT/DELETE of the UI
+        // and the CLI with 403, and the UI would need to carry a token for little gain. A session now grants
+        // something (creating and revoking a Team's tokens), so a cross-site request is stopped otherwise: the
+        // session cookie is SameSite=Lax (application.properties), so browsers leave it off cross-site POSTs and
+        // DELETEs, and creating a token accepts only application/json, which a cross-site form can't send and a
+        // cross-site script can send only after a CORS preflight, which the API doesn't allow. The OAuth2 flow
+        // itself is protected by its state parameter.
         http.csrf(AbstractHttpConfigurer::disable);
 
         ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());

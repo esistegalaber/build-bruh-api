@@ -62,7 +62,12 @@ class ContractSpec extends BaseRestSpec {
         } as Set
 
         expect: 'the UI-only user contract is implemented, but is not part of the public one'
-        inUserContract == ['GET /api/auth/user'] as Set
+        inUserContract == [
+                'GET /api/auth/user',
+                'POST /api/auth/token',
+                'GET /api/auth/token',
+                'DELETE /api/auth/token/{id}'
+        ] as Set
         implemented.containsAll(inUserContract)
 
         and: 'a generated interface without a @RestController would show up as missing'

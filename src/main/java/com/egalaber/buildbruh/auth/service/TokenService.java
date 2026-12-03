@@ -48,6 +48,10 @@ public class TokenService {
         return new CreatedToken(tokenRepository.save(token), secret);
     }
 
+    public Optional<Token> byId(long id) {
+        return tokenRepository.findById(id);
+    }
+
     /** The Team's tokens, newest first, revoked ones included. */
     public List<Token> byTeam(Team team) {
         // The id breaks ties between tokens created within the same microsecond
