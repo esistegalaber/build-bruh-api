@@ -26,7 +26,9 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             project                       : ['active', 'id', 'name'],
             server                        : ['description', 'id', 'name', 'nick_name'],
             setting                       : ['setting_key', 'setting_value'],
-            team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id']
+            team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id'],
+            token                         : ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash',
+                                             'team_id']
     ]
 
     /** Every index that isn't a primary key, by table (the primary keys are named <table>_pkey). */
@@ -43,7 +45,8 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             deployment_label              : ['fk_deployment', 'idx_deployment_label_key'],
             label_definition              : ['unq_label_definition_key'],
             server                        : ['unq_server_name'],
-            team                          : ['unq_team_provider_id']
+            team                          : ['unq_team_provider_id'],
+            token                         : ['unq_token_secret_hash']
     ]
 
     @Autowired
@@ -73,6 +76,19 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
         then:
         columns == ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id']
+    }
+
+    // TC8
+    def "token has exactly the columns of a stored Team token and nothing else"() {
+        when:
+        List<String> columns = jdbcTemplate.queryForList('''
+                select column_name
+                from information_schema.columns
+                where table_schema = current_schema() and table_name = 'token'
+                ''', String).sort()
+
+        then:
+        columns == ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash', 'team_id']
     }
 
     // TC4
