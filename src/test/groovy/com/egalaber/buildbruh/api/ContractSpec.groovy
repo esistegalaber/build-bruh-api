@@ -76,6 +76,81 @@ class ContractSpec extends BaseRestSpec {
         (implemented - inUserContract - inContract) == [] as Set
     }
 
+    // TC1
+    def "The contract declares a Team's token and the session as credentials, either one"() {
+        given:
+        Map contract = contract()
+        Map schemes = contract.components.securitySchemes as Map
+        Map bearer = schemes?.bearerToken as Map
+        Map session = schemes?.session as Map
+        List security = contract.security as List
+
+        expect:
+        bearer?.subMap(['type', 'scheme']) == [type: 'http', scheme: 'bearer']
+        session?.subMap(['type', 'in', 'name']) == [type: 'apiKey', in: 'cookie', name: 'JSESSIONID']
+
+        and: 'either one is enough'
+        security == [[bearerToken: []], [session: []]]
+    }
+
+    // TC2
+    def "Every operation requires a credential, none opts out"() {
+        given:
+        Map contract = contract()
+        Set<String> operations = operationsByName(contract).keySet()
+        Set<String> optedOut = operationsByName(contract).findAll { it.value.containsKey('security') }.keySet()
+        List topLevel = contract.security as List
+
+        expect: 'the operations are found, and none has a security block of its own'
+        operations.size() == 34
+        optedOut == [] as Set
+
+        and: 'so each one inherits the top-level requirement, which is not empty'
+        topLevel != null
+        !topLevel.isEmpty()
+    }
+
+    // TC3
+    def "Every operation documents 401 with an IExceptionInfo body, and the description names it"() {
+        given:
+        Map contract = contract()
+        Set<String> without401 = operationsByName(contract).findAll {
+            it.value.responses['401'] != ['$ref': '#/components/responses/Unauthorized']
+        }.keySet()
+        Map unauthorizedSchema = contract.components.responses?.Unauthorized?.content?.get('application/json')?.schema as Map
+        String description = contract.info.description
+
+        expect: 'every operation references the shared 401 response'
+        without401 == [] as Set
+
+        and: 'which is an IExceptionInfo as JSON'
+        unauthorizedSchema == ['$ref': '#/components/schemas/IExceptionInfo']
+
+        and: 'the description names the error'
+        description.contains('401 (`unauthorized`)')
+    }
+
+    // TC4
+    def "The contract is version 1.0.0"() {
+        expect:
+        contract().info.version == '1.0.0'
+    }
+
+    private static Map contract() {
+        new Yaml().load(contractText()) as Map
+    }
+
+    /** {@code METHOD /path} to the operation, for every operation of the contract. */
+    private static Map<String, Map> operationsByName(Map contract) {
+        Map<String, Map> result = [:]
+        contract.paths.each { String path, Map operations ->
+            operations.each { String method, Map operation ->
+                result["${method.toUpperCase()} ${path}".toString()] = operation
+            }
+        }
+        result
+    }
+
     private static Set<String> operationsOf(String contractYaml) {
         Map contract = new Yaml().load(contractYaml) as Map
         contract.paths.collectMany { String path, Map operations ->
