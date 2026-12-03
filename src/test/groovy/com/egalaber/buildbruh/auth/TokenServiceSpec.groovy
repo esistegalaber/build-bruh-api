@@ -40,6 +40,11 @@ class TokenServiceSpec extends BaseBuildBruhSpec {
     private User user
 
     def setup() {
+        // testdata.sql holds a test token, Team and user for the REST specs; these tests count the rows they make
+        jdbcTemplate.update('delete from token')
+        jdbcTemplate.update('delete from team_member')
+        jdbcTemplate.update('delete from team')
+        jdbcTemplate.update('delete from app_user')
         team = teams.seen('github', 10L, 'acme', null)
         user = users.signedIn('github', 100L, 'octocat', 'Octo Cat', null)
     }

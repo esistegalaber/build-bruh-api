@@ -541,3 +541,15 @@ values (1, 0, 'ok'),
 insert into label_definition_value_style (label_definition_id, label_value, style)
 values (1, 'ok', 'SUCCESS'),
        (1, 'broken', 'ERROR');
+
+-- the credential the REST specs send by default: BaseRestSpec.TEST_TOKEN_SECRET (only its SHA-256 is stored), a token of
+-- the Team test-team (a provider of its own, so no sign-in spec meets it), made by the user test-user
+insert into app_user (id, provider, provider_user_id, login, name, avatar_url, created_at, last_sign_in_at)
+values (1, 'test', 1, 'test-user', 'Test User', null, '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00');
+
+insert into team (id, provider, provider_id, login, avatar_url, created_at)
+values (1, 'test', 1, 'test-team', null, '2026-01-01 00:00:00+00');
+
+insert into token (id, team_id, name, prefix, secret_hash, created_by, created_at, revoked_at)
+values (1, 1, 'specs', 'testtoke', 'e839e90fb7252c82d4dca9b9bcbac09b61479b4541905e1883475fc0fe06cb0e', 1,
+        '2026-01-01 00:00:00+00', null);

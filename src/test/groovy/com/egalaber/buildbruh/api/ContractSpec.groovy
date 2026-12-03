@@ -76,21 +76,23 @@ class ContractSpec extends BaseRestSpec {
         (implemented - inUserContract - inContract) == [] as Set
     }
 
-    // TC1
-    def "The contract declares a Team's token and the session as credentials, either one"() {
+    // TC1, updated: the session needs the Team's header besides (task require-team-credential, TC8)
+    def "The contract declares a Team's token, or the session with the Team's header, as credentials"() {
         given:
         Map contract = contract()
         Map schemes = contract.components.securitySchemes as Map
         Map bearer = schemes?.bearerToken as Map
         Map session = schemes?.session as Map
+        Map team = schemes?.team as Map
         List security = contract.security as List
 
         expect:
         bearer?.subMap(['type', 'scheme']) == [type: 'http', scheme: 'bearer']
         session?.subMap(['type', 'in', 'name']) == [type: 'apiKey', in: 'cookie', name: 'JSESSIONID']
+        team?.subMap(['type', 'in', 'name']) == [type: 'apiKey', in: 'header', name: 'X-Build-Bruh-Team']
 
-        and: 'either one is enough'
-        security == [[bearerToken: []], [session: []]]
+        and: 'a token alone, or the session together with the Team'
+        security == [[bearerToken: []], [session: [], team: []]]
     }
 
     // TC2
