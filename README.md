@@ -119,6 +119,8 @@ Java (`src/main/java`) and Groovy (`src/test/groovy`) are formatted by [Spotless
 
 `./mvnw verify` runs the check, so CI fails on a badly formatted file. A run names the files with one kind of problem only (Java format, Groovy format or wildcard imports): fix them, then run the check again. Wildcard imports in Java (`import x.*;`) fail the check too, but `spotless:apply` can't fix them: replace them by explicit imports by hand. Groovy specs may keep them.
 
+In IntelliJ IDEA, the [Spotless Applier](https://plugins.jetbrains.com/plugin/22455-spotless-applier) plugin runs the project's own Spotless through Maven, so it formats Java and Groovy with exactly the rules and versions in `pom.xml` (Code > Reformat File With Spotless, ⌘⌥; on macOS). The [palantir-java-format](https://plugins.jetbrains.com/plugin/13180-palantir-java-format) plugin formats Java as you type, but leaves out the import and Groovy rules, and its formatter version doesn't follow the pom: run `spotless:apply` before committing.
+
 ## Supported databases
 
 Build Bruh runs on **PostgreSQL 18** (the default), **MariaDB 12.3 LTS** and **MySQL 9.7 LTS**. The driver follows the
