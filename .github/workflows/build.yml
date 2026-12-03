@@ -14,21 +14,23 @@ on:
     tags: [ "v*" ]
   pull_request:
     types: [ opened, synchronize, reopened ]
+  # By hand: gh workflow run build.yml. On main it also publishes the images main and sha-<7> (#78)
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 # One run per ref at a time. On main, runs queue, so the main image always ends on the newest commit (a
 # pending run is replaced by a newer one, so a commit in between may get no image). On PRs, a new push
-# cancels the running one: its image would be replaced anyway.
+# cancels the running one: its result would be replaced anyway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The specs and the build on PostgreSQL 18 (#74): the Testcontainers database, its image named by the pom property
-  # test.postgresql.image. A failure fails the run and the image isn't published. Sonar and the API docs come from
-  # this job too.
+  # test.postgresql.image. A failure fails the run and the image isn't published. Sonar (only while the repo is
+  # public, #78) and the API docs come from this job too. Pushes to main and PRs run only this job.
   build:
     runs-on: ubuntu-latest
     steps:
@@ -41,12 +43,13 @@ jobs:
           distribution: 'temurin'
           cache: maven
       # Without Sonar: Dependabot runs get no Actions secrets (SONAR_TOKEN would be empty), release tags
-      # would show up in Sonar as a branch each
-      - name: Build (Dependabot and release tags, without Sonar)
-        if: github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v')
+      # would show up in Sonar as a branch each, and SonarCloud's free plan covers public repos only, so a
+      # private repo skips it (#78)
+      - name: Build (Dependabot, release tags and private repo, without Sonar)
+        if: github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v') || github.event.repository.private
         run: ./mvnw -B verify
       - name: Build and SonarLyze
-        if: github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v')
+        if: github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -61,9 +64,12 @@ jobs:
           path: target/openapi/
 
   # Builds and scans the Docker image (#23) once, after the build job, and saves it as a workflow artifact:
-  # the smoke job tests, and publish pushes, exactly this image (#28).
+  # the smoke job tests, and publish pushes, exactly this image (#28). Only on a release tag (X.Y.Z, X.Y and
+  # latest) and on a run started by hand on main (main and sha-<7>); smoke and publish need this job, so they
+  # are skipped with it (#78).
   image:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,14 +81,12 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=ref,event=pr
             type=raw,value=main,enable={{is_default_branch}}
             type=sha,prefix=sha-,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
           # metadata-action takes the description from the GitHub repo's (empty) and the licence from its
-          # licence (on a PR still the one of main), which would overwrite the Dockerfile's
-          # labels; keep these two in step with it
+          # licence, which would overwrite the Dockerfile's labels; keep these two in step with it
           labels: |
             org.opencontainers.image.description=Build Bruh REST API: builds, build sets, servers and deployments
             org.opencontainers.image.licenses=AGPL-3.0-only
@@ -185,45 +189,37 @@ jobs:
           docker logs db || true
 
   # Publishes the image that was tested (retagged, not rebuilt) to GHCR (#28). Runs after the smoke job, so
-  # only an image that passed Trivy and the smoke test is published.
+  # only an image that passed Trivy and the smoke test is published: X.Y.Z, X.Y and latest on a release tag,
+  # main and sha-<7> on a run started by hand on main.
   publish:
     needs: smoke
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    env:
-      # Dependabot and fork PRs get a read-only token: their image is built and checked, but not published
-      CAN_PUBLISH: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
     steps:
       - name: Image tags
-        if: env.CAN_PUBLISH == 'true'
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=ref,event=pr
             type=raw,value=main,enable={{is_default_branch}}
             type=sha,prefix=sha-,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: env.CAN_PUBLISH == 'true'
         with:
           name: image
       - name: Load the image
-        if: env.CAN_PUBLISH == 'true'
         run: gunzip -c build-bruh-api-image.tar.gz | docker load
       - name: Log in to GHCR
-        if: env.CAN_PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to GHCR
-        if: env.CAN_PUBLISH == 'true'
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
