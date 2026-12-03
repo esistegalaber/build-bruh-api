@@ -1,6 +1,8 @@
 -- noinspection SqlWithoutWhereForFile
 
 delete
+from team;
+delete
 from app_user;
 delete
 from label_definition_value_style;
