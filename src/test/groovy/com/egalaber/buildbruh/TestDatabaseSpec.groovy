@@ -9,14 +9,14 @@ class TestDatabaseSpec extends BaseBuildBruhSpec {
     @Autowired
     DataSource dataSource
 
-    // TC1
+    // TC3
     def "The datasource is connected to the database that TEST_DB picks"() {
-        given: 'TEST_DB unset means mariadb'
-        String testDb = System.getenv('TEST_DB') ?: 'mariadb'
+        given: 'TEST_DB unset means postgresql'
+        String testDb = System.getenv('TEST_DB') ?: 'postgresql'
         Map<String, List<String>> expected = [
                 mariadb   : ['MariaDB', '12.3'],
                 mysql     : ['MySQL', '9.7'],
-                postgresql: ['PostgreSQL', '19']
+                postgresql: ['PostgreSQL', '18']
         ]
         String expectedProduct = expected[testDb][0]
         String expectedVersion = expected[testDb][1]
