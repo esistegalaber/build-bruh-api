@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.auth
 
 import static com.egalaber.buildbruh.auth.MockGitHub.ACCESS_TOKEN
+import static com.egalaber.buildbruh.auth.MockGitHub.AVATAR_URL
 import static com.egalaber.buildbruh.auth.MockGitHub.CLIENT_SECRET
 import static com.egalaber.buildbruh.auth.MockGitHub.organisation
 
@@ -38,6 +39,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
         response.statusCode() == 200
         Map body = new JsonSlurper().parseText(response.body()) as Map
         body.organisations == [
+                [login: 'octocat', avatarUrl: AVATAR_URL],
                 [login: 'Alpha', avatarUrl: null],
                 [login: 'zeta-org', avatarUrl: 'https://avatars.example/o/2']]
     }
@@ -54,7 +56,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
         response.statusCode() == 200
         Map body = new JsonSlurper().parseText(response.body()) as Map
         body.containsKey('organisations')
-        body.organisations == []
+        body.organisations == [[login: 'octocat', avatarUrl: AVATAR_URL]]
     }
 
     // TC3
@@ -73,7 +75,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
         and:
         HttpResponse<String> response = getUser(sessionCookieOf(started, callback))
         response.statusCode() == 200
-        (new JsonSlurper().parseText(response.body()) as Map).organisations == []
+        (new JsonSlurper().parseText(response.body()) as Map).organisations == [[login: 'octocat', avatarUrl: AVATAR_URL]]
 
         and:
         log.authLines(Level.WARN).any { it.formattedMessage == WARNING + '500' }
@@ -100,7 +102,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
         and:
         HttpResponse<String> response = getUser(sessionCookieOf(started, callback))
         response.statusCode() == 200
-        (new JsonSlurper().parseText(response.body()) as Map).organisations == []
+        (new JsonSlurper().parseText(response.body()) as Map).organisations == [[login: 'octocat', avatarUrl: AVATAR_URL]]
 
         and: 'the warning names an exception class, as the status code is named in TC3'
         log.authLines(Level.WARN).any { it.formattedMessage ==~ /\QGitHub organisations not read: \E(\w+\.)*[A-Z]\w*(Exception|Error)/ }
@@ -143,7 +145,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
         then:
         response.statusCode() == 200
         Map body = new JsonSlurper().parseText(response.body()) as Map
-        body.organisations*.login == thirty*.login
+        body.organisations*.login == ['octocat'] + thirty*.login
 
         and:
         List requests = MockGitHub.organisationRequests()
@@ -164,7 +166,7 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
 
         then:
         [first, second].every { it.statusCode() == 200 }
-        [first, second].every { (new JsonSlurper().parseText(it.body()) as Map).organisations == [[login: 'Alpha', avatarUrl: null]] }
+        [first, second].every { (new JsonSlurper().parseText(it.body()) as Map).organisations == [[login: 'octocat', avatarUrl: AVATAR_URL], [login: 'Alpha', avatarUrl: null]] }
 
         and:
         MockGitHub.organisationRequests().size() == 1

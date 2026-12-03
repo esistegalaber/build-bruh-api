@@ -40,7 +40,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
         MockGitHub.reset()
     }
 
-    def "After a successful call keepOnly gets the stored user and the listed ids, not those of entries left out"() {
+    def "After a successful call keepOnly gets the stored user, the listed ids and the user's own id, not those of entries left out"() {
         given:
         MockGitHub.organisationsAre([organisation('acme', 10L, null), organisation('big', 5_000_000_000L, null), [login: 'no-id']])
         def service = serviceFor(MockGitHub.url('/user/orgs'))
@@ -49,10 +49,10 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.keepOnly(stored, 'github', [10L, 5_000_000_000L] as Set)
+        1 * memberships.keepOnly(stored, 'github', [1L, 10L, 5_000_000_000L] as Set)
     }
 
-    def "After a successful call listing nothing keepOnly gets no ids"() {
+    def "After a successful call listing nothing keepOnly gets only the user's own id"() {
         given:
         MockGitHub.organisationsAre([])
         def service = serviceFor(MockGitHub.url('/user/orgs'))
@@ -61,7 +61,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.keepOnly(stored, 'github', [] as Set)
+        1 * memberships.keepOnly(stored, 'github', [1L] as Set)
     }
 
     def "After a failed call keepOnly is not called"() {

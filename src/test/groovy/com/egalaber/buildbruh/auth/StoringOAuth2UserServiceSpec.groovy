@@ -44,7 +44,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
         OAuth2User loaded = service.loadUser(request())
 
         then:
-        loaded.attributes == github.attributes + [organisations: []]
+        loaded.attributes == github.attributes + [organisations: [[login: 'ada', avatarUrl: 'https://a/1', id: 5_000_000_000L]]]
         1 * users.signedIn('github', 5_000_000_000L, 'ada', 'Ada', 'https://a/1')
     }
 
@@ -112,9 +112,9 @@ class StoringOAuth2UserServiceSpec extends Specification {
 
         then:
         List<Map> organisations = loaded.getAttribute('organisations')
-        organisations*.login == ['acme', 'big']
-        organisations*.avatarUrl == ['https://avatars.example/o/10', null]
+        organisations*.login == ['ada', 'acme', 'big']
+        organisations*.avatarUrl == [null, 'https://avatars.example/o/10', null]
         organisations.every { it.id instanceof Number }
-        organisations*.id*.longValue() == [10L, 5_000_000_000L]
+        organisations*.id*.longValue() == [1L, 10L, 5_000_000_000L]
     }
 }

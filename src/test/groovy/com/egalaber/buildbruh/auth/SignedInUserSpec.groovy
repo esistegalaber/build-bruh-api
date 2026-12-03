@@ -36,7 +36,7 @@ class SignedInUserSpec extends BaseGitHubSignInSpec {
         body.login == 'octocat'
         body.name == 'The Octocat'
         body.avatarUrl == AVATAR_URL
-        body.organisations == [[login: ORGANISATION_LOGIN, avatarUrl: ORGANISATION_AVATAR_URL]]
+        body.organisations == [[login: 'octocat', avatarUrl: AVATAR_URL], [login: ORGANISATION_LOGIN, avatarUrl: ORGANISATION_AVATAR_URL]]
     }
 
     // TC2

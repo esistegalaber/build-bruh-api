@@ -25,14 +25,14 @@ class UserEndpointImplSpec extends Specification {
         SecurityContextHolder.setContext(new SecurityContextImpl(authentication))
     }
 
-    def "The mapper copies provider, login, name and avatar URL of the stored user, and sorts its organisations by login ignoring case"() {
+    def "The mapper copies provider, login, name and avatar URL of the stored user, keeps the Solo-Team first and sorts the other organisations by login ignoring case"() {
         given:
-        User user = new User(provider: 'github', providerUserId: 5L, login: 'ada', name: 'Ada', avatarUrl: 'https://a/1')
+        User user = new User(provider: 'github', providerUserId: 5L, login: 'zoe', name: 'Zoe', avatarUrl: 'https://a/1')
 
         expect:
-        UserMapper.toApi(user, [[login: 'zeta', avatarUrl: 'https://a/z'], [login: 'Alpha', avatarUrl: null], [login: 'beta', avatarUrl: 'https://a/b']]) ==
-                new IUser(IUser.ProviderEnum.GITHUB, 'ada', 'Ada', 'https://a/1',
-                        [new IOrganisation('Alpha', null), new IOrganisation('beta', 'https://a/b'), new IOrganisation('zeta', 'https://a/z')])
+        UserMapper.toApi(user, [[login: 'zoe', avatarUrl: 'https://a/1'], [login: 'zeta', avatarUrl: 'https://a/z'], [login: 'Alpha', avatarUrl: null], [login: 'beta', avatarUrl: 'https://a/b']]) ==
+                new IUser(IUser.ProviderEnum.GITHUB, 'zoe', 'Zoe', 'https://a/1',
+                        [new IOrganisation('zoe', 'https://a/1'), new IOrganisation('Alpha', null), new IOrganisation('beta', 'https://a/b'), new IOrganisation('zeta', 'https://a/z')])
     }
 
     def "A Long GitHub id of the session is looked up under the registration id of the session"() {
