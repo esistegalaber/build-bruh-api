@@ -1,16 +1,15 @@
 package com.egalaber.buildbruh.auth
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.spi.ILoggingEvent
-
-import java.net.http.HttpResponse
-
 import static com.egalaber.buildbruh.auth.MockGitHub.ACCESS_TOKEN
 import static com.egalaber.buildbruh.auth.MockGitHub.AVATAR_URL
 import static com.egalaber.buildbruh.auth.MockGitHub.CLIENT_ID
 import static com.egalaber.buildbruh.auth.MockGitHub.CLIENT_SECRET
 import static com.egalaber.buildbruh.auth.MockGitHub.EMAIL
 import static com.egalaber.buildbruh.auth.MockGitHub.REDIRECT_URI
+
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.spi.ILoggingEvent
+import java.net.http.HttpResponse
 
 /** Sign in with GitHub through the API, against the mock GitHub (#68). */
 class GitHubSignInSpec extends BaseGitHubSignInSpec {

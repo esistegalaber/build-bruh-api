@@ -1,16 +1,15 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.charset.StandardCharsets
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.web.util.UriComponentsBuilder
 import org.springframework.web.util.UriUtils
-
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.nio.charset.StandardCharsets
 
 /**
  * A browser for the GitHub sign-in specs (#68): it never follows a redirect, keeps the session cookie, and plays

@@ -5,9 +5,8 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.classic.spi.ThrowableProxyUtil
 import ch.qos.logback.core.AppenderBase
-import org.slf4j.LoggerFactory
-
 import java.util.concurrent.CopyOnWriteArrayList
+import org.slf4j.LoggerFactory
 
 /** Captures what the API logs while a spec runs (attach in setup, detach in cleanup). */
 class CapturedLog extends AppenderBase<ILoggingEvent> {

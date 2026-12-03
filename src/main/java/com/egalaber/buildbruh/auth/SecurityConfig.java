@@ -30,10 +30,12 @@ public class SecurityConfig {
 
     /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
     private static final String SPRING_DEFAULT_REDIRECT_URI = "{baseUrl}/{action}/oauth2/code/{registrationId}";
+
     static final String DEFAULT_REDIRECT_URI = "{baseUrl}/api/auth/login/oauth2/code/{registrationId}";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http,
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl) {
@@ -45,12 +47,12 @@ public class SecurityConfig {
 
         ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());
         if (github != null) {
-            http.oauth2Login(login -> login
-                    .clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
-                    .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
-                    .loginProcessingUrl(CALLBACK_URI)
-                    .successHandler(new SignInSuccessHandler(successUrl))
-                    .failureHandler(new SignInFailureHandler(failureUrl)));
+            http.oauth2Login(
+                    login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
+                            .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
+                            .loginProcessingUrl(CALLBACK_URI)
+                            .successHandler(new SignInSuccessHandler(successUrl))
+                            .failureHandler(new SignInFailureHandler(failureUrl)));
         }
         return http.build();
     }
@@ -86,6 +88,8 @@ public class SecurityConfig {
         if (registration == null || !SPRING_DEFAULT_REDIRECT_URI.equals(registration.getRedirectUri())) {
             return registration;
         }
-        return ClientRegistration.withClientRegistration(registration).redirectUri(DEFAULT_REDIRECT_URI).build();
+        return ClientRegistration.withClientRegistration(registration)
+                .redirectUri(DEFAULT_REDIRECT_URI)
+                .build();
     }
 }

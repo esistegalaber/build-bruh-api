@@ -27,8 +27,9 @@ class SignInSuccessHandler implements AuthenticationSuccessHandler {
     }
 
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-            Authentication authentication) throws IOException {
+    public void onAuthenticationSuccess(
+            HttpServletRequest request, HttpServletResponse response, Authentication authentication)
+            throws IOException {
         if (authentication.getPrincipal() instanceof OAuth2User user) {
             LOG.info(describe(user.getAttributes()));
         }
@@ -41,7 +42,7 @@ class SignInSuccessHandler implements AuthenticationSuccessHandler {
         for (String named : NAMED) {
             others.remove(named);
         }
-        return "GitHub sign-in: id=%s login=%s name=%s attributes=%s".formatted(
-                attributes.get("id"), attributes.get("login"), attributes.get("name"), others);
+        return "GitHub sign-in: id=%s login=%s name=%s attributes=%s"
+                .formatted(attributes.get("id"), attributes.get("login"), attributes.get("name"), others);
     }
 }

@@ -1,8 +1,7 @@
 package com.egalaber.buildbruh.auth
 
-import org.springframework.test.context.TestPropertySource
-
 import java.net.http.HttpResponse
+import org.springframework.test.context.TestPropertySource
 
 /** The return addresses after a sign-in are configuration (#68). */
 @TestPropertySource(properties = [

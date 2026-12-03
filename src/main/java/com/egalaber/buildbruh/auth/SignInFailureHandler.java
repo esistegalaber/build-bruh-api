@@ -25,8 +25,9 @@ class SignInFailureHandler implements AuthenticationFailureHandler {
     }
 
     @Override
-    public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
-            AuthenticationException exception) throws IOException {
+    public void onAuthenticationFailure(
+            HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
+            throws IOException {
         LOG.warn("GitHub sign-in failed: {}", describe(exception));
         redirects.sendRedirect(request, response, failureUrl);
     }
@@ -35,7 +36,9 @@ class SignInFailureHandler implements AuthenticationFailureHandler {
     static String describe(AuthenticationException exception) {
         if (exception instanceof OAuth2AuthenticationException oauth2) {
             OAuth2Error error = oauth2.getError();
-            return error.getDescription() == null ? error.getErrorCode() : error.getErrorCode() + ": " + error.getDescription();
+            return error.getDescription() == null
+                    ? error.getErrorCode()
+                    : error.getErrorCode() + ": " + error.getDescription();
         }
         return exception.getClass().getSimpleName();
     }

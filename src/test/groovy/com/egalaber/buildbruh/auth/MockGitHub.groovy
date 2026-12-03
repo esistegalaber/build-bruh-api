@@ -1,13 +1,13 @@
 package com.egalaber.buildbruh.auth
 
-import com.github.tomakehurst.wiremock.WireMockServer
-import org.springframework.test.context.DynamicPropertyRegistry
-
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse
 import static com.github.tomakehurst.wiremock.client.WireMock.get
 import static com.github.tomakehurst.wiremock.client.WireMock.post
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
+
+import com.github.tomakehurst.wiremock.WireMockServer
+import org.springframework.test.context.DynamicPropertyRegistry
 
 /**
  * The mock GitHub of the sign-in specs (#68): an in-JVM WireMock that answers the token request with the access
