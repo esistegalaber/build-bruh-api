@@ -223,7 +223,8 @@ The API can run a GitHub sign-in: a browser that opens `/api/auth/oauth2/authori
 and after the user approves, back to the API, which logs who signed in (one line with the GitHub id, login and
 name, and the names of the other attributes GitHub returned, never the access token or the secret) and sends the
 browser on. Nothing requires sign-in: every endpoint works as before, signed in or not. The `/api/auth/` paths are
-not part of the API contract.
+not part of the API contract. Every signed-in user also has a Solo-Team, their own GitHub account, which is listed
+first among their organisations and which only they can use.
 
 Sign-in is on only when a GitHub client ID is set. Without it the API starts and works as before, and
 `/api/auth/oauth2/authorization/github` answers `404`.

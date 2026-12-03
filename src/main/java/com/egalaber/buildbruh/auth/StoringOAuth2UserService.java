@@ -26,10 +26,12 @@ import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Loads the GitHub user as Spring does, then stores it. Storing here, before the sign-in succeeds, lets a database
- * error fail the sign-in. The principal holds what GitHub returned plus {@code organisations}: the user's GitHub
+ * error fail the sign-in. The principal holds what GitHub returned plus {@code organisations}: first the user's own
+ * account, their Solo-Team (login, avatar URL and id from GitHub's user attributes), then the user's GitHub
  * organisations (login, avatar URL and GitHub's id of GitHub's first page, at most 30; one without a numeric id is
- * left out), read once here. If that call fails, the list is empty and the sign-in goes on. If it succeeds, the
- * user's memberships of GitHub Teams the list doesn't hold are removed; if it fails, none is.
+ * left out), read once here. If that call fails, only the Solo-Team is listed and the sign-in goes on. If it
+ * succeeds, the user's memberships of GitHub Teams that neither the list nor the Solo-Team holds are removed; if it
+ * fails, none is.
  */
 class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
@@ -68,11 +70,15 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
         String provider = request.getClientRegistration().getRegistrationId();
         User stored = store(provider, user.getAttributes());
         Map<String, Object> attributes = new LinkedHashMap<>(user.getAttributes());
+        Map<String, Object> soloTeam = soloTeam(user.getAttributes());
         Organisations organisations = organisations(request.getAccessToken().getTokenValue());
+        List<Map<String, Object>> entries = new ArrayList<>();
+        entries.add(soloTeam);
+        entries.addAll(organisations.entries());
         if (organisations.read()) {
-            keepOnly(stored, provider, organisations.entries());
+            keepOnly(stored, provider, entries);
         }
-        attributes.put(ORGANISATIONS, organisations.entries());
+        attributes.put(ORGANISATIONS, entries);
         return new DefaultOAuth2User(user.getAuthorities(), attributes, nameAttributeKey(request));
     }
 
@@ -82,6 +88,15 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
                 .getUserInfoEndpoint()
                 .getUserNameAttributeName();
         return key == null ? "id" : key;
+    }
+
+    /** The user's own GitHub account as an organisation entry; {@link #store} has checked that id and login are there. */
+    private static Map<String, Object> soloTeam(Map<String, Object> attributes) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("login", attributes.get("login"));
+        entry.put("avatarUrl", text(attributes.get("avatar_url")));
+        entry.put("id", ((Number) attributes.get("id")).longValue());
+        return entry;
     }
 
     /**
@@ -116,7 +131,7 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
         return new Organisations(new ArrayList<>(), false);
     }
 
-    /** Removes the user's memberships of organisations GitHub didn't list. A database error fails the sign-in. */
+    /** Removes the user's memberships of organisations GitHub didn't list, the Solo-Team apart. A database error fails the sign-in. */
     private void keepOnly(User stored, String provider, List<Map<String, Object>> organisations) {
         Set<Long> ids = new HashSet<>();
         for (Map<String, Object> organisation : organisations) {
