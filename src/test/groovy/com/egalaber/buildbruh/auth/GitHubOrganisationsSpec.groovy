@@ -8,6 +8,8 @@ import ch.qos.logback.classic.Level
 import groovy.json.JsonSlurper
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 
 /**
  * The GitHub organisations of the signed-in user come with GET /api/auth/user, as GitHub listed them at sign-in,
@@ -17,6 +19,12 @@ class GitHubOrganisationsSpec extends BaseGitHubSignInSpec {
 
     static final String WARNING = 'GitHub organisations not read: '
     static final String GITHUB_ERROR_BODY = 'organisations-error-body-from-github'
+
+    /** The scope the operator sets in the environment (see the README), for TC6. */
+    @DynamicPropertySource
+    static void scope(DynamicPropertyRegistry registry) {
+        registry.add('spring.security.oauth2.client.registration.github.scope') { 'read:user,read:org' }
+    }
 
     // TC1
     def "The user's organisations are listed with login and avatar URL only, sorted by login ignoring case"() {

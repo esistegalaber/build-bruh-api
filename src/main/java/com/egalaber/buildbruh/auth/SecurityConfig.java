@@ -47,7 +47,8 @@ public class SecurityConfig {
             UserService users,
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
-            @Value("${buildbruh.auth.failure-url}") String failureUrl) {
+            @Value("${buildbruh.auth.failure-url}") String failureUrl,
+            @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri) {
         // The one path that needs a session is the signed-in user (user contract); it answers 401, never a redirect
         // to sign in, with or without GitHub configured. Everything else is permitted.
         RequestMatcher signedInUser = PathPatternRequestMatcher.withDefaults().matcher(SIGNED_IN_USER_PATH);
@@ -68,7 +69,8 @@ public class SecurityConfig {
                     login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
                             .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
                             .loginProcessingUrl(CALLBACK_URI)
-                            .userInfoEndpoint(endpoint -> endpoint.userService(new StoringOAuth2UserService(users)))
+                            .userInfoEndpoint(endpoint ->
+                                    endpoint.userService(new StoringOAuth2UserService(users, organisationsUri)))
                             .successHandler(new SignInSuccessHandler(successUrl))
                             .failureHandler(new SignInFailureHandler(failureUrl)));
         }

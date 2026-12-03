@@ -249,6 +249,8 @@ Then pass the app's client ID and secret, and the callback URL, to the API:
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_AUTHORIZATION_URI` | GitHub's authorization address, to point the API at a mock identity provider | GitHub's |
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_TOKEN_URI` | GitHub's token address, likewise | GitHub's |
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_USER_INFO_URI` | GitHub's user address, likewise | GitHub's |
+| `BUILDBRUH_AUTH_GITHUB_ORGANISATIONS_URI` | GitHub's address for the user's organisations, likewise | `https://api.github.com/user/orgs` |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_SCOPE` | The scopes asked of GitHub. Set it to `read:user,read:org` so that private organisation memberships are listed | Spring's GitHub default `read:user`: public memberships only |
 
 The two return addresses are relative by default: the browser resolves them against the address it used, which is the
 UI's when it runs behind the UI image or `npm start`.
@@ -260,6 +262,15 @@ docker run -d -p 8080:8080 ... \
   -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_REDIRECT_URI=https://bruh.example.com/api/auth/login/oauth2/code/github \
   ghcr.io/esistegalaber/build-bruh-api:latest
 ```
+
+**Organisations.** Right after the sign-in the API reads the user's GitHub organisations once (GitHub's first page:
+at most 30, more is not supported) and `GET /api/auth/user` lists them with login and avatar URL, sorted by login
+ignoring case. Set `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_SCOPE=read:user,read:org` to have private
+memberships listed too (users who signed in before are asked to consent again); without it, Spring's default scope
+`read:user` applies and only public memberships are listed. The list is what GitHub said at sign-in: changes there
+show after the next sign-in. If GitHub's answer can't be read, the sign-in still succeeds with an empty list and the
+API logs a warning (`GitHub organisations not read: <HTTP status or exception class>`). Organisations that restrict
+OAuth app access stay hidden until an owner approves the app.
 
 The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
 lost on restart and not shared between API replicas. That is fine while signing in grants nothing.
