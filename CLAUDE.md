@@ -17,3 +17,5 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - Use `./mvnw clean verify` when switching `TEST_DB` or after moving migrations: stale files in `target/` break runs.
 - **Run `./mvnw spotless:apply` before committing Java or Groovy changes.** `verify` fails on unformatted files, and on wildcard imports in Java, which `spotless:apply` can't fix: replace them by hand.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.
+- **`/api/auth/` is outside the contract.** Those are Spring Security's own OAuth2 endpoints (GitHub sign-in), not generated and not in `build-bruh-api.yaml`.
+- **CSRF is off on purpose** (`auth.SecurityConfig`): a session grants nothing yet, and the default would answer every `POST`/`PUT`/`DELETE` with `403`. Revisit it when sign-in starts to grant anything.

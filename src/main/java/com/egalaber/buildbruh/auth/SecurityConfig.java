@@ -1,0 +1,95 @@
+package com.egalaber.buildbruh.auth;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
+
+/**
+ * Sign in with GitHub (#68). Nothing requires sign-in: every request is permitted. The only thing Spring Security
+ * does here is run the OAuth2 login flow, and only when a GitHub client registration is configured.
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    static final String REGISTRATION_ID = "github";
+    static final String AUTHORIZATION_BASE_URI = "/api/auth/oauth2/authorization";
+    static final String CALLBACK_URI = "/api/auth/login/oauth2/code/*";
+
+    /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
+    private static final String SPRING_DEFAULT_REDIRECT_URI = "{baseUrl}/{action}/oauth2/code/{registrationId}";
+
+    static final String DEFAULT_REDIRECT_URI = "{baseUrl}/api/auth/login/oauth2/code/{registrationId}";
+
+    @Bean
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrations,
+            @Value("${buildbruh.auth.success-url}") String successUrl,
+            @Value("${buildbruh.auth.failure-url}") String failureUrl) {
+        http.authorizeHttpRequests(requests -> requests.anyRequest().permitAll());
+        // CSRF protection is off on purpose: a session grants nothing yet, so there is nothing to protect, while
+        // Spring Security's default would reject every POST/PUT/DELETE of the UI and the CLI with 403. The OAuth2
+        // flow itself is protected by its state parameter. Revisit once a session grants anything.
+        http.csrf(AbstractHttpConfigurer::disable);
+
+        ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());
+        if (github != null) {
+            http.oauth2Login(
+                    login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
+                            .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
+                            .loginProcessingUrl(CALLBACK_URI)
+                            .successHandler(new SignInSuccessHandler(successUrl))
+                            .failureHandler(new SignInFailureHandler(failureUrl)));
+        }
+        return http.build();
+    }
+
+    /**
+     * Spring Security's default firewall answers 400 to paths with an encoded %, ; or ., a backslash or a double slash.
+     * Branch, project, build set, server and label names are free text and sit in paths, so such names would become
+     * unreadable. The firewall accepts what reached the controllers before Spring Security came in.
+     */
+    @Bean
+    WebSecurityCustomizer relaxedUrlFirewall() {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowUrlEncodedPercent(true);
+        firewall.setAllowSemicolon(true);
+        firewall.setAllowUrlEncodedPeriod(true);
+        firewall.setAllowBackSlash(true);
+        firewall.setAllowUrlEncodedDoubleSlash(true);
+        return web -> web.httpFirewall(firewall);
+    }
+
+    /**
+     * Without a user details service Spring Boot makes one with a generated password, which it logs. Nobody logs in
+     * with a password here, so there are no users.
+     */
+    @Bean
+    UserDetailsService noUsers() {
+        return new InMemoryUserDetailsManager();
+    }
+
+    /** The GitHub registration, with the callback address on our paths unless the operator set one; null if none. */
+    static ClientRegistration gitHubRegistration(ClientRegistrationRepository repository) {
+        ClientRegistration registration = repository == null ? null : repository.findByRegistrationId(REGISTRATION_ID);
+        if (registration == null || !SPRING_DEFAULT_REDIRECT_URI.equals(registration.getRedirectUri())) {
+            return registration;
+        }
+        return ClientRegistration.withClientRegistration(registration)
+                .redirectUri(DEFAULT_REDIRECT_URI)
+                .build();
+    }
+}
