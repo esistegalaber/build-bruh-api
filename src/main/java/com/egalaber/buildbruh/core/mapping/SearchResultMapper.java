@@ -7,8 +7,7 @@ import com.egalaber.buildbruh.core.domain.Deployment;
 import org.springframework.data.domain.Page;
 
 public class SearchResultMapper {
-    private SearchResultMapper() {
-    }
+    private SearchResultMapper() {}
 
     public static IBuildSearchResult buildSearchResultToApi(Page<Build> result) {
         return new IBuildSearchResult(
@@ -17,8 +16,7 @@ public class SearchResultMapper {
                 result.getTotalElements(),
                 result.getTotalPages(),
                 result.hasNext(),
-                result.hasPrevious()
-        );
+                result.hasPrevious());
     }
 
     public static IDeploymentSearchResult deploymentSearchResultToApi(Page<Deployment> result) {
@@ -28,9 +26,6 @@ public class SearchResultMapper {
                 result.getTotalElements(),
                 result.getTotalPages(),
                 result.hasNext(),
-                result.hasPrevious()
-        );
+                result.hasPrevious());
     }
-
-
 }

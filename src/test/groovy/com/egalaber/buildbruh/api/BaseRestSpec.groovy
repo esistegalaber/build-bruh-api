@@ -4,10 +4,10 @@ package com.egalaber.buildbruh.api
 import com.egalaber.buildbruh.AsyncWorkListener
 import com.egalaber.buildbruh.SequenceResetListener
 import com.egalaber.buildbruh.TestDatabase
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.testcontainers.context.ImportTestcontainers
 import org.springframework.boot.resttestclient.TestRestTemplate
+import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.boot.testcontainers.context.ImportTestcontainers
 import org.springframework.test.context.TestExecutionListeners
 import org.springframework.test.context.jdbc.Sql
 import spock.lang.Specification

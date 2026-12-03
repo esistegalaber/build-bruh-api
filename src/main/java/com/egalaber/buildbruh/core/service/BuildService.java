@@ -13,18 +13,22 @@ import com.egalaber.buildbruh.core.domain.BuildSetTemplate;
 import com.egalaber.buildbruh.core.domain.BuildTemplate;
 import com.egalaber.buildbruh.core.mapping.BuildMapper;
 import com.egalaber.buildbruh.core.mapping.BuildTemplateMapper;
-import com.egalaber.buildbruh.core.repository.*;
-import org.springframework.data.domain.Page;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.util.ObjectUtils;
-
+import com.egalaber.buildbruh.core.repository.BuildLabelRepository;
+import com.egalaber.buildbruh.core.repository.BuildLabelSpecs;
+import com.egalaber.buildbruh.core.repository.BuildRepository;
+import com.egalaber.buildbruh.core.repository.BuildSetTemplateRepository;
+import com.egalaber.buildbruh.core.repository.BuildSetTemplateSpecs;
+import com.egalaber.buildbruh.core.repository.BuildSpecs;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 @Service
 public class BuildService {
@@ -33,7 +37,11 @@ public class BuildService {
     private final BuildSetTemplateRepository buildSetTemplateRepository;
     private final LabelValidator labelValidator;
 
-    public BuildService(BuildRepository buildRepository, BuildLabelRepository buildLabelRepository, BuildSetTemplateRepository buildSetTemplateRepository, LabelValidator labelValidator) {
+    public BuildService(
+            BuildRepository buildRepository,
+            BuildLabelRepository buildLabelRepository,
+            BuildSetTemplateRepository buildSetTemplateRepository,
+            LabelValidator labelValidator) {
         this.labelValidator = labelValidator;
         this.buildRepository = buildRepository;
         this.buildLabelRepository = buildLabelRepository;
@@ -47,31 +55,29 @@ public class BuildService {
     public IBuild create(IBuild toCreate) {
         Optional<Build> alreadyExisting = of(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
         if (alreadyExisting.isPresent()) {
-            throw new InvalidRequestException("Build with project='" + toCreate.project() + "' branch='" + toCreate.branch() + "' buildNumber='" + toCreate.buildNumber() + "' already exists.");
+            throw new InvalidRequestException("Build with project='" + toCreate.project() + "' branch='"
+                    + toCreate.branch() + "' buildNumber='" + toCreate.buildNumber() + "' already exists.");
         }
-        labelValidator.check(LabelTarget.BUILD, toCreate.labels(), label -> new LabelValidator.Label(label.key(), label.value()));
+        labelValidator.check(
+                LabelTarget.BUILD, toCreate.labels(), label -> new LabelValidator.Label(label.key(), label.value()));
         Build newBuild = new Build(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
-        toCreate.labels().forEach(buildLabel ->
-                newBuild.getLabels().add(
-                        new BuildLabel(newBuild, buildLabel.key(), buildLabel.value()))
-        );
+        toCreate.labels()
+                .forEach(buildLabel ->
+                        newBuild.getLabels().add(new BuildLabel(newBuild, buildLabel.key(), buildLabel.value())));
         return BuildMapper.toApi(buildRepository.save(newBuild));
     }
 
     public IBuild addLabels(Long buildId, Map<String, String> labels) {
-        final Build theBuild = buildRepository.findById(buildId)
+        final Build theBuild = buildRepository
+                .findById(buildId)
                 .orElseThrow(() -> new DataNotFoundException("No Build found for buildId='" + buildId + "'"));
         labelValidator.check(LabelTarget.BUILD, labels);
-        labels.forEach((key, value) ->
-                theBuild.getLabels().add(new BuildLabel(theBuild, key, value)
-                ));
+        labels.forEach((key, value) -> theBuild.getLabels().add(new BuildLabel(theBuild, key, value)));
         return BuildMapper.toApi(buildRepository.save(theBuild));
     }
 
     private Optional<Build> of(String project, String branch, Long buildNumber) {
-        return buildRepository.findOne(
-                BuildSpecs.findSpecificBuild(project, branch, buildNumber)
-        );
+        return buildRepository.findOne(BuildSpecs.findSpecificBuild(project, branch, buildNumber));
     }
 
     public Page<Build> search(IBuildSearch search) {
@@ -92,33 +98,24 @@ public class BuildService {
         }
 
         if (!ObjectUtils.isEmpty(search.project())) {
-            theQuerySpecification = theQuerySpecification.and(
-                    BuildSpecs.ofProject(search.project())
-            );
+            theQuerySpecification = theQuerySpecification.and(BuildSpecs.ofProject(search.project()));
         }
         if (!ObjectUtils.isEmpty(search.branch())) {
-            theQuerySpecification = theQuerySpecification.and(
-                    BuildSpecs.onBranch(search.branch())
-            );
+            theQuerySpecification = theQuerySpecification.and(BuildSpecs.onBranch(search.branch()));
         }
         if (search.minBuildNumber() != null) {
-            theQuerySpecification = theQuerySpecification.and(
-                    BuildSpecs.minBuildNumber(search.minBuildNumber())
-            );
+            theQuerySpecification = theQuerySpecification.and(BuildSpecs.minBuildNumber(search.minBuildNumber()));
         }
         if (search.maxBuildNumber() != null) {
-            theQuerySpecification = theQuerySpecification.and(
-                    BuildSpecs.maxBuildNumber(search.maxBuildNumber())
-            );
+            theQuerySpecification = theQuerySpecification.and(BuildSpecs.maxBuildNumber(search.maxBuildNumber()));
         }
         return theQuerySpecification;
     }
 
     private Set<BuildLabel> labelsToInclude(Map<String, String> labels) {
         Set<BuildLabel> toReturn = new HashSet<>();
-        labels.forEach((key, value) -> toReturn.addAll(
-                buildLabelRepository.findAll(BuildLabelSpecs.labelsWithKeyAndValue(key, value))
-        ));
+        labels.forEach((key, value) ->
+                toReturn.addAll(buildLabelRepository.findAll(BuildLabelSpecs.labelsWithKeyAndValue(key, value))));
         return toReturn;
     }
 
@@ -138,10 +135,7 @@ public class BuildService {
     Optional<IBuild> withBuildNumberOrLatest(IBuildTemplate template) {
         IBuildSearch theSearch = searchFor(template);
         Page<Build> searchResult = buildRepository.findAll(toSpecification(theSearch), Paging.of(theSearch));
-        return searchResult.getContent()
-                .stream()
-                .findFirst()
-                .map(BuildMapper::toApi);
+        return searchResult.getContent().stream().findFirst().map(BuildMapper::toApi);
     }
 
     /**
@@ -156,8 +150,16 @@ public class BuildService {
             maxBuildNumber = template.buildNumber() + 1;
         }
         // page size 1, first page, default sorting (latest build first)
-        return new IBuildSearch(1, 0, null, null,
-                template.project(), template.branch(), minBuildNumber, maxBuildNumber, template.labels());
+        return new IBuildSearch(
+                1,
+                0,
+                null,
+                null,
+                template.project(),
+                template.branch(),
+                minBuildNumber,
+                maxBuildNumber,
+                template.labels());
     }
 
     Optional<IBuild> withBuildNumberOrLatest(BuildTemplate template) {
@@ -166,19 +168,21 @@ public class BuildService {
 
     public IBuildSet buildsOf(Set<IBuildTemplate> buildTemplates) {
         Map<String, IBuild> builds = new TreeMap<>();
-        buildTemplates.forEach(template -> withBuildNumberOrLatest(template)
-                .ifPresent(theBuild -> builds.put(template.project(), theBuild)));
+        buildTemplates.forEach(template ->
+                withBuildNumberOrLatest(template).ifPresent(theBuild -> builds.put(template.project(), theBuild)));
         return new IBuildSet("verification-result", builds);
     }
 
-
     public IBuildSet buildsOf(String environmentName) {
-        BuildSetTemplate buildSetTemplate = buildSetTemplateRepository.findOne(
-                BuildSetTemplateSpecs.byName(environmentName)
-        ).orElseThrow(() -> new DataNotFoundException("No Environment found with name='" + environmentName + "'"));
+        BuildSetTemplate buildSetTemplate = buildSetTemplateRepository
+                .findOne(BuildSetTemplateSpecs.byName(environmentName))
+                .orElseThrow(
+                        () -> new DataNotFoundException("No Environment found with name='" + environmentName + "'"));
         Map<String, IBuild> builds = new TreeMap<>();
-        buildSetTemplate.getBuildTemplates().forEach(template -> withBuildNumberOrLatest(template)
-                .ifPresent(theBuild -> builds.put(template.getProject(), theBuild)));
+        buildSetTemplate
+                .getBuildTemplates()
+                .forEach(template -> withBuildNumberOrLatest(template)
+                        .ifPresent(theBuild -> builds.put(template.getProject(), theBuild)));
         return new IBuildSet(buildSetTemplate.getName(), builds);
     }
 }

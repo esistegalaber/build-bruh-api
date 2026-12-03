@@ -1,22 +1,27 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import java.io.Serializable;
+import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
-import java.util.Objects;
-
 @Entity
-@Table(name = "build_number", indexes = {
-        @Index(name = "unq_idx_project_branch", columnList = "project,branch", unique = true)
-})
+@Table(
+        name = "build_number",
+        indexes = {@Index(name = "unq_idx_project_branch", columnList = "project,branch", unique = true)})
 @Getter
 @Setter
 public class BuildNumber implements Serializable {
 
-    public BuildNumber() {
-    }
+    public BuildNumber() {}
 
     public BuildNumber(String project, String branch) {
         this.project = project;
@@ -46,7 +51,9 @@ public class BuildNumber implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         BuildNumber that = (BuildNumber) o;
-        return Objects.equals(getProject(), that.getProject()) && Objects.equals(getBranch(), that.getBranch()) && Objects.equals(getNumber(), that.getNumber());
+        return Objects.equals(getProject(), that.getProject())
+                && Objects.equals(getBranch(), that.getBranch())
+                && Objects.equals(getNumber(), that.getNumber());
     }
 
     @Override
@@ -56,11 +63,10 @@ public class BuildNumber implements Serializable {
 
     @Override
     public String toString() {
-        return "BuildNumber{" +
-                "id=" + id +
-                ", project='" + project + '\'' +
-                ", branch='" + branch + '\'' +
-                ", counter=" + number +
-                '}';
+        return "BuildNumber{" + "id="
+                + id + ", project='"
+                + project + '\'' + ", branch='"
+                + branch + '\'' + ", counter="
+                + number + '}';
     }
 }

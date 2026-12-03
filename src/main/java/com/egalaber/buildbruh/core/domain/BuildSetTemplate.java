@@ -1,21 +1,27 @@
 package com.egalaber.buildbruh.core.domain;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(
         name = "build_set_template",
-        indexes = {
-                @Index(name = "unq_env_name", columnList = "name", unique = true)
-        }
-)
+        indexes = {@Index(name = "unq_env_name", columnList = "name", unique = true)})
 @Getter
 @Setter
 public class BuildSetTemplate implements Serializable {
@@ -35,7 +41,8 @@ public class BuildSetTemplate implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         BuildSetTemplate that = (BuildSetTemplate) o;
-        return Objects.equals(getName(), that.getName()) && Objects.equals(getBuildTemplates(), that.getBuildTemplates());
+        return Objects.equals(getName(), that.getName())
+                && Objects.equals(getBuildTemplates(), that.getBuildTemplates());
     }
 
     @Override
@@ -45,10 +52,6 @@ public class BuildSetTemplate implements Serializable {
 
     @Override
     public String toString() {
-        return "BuildSetTemplate{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", buildTemplates=" + buildTemplates +
-                '}';
+        return "BuildSetTemplate{" + "id=" + id + ", name='" + name + '\'' + ", buildTemplates=" + buildTemplates + '}';
     }
 }

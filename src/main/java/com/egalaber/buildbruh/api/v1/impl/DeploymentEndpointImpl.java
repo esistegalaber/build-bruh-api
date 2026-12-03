@@ -7,9 +7,8 @@ import com.egalaber.buildbruh.api.model.IDeploymentSearchResult;
 import com.egalaber.buildbruh.api.v1.DeploymentsApi;
 import com.egalaber.buildbruh.core.service.DeploymentService;
 import jakarta.transaction.Transactional;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Implements {@link DeploymentsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).

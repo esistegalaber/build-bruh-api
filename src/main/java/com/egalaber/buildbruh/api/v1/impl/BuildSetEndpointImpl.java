@@ -1,18 +1,16 @@
 package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbruh.api.v1.BuildSetsApi;
 import com.egalaber.buildbruh.api.fault.DataNotFoundException;
 import com.egalaber.buildbruh.api.model.IBuildSet;
 import com.egalaber.buildbruh.api.model.IBuildSetTemplate;
 import com.egalaber.buildbruh.api.model.IBuildTemplate;
+import com.egalaber.buildbruh.api.v1.BuildSetsApi;
 import com.egalaber.buildbruh.core.service.BuildService;
 import com.egalaber.buildbruh.core.service.BuildSetTemplateService;
-import org.springframework.web.bind.annotation.RestController;
-
 import jakarta.transaction.Transactional;
-
 import java.util.List;
 import java.util.Set;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Implements {@link BuildSetsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
@@ -45,7 +43,8 @@ public class BuildSetEndpointImpl implements BuildSetsApi {
 
     @Override
     public IBuildSetTemplate getBuildSet(String name) {
-        return buildSetTemplateService.byName(name)
+        return buildSetTemplateService
+                .byName(name)
                 .orElseThrow(() -> new DataNotFoundException("No Environment found with name='" + name + "'"));
     }
 

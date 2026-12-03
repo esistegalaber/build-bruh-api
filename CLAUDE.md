@@ -15,4 +15,5 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - **Specs import `ApiModels` factories by explicit static import, never a wildcard.** Sonar flags the wildcard as unused, and removing it breaks the specs at runtime.
 - **`BaseRestSpec` boots on the real port 8080.** If something else holds it, run `SERVER_PORT=18080 ./mvnw verify`.
 - Use `./mvnw clean verify` when switching `TEST_DB` or after moving migrations: stale files in `target/` break runs.
+- **Run `./mvnw spotless:apply` before committing Java or Groovy changes.** `verify` fails on unformatted files, and on wildcard imports in Java, which `spotless:apply` can't fix: replace them by hand.
 - Errors: throw subclasses of `BuildBruhException`, and document each 400/404 in the contract.

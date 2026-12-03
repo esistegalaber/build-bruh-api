@@ -12,10 +12,6 @@ import com.egalaber.buildbruh.core.mapping.LabelDefinitionMapper;
 import com.egalaber.buildbruh.core.repository.LabelDefinitionRepository;
 import com.egalaber.buildbruh.core.repository.LabelDefinitionSpecs;
 import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +22,9 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.StreamSupport;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * Manages the optional label definitions (issue #7). Keys are unique ignoring case.
@@ -36,13 +35,15 @@ public class LabelDefinitionService {
     private final LabelDefinitionRepository labelDefinitionRepository;
     private final LabelViolationService labelViolationService;
 
-    public LabelDefinitionService(LabelDefinitionRepository labelDefinitionRepository, LabelViolationService labelViolationService) {
+    public LabelDefinitionService(
+            LabelDefinitionRepository labelDefinitionRepository, LabelViolationService labelViolationService) {
         this.labelDefinitionRepository = labelDefinitionRepository;
         this.labelViolationService = labelViolationService;
     }
 
     public List<ILabelDefinition> all() {
-        return StreamSupport.stream(labelDefinitionRepository.findAll(Sort.by("key")).spliterator(), false)
+        return StreamSupport.stream(
+                        labelDefinitionRepository.findAll(Sort.by("key")).spliterator(), false)
                 .map(LabelDefinitionMapper::toApi)
                 .toList();
     }
@@ -105,8 +106,7 @@ public class LabelDefinitionService {
                 definition.allowedValues(),
                 StringUtils.hasText(definition.pattern()) ? definition.pattern() : null,
                 definition.style(),
-                definition.valueStyles()
-        );
+                definition.valueStyles());
         checkAllowedValues(normalised);
         checkPattern(normalised);
         checkValueStyles(normalised);
@@ -148,7 +148,9 @@ public class LabelDefinitionService {
         try {
             LabelValues.compile(definition.pattern());
         } catch (PatternSyntaxException e) {
-            throw invalid(definition, "pattern '" + definition.pattern() + "' is not a valid regular expression: " + e.getDescription());
+            throw invalid(
+                    definition,
+                    "pattern '" + definition.pattern() + "' is not a valid regular expression: " + e.getDescription());
         }
     }
 
@@ -163,8 +165,10 @@ public class LabelDefinitionService {
                 throw invalid(definition, "valueStyles contain '" + value + "' twice (ignoring case)");
             }
             if (!LabelValues.fits(definition, value)) {
-                throw invalid(definition, "valueStyles name '" + value + "', which is not a valid "
-                        + definition.type().getValue().toLowerCase(Locale.ROOT) + " value of this label");
+                throw invalid(
+                        definition,
+                        "valueStyles name '" + value + "', which is not a valid "
+                                + definition.type().getValue().toLowerCase(Locale.ROOT) + " value of this label");
             }
         }
     }

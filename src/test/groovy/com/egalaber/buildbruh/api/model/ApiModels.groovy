@@ -1,8 +1,7 @@
 package com.egalaber.buildbruh.api.model
 
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation
-
 import java.lang.reflect.RecordComponent
+import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation
 
 /**
  * Named-argument factories for the API model records, so specs can keep writing

@@ -7,12 +7,11 @@ import com.egalaber.buildbruh.core.mapping.ServerMapper;
 import com.egalaber.buildbruh.core.repository.ServerRepository;
 import com.egalaber.buildbruh.core.repository.ServerSpecs;
 import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
 
 @Service
 @Transactional
@@ -45,8 +44,9 @@ public class ServerService {
     }
 
     public IServer updateServerDetails(IServer server) {
-        Server theServer = serverRepository.findById(server.id()).orElseThrow(() ->
-                new DataNotFoundException("No server found for id='" + server.id() + "'"));
+        Server theServer = serverRepository
+                .findById(server.id())
+                .orElseThrow(() -> new DataNotFoundException("No server found for id='" + server.id() + "'"));
         theServer.setNickName(server.nickName());
         theServer.setDescription(server.description());
         return ServerMapper.toApi(serverRepository.save(theServer));

@@ -1,8 +1,8 @@
 package com.egalaber.buildbruh.api.v1.impl
 
 import com.egalaber.buildbruh.api.BaseRestSpec
-import com.egalaber.buildbruh.api.model.IExceptionInfo
 import com.egalaber.buildbruh.api.model.IBuild
+import com.egalaber.buildbruh.api.model.IExceptionInfo
 import com.egalaber.buildbruh.api.model.ILabelDefinition
 import com.egalaber.buildbruh.api.model.ILabelDefinitionChange
 import com.egalaber.buildbruh.api.model.ILabelSettings
