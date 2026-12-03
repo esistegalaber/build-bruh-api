@@ -177,11 +177,13 @@ Published images are on GHCR, public, no login needed:
 
 ```shell
 docker pull ghcr.io/esistegalaber/build-bruh-api:latest   # the newest release (also X.Y.Z and X.Y)
-docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the newest commit on main (also sha-<7>)
+docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the last hand-started run on main (also sha-<7>)
 ```
 
-PRs publish `pr-<N>` (the PR number), deleted when the PR closes. Only images whose CI passed (tests, Trivy scan,
-smoke test, on PostgreSQL 18) are published. The images are amd64 only.
+Images are published for release tags (`X.Y.Z`, `X.Y` and `latest`) and by a run started by hand on `main`
+(`gh workflow run build.yml`: `main` and `sha-<7>`). Pushes to `main` and PRs run the tests and the build only, and
+publish nothing. Only images whose CI passed (tests, Trivy scan, smoke test, on PostgreSQL 18) are published. The
+images are amd64 only.
 
 To build it yourself: the image builds from a clean checkout; it compiles the API itself, so no `./mvnw package`
 is needed first.
