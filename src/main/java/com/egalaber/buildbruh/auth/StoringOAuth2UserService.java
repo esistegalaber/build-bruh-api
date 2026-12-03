@@ -1,5 +1,6 @@
 package com.egalaber.buildbruh.auth;
 
+import com.egalaber.buildbruh.auth.service.MembershipService;
 import com.egalaber.buildbruh.auth.service.UserService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,17 +39,22 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
 
     private final OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate;
     private final UserService users;
+    private final MembershipService memberships;
     private final String organisationsUri;
     private final RestClient github = RestClient.create();
 
-    StoringOAuth2UserService(UserService users, String organisationsUri) {
-        this(new DefaultOAuth2UserService(), users, organisationsUri);
+    StoringOAuth2UserService(UserService users, MembershipService memberships, String organisationsUri) {
+        this(new DefaultOAuth2UserService(), users, memberships, organisationsUri);
     }
 
     StoringOAuth2UserService(
-            OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate, UserService users, String organisationsUri) {
+            OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate,
+            UserService users,
+            MembershipService memberships,
+            String organisationsUri) {
         this.delegate = delegate;
         this.users = users;
+        this.memberships = memberships;
         this.organisationsUri = organisationsUri;
     }
 

@@ -1,5 +1,7 @@
 package com.egalaber.buildbruh.auth
 
+import com.egalaber.buildbruh.auth.domain.User
+import com.egalaber.buildbruh.auth.service.MembershipService
 import com.egalaber.buildbruh.auth.service.UserService
 import java.time.Instant
 import org.springframework.dao.DataIntegrityViolationException
@@ -17,10 +19,11 @@ import spock.lang.Specification
 class StoringOAuth2UserServiceSpec extends Specification {
 
     UserService users = Mock()
+    MembershipService memberships = Mock()
     OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
     /** GitHub's organisations address, where nothing answers: these specs are about storing the user. */
     static final String NO_ORGANISATIONS_ADDRESS = 'http://localhost:1/user/orgs'
-    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users, NO_ORGANISATIONS_ADDRESS)
+    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users, memberships, NO_ORGANISATIONS_ADDRESS)
 
     private static OAuth2UserRequest request() {
         def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
@@ -88,5 +91,30 @@ class StoringOAuth2UserServiceSpec extends Specification {
         where:
         failure << [new DataIntegrityViolationException('insert into app_user ... secret'),
                     new TransactionSystemException('commit failed')]
+    }
+
+    // TC10 (store-team-memberships)
+    def "Each organisation of the principal carries GitHub's id, and one without a numeric id is left out"() {
+        given:
+        MockGitHub.reset()
+        MockGitHub.organisationsAre([
+                MockGitHub.organisation('acme', 10L, 'https://avatars.example/o/10'),
+                MockGitHub.organisation('big', 5_000_000_000L, null),
+                [login: 'no-id', avatar_url: null],
+                [login: 'text-id', id: 'seven', avatar_url: null]])
+        delegate.loadUser(_) >> githubUser([id: 1, login: 'ada'])
+        users.signedIn(*_) >> new User(id: 1L, provider: 'github', providerUserId: 1L, login: 'ada')
+        StoringOAuth2UserService withOrganisations = new StoringOAuth2UserService(
+                delegate, users, memberships, MockGitHub.url('/user/orgs'))
+
+        when:
+        OAuth2User loaded = withOrganisations.loadUser(request())
+
+        then:
+        List<Map> organisations = loaded.getAttribute('organisations')
+        organisations*.login == ['acme', 'big']
+        organisations*.avatarUrl == ['https://avatars.example/o/10', null]
+        organisations.every { it.id instanceof Number }
+        organisations*.id*.longValue() == [10L, 5_000_000_000L]
     }
 }

@@ -71,6 +71,11 @@ class MockGitHub {
         [login: login, id: Math.abs(login.hashCode()), avatar_url: avatarUrl, description: "About ${login}".toString()]
     }
 
+    /** An organisation with the id GitHub knows it by, as the Team of the organisation is identified. */
+    static Map organisation(String login, long id, String avatarUrl) {
+        organisation(login, avatarUrl) + [id: id]
+    }
+
     /** GitHub listing these organisations (maps as from {@link #organisation}) for the user, in this order. */
     static void organisationsAre(List<Map> organisations) {
         SERVER.stubFor(get(urlPathEqualTo('/user/orgs')).willReturn(aResponse()

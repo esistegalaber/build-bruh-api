@@ -27,6 +27,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             server                        : ['description', 'id', 'name', 'nick_name'],
             setting                       : ['setting_key', 'setting_value'],
             team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id'],
+            team_member                   : ['id', 'joined_at', 'team_id', 'user_id'],
             token                         : ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash',
                                              'team_id']
     ]
@@ -46,6 +47,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             label_definition              : ['unq_label_definition_key'],
             server                        : ['unq_server_name'],
             team                          : ['unq_team_provider_id'],
+            team_member                   : ['unq_team_member_team_user'],
             token                         : ['unq_token_secret_hash']
     ]
 
@@ -76,6 +78,19 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
         then:
         columns == ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id']
+    }
+
+    // TC5 (store-team-memberships)
+    def "team_member has exactly the columns of a membership and nothing else"() {
+        when:
+        List<String> columns = jdbcTemplate.queryForList('''
+                select column_name
+                from information_schema.columns
+                where table_schema = current_schema() and table_name = 'team_member'
+                ''', String).sort()
+
+        then:
+        columns == ['id', 'joined_at', 'team_id', 'user_id']
     }
 
     // TC8
