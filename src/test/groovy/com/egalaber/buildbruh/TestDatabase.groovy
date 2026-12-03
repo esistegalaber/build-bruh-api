@@ -9,7 +9,7 @@ import org.testcontainers.utility.DockerImageName
 
 /**
  * The database started by Testcontainers for all Spring tests: MariaDB, MySQL or PostgreSQL, as the environment
- * variable {@code TEST_DB} says ({@code mariadb}, {@code mysql} or {@code postgresql}; unset means {@code mariadb}).
+ * variable {@code TEST_DB} says ({@code mariadb}, {@code mysql} or {@code postgresql}; unset means {@code postgresql}).
  * Pulled in with {@code @ImportTestcontainers(TestDatabase)}; {@code @ServiceConnection} points the
  * datasource at the container, overriding {@code spring.datasource.*} from application.properties.
  * The field is static, so one container is shared by every test context in the JVM.
@@ -26,11 +26,11 @@ class TestDatabase {
     static final JdbcDatabaseContainer DATABASE = choose(System.getenv('TEST_DB'))
 
     /**
-     * The container for a {@code TEST_DB} value ({@code null} or blank: MariaDB).
+     * The container for a {@code TEST_DB} value ({@code null} or blank: PostgreSQL).
      * @throws IllegalArgumentException for any other value, naming the allowed ones
      */
     static JdbcDatabaseContainer choose(String testDb) {
-        switch (testDb?.trim() ?: MARIADB) {
+        switch (testDb?.trim() ?: POSTGRESQL) {
             case MARIADB:
                 return new MariaDBContainer(image('test.mariadb.image'))
             case MYSQL:
@@ -39,7 +39,7 @@ class TestDatabase {
                 return new PostgreSQLContainer(image('test.postgresql.image'))
             default:
                 throw new IllegalArgumentException(
-                        "Unknown TEST_DB '${testDb}': use '${MARIADB}', '${MYSQL}' or '${POSTGRESQL}' (unset means '${MARIADB}')")
+                        "Unknown TEST_DB '${testDb}': use '${MARIADB}', '${MYSQL}' or '${POSTGRESQL}' (unset means '${POSTGRESQL}')")
         }
     }
 
