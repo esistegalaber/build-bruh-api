@@ -28,7 +28,7 @@ class UserEndpointImpl implements UserApi {
             throw new NotSignedInException("The session is not a sign-in with an identity provider");
         }
         return users.byProviderUserId(token.getAuthorizedClientRegistrationId(), id.longValue())
-                .map(UserMapper::toApi)
+                .map(user -> UserMapper.toApi(user, null))
                 .orElseThrow(() -> new NotSignedInException("The signed-in user is not stored any more"));
     }
 }

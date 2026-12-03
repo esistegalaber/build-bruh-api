@@ -1,6 +1,8 @@
 package com.egalaber.buildbruh.auth
 
 import static com.egalaber.buildbruh.auth.MockGitHub.AVATAR_URL
+import static com.egalaber.buildbruh.auth.MockGitHub.ORGANISATION_AVATAR_URL
+import static com.egalaber.buildbruh.auth.MockGitHub.ORGANISATION_LOGIN
 
 import groovy.json.JsonSlurper
 import java.net.http.HttpRequest
@@ -18,7 +20,7 @@ class SignedInUserSpec extends BaseGitHubSignInSpec {
     JdbcTemplate jdbc
 
     // TC1
-    def "A signed-in session gets its user's provider, login, name and avatar URL and nothing else"() {
+    def "A signed-in session gets its user's provider, login, name, avatar URL and organisations and nothing else"() {
         given:
         MockGitHub.userIs(1, 'octocat', 'The Octocat', AVATAR_URL)
         String cookie = signIn()
@@ -29,11 +31,12 @@ class SignedInUserSpec extends BaseGitHubSignInSpec {
         then:
         response.statusCode() == 200
         Map body = new JsonSlurper().parseText(response.body()) as Map
-        body.keySet() == ['provider', 'login', 'name', 'avatarUrl'] as Set
+        body.keySet() == ['provider', 'login', 'name', 'avatarUrl', 'organisations'] as Set
         body.provider == 'github'
         body.login == 'octocat'
         body.name == 'The Octocat'
         body.avatarUrl == AVATAR_URL
+        body.organisations == [[login: ORGANISATION_LOGIN, avatarUrl: ORGANISATION_AVATAR_URL]]
     }
 
     // TC2

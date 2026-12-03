@@ -3,7 +3,7 @@
 openapi: 3.0.3
 info:
   title: Build Bruh user contract
-  version: 0.1.0
+  version: 0.2.0
   description: |-
     Who is signed in, for the Build Bruh UI. Not a public API: pipelines and the CLI use build-bruh-api.yaml.
 servers:
@@ -40,7 +40,7 @@ components:
     IUser:
       type: object
       description: A user who signed in with an identity provider.
-      required: [provider, login]
+      required: [provider, login, organisations]
       properties:
         provider:
           type: string
@@ -61,3 +61,26 @@ components:
           nullable: true
           description: Address of the user's avatar image, if they have one.
           example: https://avatars.githubusercontent.com/u/583231
+        organisations:
+          type: array
+          description: >-
+            The GitHub organisations the user belonged to at sign-in (at most 30), sorted by login ignoring case.
+            Empty when there are none or GitHub's answer could not be read. Changes at GitHub show after the next
+            sign-in.
+          items:
+            $ref: '#/components/schemas/IOrganisation'
+
+    IOrganisation:
+      type: object
+      description: A GitHub organisation of the signed-in user.
+      required: [login]
+      properties:
+        login:
+          type: string
+          description: The organisation's login at GitHub.
+          example: esistegalaber
+        avatarUrl:
+          type: string
+          nullable: true
+          description: Address of the organisation's avatar image, if it has one.
+          example: https://avatars.githubusercontent.com/u/1

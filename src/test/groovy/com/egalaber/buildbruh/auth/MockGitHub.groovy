@@ -2,18 +2,21 @@ package com.egalaber.buildbruh.auth
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse
 import static com.github.tomakehurst.wiremock.client.WireMock.get
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import static com.github.tomakehurst.wiremock.client.WireMock.post
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.http.Fault
+import com.github.tomakehurst.wiremock.verification.LoggedRequest
 import groovy.json.JsonOutput
 import org.springframework.test.context.DynamicPropertyRegistry
 
 /**
  * The mock GitHub of the sign-in specs (#68): an in-JVM WireMock that answers the token request with the access
  * token {@code gho_test} and {@code /user} with GitHub's user (id 1, login octocat, name The Octocat, an email and an
- * avatar_url). One server for the whole test JVM, so every Spring context gets the same addresses.
+ * avatar_url), and {@code /user/orgs} with one organisation, {@link #ORGANISATION_LOGIN}. One server for the whole test JVM, so every Spring context gets the same addresses.
  */
 class MockGitHub {
     static final String CLIENT_ID = 'test-client'
@@ -21,6 +24,8 @@ class MockGitHub {
     static final String ACCESS_TOKEN = 'gho_test'
     static final String EMAIL = 'octocat@example.com'
     static final String AVATAR_URL = 'https://avatars.example/u/1'
+    static final String ORGANISATION_LOGIN = 'acme-corp'
+    static final String ORGANISATION_AVATAR_URL = 'https://avatars.example/o/10'
     /** The callback address the operator registered at GitHub: the address the browser sees, not the test's port. */
     static final String REDIRECT_URI = 'http://app.example/api/auth/login/oauth2/code/github'
 
@@ -46,6 +51,7 @@ class MockGitHub {
         registry.add(prefix + 'provider.github.authorization-uri') { url('/login/oauth/authorize') }
         registry.add(prefix + 'provider.github.token-uri') { url('/login/oauth/access_token') }
         registry.add(prefix + 'provider.github.user-info-uri') { url('/user') }
+        registry.add('buildbruh.auth.github.organisations-uri') { url('/user/orgs') }
     }
 
     /** Back to the happy GitHub: token granted, user known. */
@@ -57,6 +63,46 @@ class MockGitHub {
         SERVER.stubFor(get(urlPathEqualTo('/user')).willReturn(aResponse()
                 .withHeader('Content-Type', 'application/json')
                 .withBody("""{"id":1,"login":"octocat","name":"The Octocat","email":"${EMAIL}","avatar_url":"${AVATAR_URL}"}""")))
+        organisationsAre([organisation(ORGANISATION_LOGIN, ORGANISATION_AVATAR_URL)])
+    }
+
+    /** An organisation as GitHub's /user/orgs lists it: more than login and avatar_url, which are all that is read. */
+    static Map organisation(String login, String avatarUrl) {
+        [login: login, id: Math.abs(login.hashCode()), avatar_url: avatarUrl, description: "About ${login}".toString()]
+    }
+
+    /** GitHub listing these organisations (maps as from {@link #organisation}) for the user, in this order. */
+    static void organisationsAre(List<Map> organisations) {
+        SERVER.stubFor(get(urlPathEqualTo('/user/orgs')).willReturn(aResponse()
+                .withHeader('Content-Type', 'application/json')
+                .withBody(JsonOutput.toJson(organisations))))
+    }
+
+    /** As {@link #organisationsAre}, with a Link header that points at a next page. */
+    static void organisationsAreWithNextPage(List<Map> organisations) {
+        SERVER.stubFor(get(urlPathEqualTo('/user/orgs')).willReturn(aResponse()
+                .withHeader('Content-Type', 'application/json')
+                .withHeader('Link', '<https://api.github.com/user/orgs?page=2>; rel="next", '
+                        + '<https://api.github.com/user/orgs?page=2>; rel="last"')
+                .withBody(JsonOutput.toJson(organisations))))
+    }
+
+    /** GitHub answering the organisations request with this error status. */
+    static void organisationsFailWith(int status) {
+        SERVER.stubFor(get(urlPathEqualTo('/user/orgs')).willReturn(aResponse()
+                .withStatus(status)
+                .withHeader('Content-Type', 'application/json')
+                .withBody('{"message":"organisations-error-body-from-github"}')))
+    }
+
+    /** GitHub dropping the connection while answering the organisations request. */
+    static void organisationsDropTheConnection() {
+        SERVER.stubFor(get(urlPathEqualTo('/user/orgs')).willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)))
+    }
+
+    /** The organisations requests GitHub got so far. */
+    static List<LoggedRequest> organisationRequests() {
+        SERVER.findAll(getRequestedFor(urlPathEqualTo('/user/orgs')))
     }
 
     /** GitHub knowing this user instead of octocat; a null name is sent as {@code "name": null}. */

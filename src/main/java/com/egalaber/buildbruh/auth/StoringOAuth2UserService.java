@@ -31,6 +31,12 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
         this.users = users;
     }
 
+    /** Stub: the organisations address is not used yet. */
+    StoringOAuth2UserService(
+            OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate, UserService users, String organisationsUri) {
+        this(delegate, users);
+    }
+
     @Override
     public OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {
         OAuth2User user = delegate.loadUser(request);

@@ -18,7 +18,9 @@ class StoringOAuth2UserServiceSpec extends Specification {
 
     UserService users = Mock()
     OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
-    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users)
+    /** GitHub's organisations address, where nothing answers: these specs are about storing the user. */
+    static final String NO_ORGANISATIONS_ADDRESS = 'http://localhost:1/user/orgs'
+    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users, NO_ORGANISATIONS_ADDRESS)
 
     private static OAuth2UserRequest request() {
         def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
@@ -30,7 +32,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
         new DefaultOAuth2User([], attributes, 'id')
     }
 
-    def "A Long id is stored as it is, and the user from GitHub is returned unchanged"() {
+    def "A Long id is stored as it is, and the principal holds GitHub's attributes plus the organisations"() {
         given:
         OAuth2User github = githubUser([id: 5_000_000_000L, login: 'ada', name: 'Ada', avatar_url: 'https://a/1'])
         delegate.loadUser(_) >> github
@@ -39,7 +41,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
         OAuth2User loaded = service.loadUser(request())
 
         then:
-        loaded.is(github)
+        loaded.attributes == github.attributes + [organisations: []]
         1 * users.signedIn('github', 5_000_000_000L, 'ada', 'Ada', 'https://a/1')
     }
 
