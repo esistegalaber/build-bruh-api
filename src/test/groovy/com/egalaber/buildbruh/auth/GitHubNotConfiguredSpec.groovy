@@ -1,6 +1,9 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -18,5 +21,21 @@ class GitHubNotConfiguredSpec extends BaseRestSpec {
         projects.statusCode == HttpStatus.OK
         projects.body.size() > 0
         start.statusCode == HttpStatus.NOT_FOUND
+    }
+
+    // TC5 of serve-signed-in-user
+    def "Without a GitHub client ID /api/auth/user answers an empty 401 and no redirect"() {
+        given:
+        HttpClient browser = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+
+        when:
+        HttpResponse<String> response = browser.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/auth/user")).GET().build(),
+                HttpResponse.BodyHandlers.ofString())
+
+        then:
+        response.statusCode() == 401
+        response.body() == ''
+        response.headers().firstValue('Location').isEmpty()
     }
 }
