@@ -7,6 +7,8 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
     /** Every application table with its columns (sorted); as Flyway creates them. */
     private static final Map<String, List<String>> COLUMNS = [
+            app_user                      : ['avatar_url', 'created_at', 'id', 'last_sign_in_at', 'login', 'name', 'provider',
+                                             'provider_user_id'],
             branch                        : ['active', 'id', 'name', 'project_id'],
             build                         : ['branch', 'build_number', 'id', 'project'],
             build_label                   : ['build_id', 'id', 'label_key', 'label_value'],
@@ -28,6 +30,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
     /** Every index that isn't a primary key, by table (the primary keys are named <table>_pkey). */
     private static final Map<String, List<String>> INDEXES = [
+            app_user                      : ['unq_app_user_provider_user'],
             branch                        : ['fk_project_id'],
             build                         : ['idx_build_project_branch_number'],
             build_label                   : ['fk_build', 'idx_build_label_key'],
@@ -43,6 +46,19 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
     @Autowired
     JdbcTemplate jdbcTemplate
+
+    // TC5
+    def "app_user has exactly the columns of a stored GitHub user and nothing else"() {
+        when:
+        List<String> columns = jdbcTemplate.queryForList('''
+                select column_name
+                from information_schema.columns
+                where table_schema = current_schema() and table_name = 'app_user'
+                ''', String).sort()
+
+        then:
+        columns == ['avatar_url', 'created_at', 'id', 'last_sign_in_at', 'login', 'name', 'provider', 'provider_user_id']
+    }
 
     // TC4
     def "The application tables, their columns and indexes are named as the schema says"() {

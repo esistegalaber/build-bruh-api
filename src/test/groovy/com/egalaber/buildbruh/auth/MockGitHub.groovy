@@ -7,6 +7,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 
 import com.github.tomakehurst.wiremock.WireMockServer
+import groovy.json.JsonOutput
 import org.springframework.test.context.DynamicPropertyRegistry
 
 /**
@@ -56,6 +57,13 @@ class MockGitHub {
         SERVER.stubFor(get(urlPathEqualTo('/user')).willReturn(aResponse()
                 .withHeader('Content-Type', 'application/json')
                 .withBody("""{"id":1,"login":"octocat","name":"The Octocat","email":"${EMAIL}","avatar_url":"${AVATAR_URL}"}""")))
+    }
+
+    /** GitHub knowing this user instead of octocat; a null name is sent as {@code "name": null}. */
+    static void userIs(long id, String login, String name, String avatarUrl) {
+        SERVER.stubFor(get(urlPathEqualTo('/user')).willReturn(aResponse()
+                .withHeader('Content-Type', 'application/json')
+                .withBody(JsonOutput.toJson([id: id, login: login, name: name, email: EMAIL, avatar_url: avatarUrl]))))
     }
 
     /** GitHub refusing the code: an OAuth2 error response from the token endpoint. */
