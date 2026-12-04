@@ -15,7 +15,7 @@ import lombok.Setter;
 @Table(name = "setting")
 @Getter
 @Setter
-public class Setting implements Serializable {
+public class Setting extends TeamOwned implements Serializable {
     @Id
     @Column(name = "setting_key", nullable = false)
     private String key;

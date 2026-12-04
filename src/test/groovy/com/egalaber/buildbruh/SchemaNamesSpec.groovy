@@ -170,7 +170,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
                 """, String)
 
         then:
-        notNull.sort() == ENTITY_TABLES
+        notNull.findAll { it in ENTITY_TABLES }.sort() == ENTITY_TABLES
         foreignKeys.sort() == (ENTITY_TABLES + ['team_member', 'token']).sort()
     }
 

@@ -41,6 +41,10 @@ class TokenServiceSpec extends BaseBuildBruhSpec {
 
     def setup() {
         // testdata.sql holds a test token, Team and user for the REST specs; these tests count the rows they make
+        // the core rows go first: they belong to the Teams
+        ['label_definition_value_style', 'label_definition_allowed_value', 'label_definition', 'setting', 'deployed_builds',
+         'deployment_label', 'deployment', 'server', 'build_template_labels', 'build_template', 'build_set_template',
+         'build_number', 'build_label', 'build', 'branch', 'project'].each { jdbcTemplate.update("delete from ${it}".toString()) }
         jdbcTemplate.update('delete from token')
         jdbcTemplate.update('delete from team_member')
         jdbcTemplate.update('delete from team')

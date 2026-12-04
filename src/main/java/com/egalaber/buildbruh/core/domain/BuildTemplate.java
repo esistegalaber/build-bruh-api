@@ -22,7 +22,7 @@ import lombok.Setter;
 @Table(name = "build_template")
 @Getter
 @Setter
-public class BuildTemplate implements Serializable {
+public class BuildTemplate extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

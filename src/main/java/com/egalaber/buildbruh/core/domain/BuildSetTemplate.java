@@ -21,10 +21,10 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "build_set_template",
-        indexes = {@Index(name = "unq_env_name", columnList = "name", unique = true)})
+        indexes = {@Index(name = "unq_env_name", columnList = "team_id,name", unique = true)})
 @Getter
 @Setter
-public class BuildSetTemplate implements Serializable {
+public class BuildSetTemplate extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -30,10 +30,10 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "label_definition",
-        indexes = {@Index(name = "unq_label_definition_key", columnList = "label_key", unique = true)})
+        indexes = {@Index(name = "unq_label_definition_key", columnList = "team_id,label_key", unique = true)})
 @Getter
 @Setter
-public class LabelDefinition implements Serializable {
+public class LabelDefinition extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")

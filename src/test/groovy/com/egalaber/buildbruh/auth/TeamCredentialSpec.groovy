@@ -54,7 +54,9 @@ class TeamCredentialSpec extends BaseRestSpec {
 
         when:
         ResponseEntity<String> get = send(HttpMethod.GET, '/projects', 'Bearer ' + token.secret())
-        ResponseEntity<String> post = send(HttpMethod.POST, '/projects/inactive/1', 'Bearer ' + token.secret())
+        // acme has no data of its own, so the POST is one that needs none: it counts a new project/branch
+        ResponseEntity<String> post = send(HttpMethod.POST, '/build-numbers/next', 'Bearer ' + token.secret(),
+                '{"project": "acme-app", "branch": "main"}')
 
         then:
         get.statusCode.value() == 200
@@ -140,8 +142,8 @@ class TeamCredentialSpec extends BaseRestSpec {
     }
 
     /** A request to /api/v1 + path with only this Authorization header (none if null). */
-    private ResponseEntity<String> send(HttpMethod method, String path, String authorization) {
-        exchange(method, baseUrl() + path, authorization)
+    private ResponseEntity<String> send(HttpMethod method, String path, String authorization, String json = null) {
+        exchange(method, baseUrl() + path, authorization, json)
     }
 
     /** A request without credentials to a path outside /api/v1. */
@@ -149,11 +151,14 @@ class TeamCredentialSpec extends BaseRestSpec {
         exchange(HttpMethod.GET, "http://localhost:${port}${path}".toString(), null)
     }
 
-    private ResponseEntity<String> exchange(HttpMethod method, String url, String authorization) {
+    private ResponseEntity<String> exchange(HttpMethod method, String url, String authorization, String json = null) {
         HttpHeaders headers = new HttpHeaders()
         if (authorization) {
             headers.set('Authorization', authorization)
         }
-        anonymous().exchange(url, method, new HttpEntity<>(headers), String)
+        if (json) {
+            headers.set('Content-Type', 'application/json')
+        }
+        anonymous().exchange(url, method, new HttpEntity<>(json, headers), String)
     }
 }

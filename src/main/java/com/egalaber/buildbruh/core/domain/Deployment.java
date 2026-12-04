@@ -28,7 +28,7 @@ import lombok.Setter;
 @Table(name = "deployment")
 @Getter
 @Setter
-public class Deployment implements Serializable {
+public class Deployment extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
