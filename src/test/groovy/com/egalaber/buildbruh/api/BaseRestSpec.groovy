@@ -24,11 +24,19 @@ class BaseRestSpec extends Specification {
     /** The secret of the token in testdata.sql, a token of the Team test-team. */
     public static final String TEST_TOKEN_SECRET = 'bruh_testtokenforspecsonly0000000000000000000'
 
+    /** The secret of the second token in testdata.sql, a token of the Team other-team. */
+    public static final String OTHER_TEAM_TOKEN_SECRET = 'bruh_otherteamtokenforspecsonly00000000000000'
+
     /** Sends the test token as {@code Authorization: Bearer} with every request; {@link #anonymous()} sends none. */
     TestRestTemplate restTemplate = new TestRestTemplate(
             new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + TEST_TOKEN_SECRET))
     @LocalServerPort
     Integer port
+
+    /** A client that sends other-team's token with every request. */
+    protected static TestRestTemplate otherTeam() {
+        new TestRestTemplate(new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + OTHER_TEAM_TOKEN_SECRET))
+    }
 
     /** A client that sends no credential on its own. */
     protected static TestRestTemplate anonymous() {

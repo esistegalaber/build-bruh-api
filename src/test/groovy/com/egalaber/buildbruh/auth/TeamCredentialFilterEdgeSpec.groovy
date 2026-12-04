@@ -45,6 +45,8 @@ class TeamCredentialFilterEdgeSpec extends BaseBuildBruhSpec {
     private Team acme
 
     def setup() {
+        // BaseBuildBruhSpec puts test-team into the context; these specs start without a request's Team
+        SecurityContextHolder.clearContext()
         filter = new TeamCredentialFilter(tokens, users, memberships)
         octocat = users.signedIn('github', 1L, 'octocat', 'The Octocat', null)
         acme = teams.seen('github', 10L, 'acme', null)
