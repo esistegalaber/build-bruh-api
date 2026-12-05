@@ -36,6 +36,11 @@ class CapturedLog extends AppenderBase<ILoggingEvent> {
         events.findAll { it.loggerName == AUTH_LOGGER && it.level == level }
     }
 
+    /** The messages of every line of the API, whatever its logger, at exactly this level (the mock GitHub's left out). */
+    List<String> messages(Level level) {
+        events.findAll { it.level == level && !isMockLogger(it.loggerName) }*.formattedMessage
+    }
+
     /**
      * Everything the API logged, message and stack trace of every line, as one text. The mock GitHub's own logging
      * is left out: it is not the API's log.

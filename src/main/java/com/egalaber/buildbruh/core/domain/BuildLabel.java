@@ -24,7 +24,7 @@ import lombok.Setter;
         indexes = {@Index(name = "idx_build_label_value", columnList = "label_key")})
 @Getter
 @Setter
-public class BuildLabel implements Serializable, Comparable<BuildLabel> {
+public class BuildLabel extends TeamOwned implements Serializable, Comparable<BuildLabel> {
     public BuildLabel() {}
 
     public BuildLabel(Build build, String key, String value) {

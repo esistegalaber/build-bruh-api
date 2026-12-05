@@ -20,7 +20,7 @@ import lombok.Setter;
 @Table(name = "branch")
 @Getter
 @Setter
-public class Branch implements Serializable {
+public class Branch extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

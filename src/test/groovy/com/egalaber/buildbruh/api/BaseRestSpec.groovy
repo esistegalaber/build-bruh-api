@@ -4,6 +4,7 @@ package com.egalaber.buildbruh.api
 import com.egalaber.buildbruh.AsyncWorkListener
 import com.egalaber.buildbruh.SequenceResetListener
 import com.egalaber.buildbruh.TestDatabase
+import org.springframework.boot.restclient.RestTemplateBuilder
 import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -20,9 +21,27 @@ import spock.lang.Specification
 @Sql('/testdata.sql')
 @TestExecutionListeners(listeners = [SequenceResetListener, AsyncWorkListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 class BaseRestSpec extends Specification {
-    TestRestTemplate restTemplate = new TestRestTemplate()
+    /** The secret of the token in testdata.sql, a token of the Team test-team. */
+    public static final String TEST_TOKEN_SECRET = 'bruh_testtokenforspecsonly0000000000000000000'
+
+    /** The secret of the second token in testdata.sql, a token of the Team other-team. */
+    public static final String OTHER_TEAM_TOKEN_SECRET = 'bruh_otherteamtokenforspecsonly00000000000000'
+
+    /** Sends the test token as {@code Authorization: Bearer} with every request; {@link #anonymous()} sends none. */
+    TestRestTemplate restTemplate = new TestRestTemplate(
+            new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + TEST_TOKEN_SECRET))
     @LocalServerPort
     Integer port
+
+    /** A client that sends other-team's token with every request. */
+    protected static TestRestTemplate otherTeam() {
+        new TestRestTemplate(new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + OTHER_TEAM_TOKEN_SECRET))
+    }
+
+    /** A client that sends no credential on its own. */
+    protected static TestRestTemplate anonymous() {
+        new TestRestTemplate()
+    }
 
     protected String baseUrl() {
         return "http://localhost:" + port + "/api/v1"

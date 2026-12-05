@@ -16,10 +16,10 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "server",
-        indexes = {@Index(name = "unq_server_name", columnList = "name", unique = true)})
+        indexes = {@Index(name = "unq_server_name", columnList = "team_id,name", unique = true)})
 @Getter
 @Setter
-public class Server implements Serializable {
+public class Server extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")

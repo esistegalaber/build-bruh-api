@@ -5,7 +5,9 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.web.util.UriComponentsBuilder
@@ -23,12 +25,25 @@ abstract class BaseGitHubSignInSpec extends BaseRestSpec {
     HttpClient browser = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     CapturedLog log
 
+    @Autowired
+    JdbcTemplate baseJdbc
+
     @DynamicPropertySource
     static void gitHubIsConfigured(DynamicPropertyRegistry registry) {
         MockGitHub.configure(registry)
     }
 
     def setup() {
+        // testdata.sql holds the test token, Team and user of the REST specs: the sign-in specs work with the tables
+        // empty, and sign in with sessions, not with that token
+        // the core rows go first: they belong to the Teams
+        ['label_definition_value_style', 'label_definition_allowed_value', 'label_definition', 'setting', 'deployed_builds',
+         'deployment_label', 'deployment', 'server', 'build_template_labels', 'build_template', 'build_set_template',
+         'build_number', 'build_label', 'build', 'branch', 'project'].each { baseJdbc.update("delete from ${it}".toString()) }
+        baseJdbc.update('delete from token')
+        baseJdbc.update('delete from team_member')
+        baseJdbc.update('delete from team')
+        baseJdbc.update('delete from app_user')
         MockGitHub.reset()
         log = CapturedLog.attach()
     }

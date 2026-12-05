@@ -1,0 +1,7 @@
+package com.egalaber.buildbruh.auth.repository;
+
+import com.egalaber.buildbruh.auth.domain.Token;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.repository.CrudRepository;
+
+public interface TokenRepository extends CrudRepository<Token, Long>, JpaSpecificationExecutor<Token> {}

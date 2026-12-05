@@ -38,6 +38,7 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
+        <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
 
         <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
@@ -337,6 +338,54 @@
                             </importMappings>
                         </configuration>
                     </execution>
+                    <!--
+                      The UI's own user contract (auth.api, auth.api.model): outside the served openapi/ folder, so it is
+                      neither served nor in Swagger UI. Same options as api-from-contract.
+                    -->
+                    <execution>
+                        <id>user-from-contract</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/resources/auth-openapi/build-bruh-user.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <output>${project.build.directory}/generated-sources/auth-openapi</output>
+                            <apiPackage>com.egalaber.buildbruh.auth.api</apiPackage>
+                            <modelPackage>com.egalaber.buildbruh.auth.api.model</modelPackage>
+                            <generateSupportingFiles>false</generateSupportingFiles>
+                            <generateApiTests>false</generateApiTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelTests>false</generateModelTests>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <configOptions>
+                                <interfaceOnly>true</interfaceOnly>
+                                <skipDefaultInterface>true</skipDefaultInterface>
+                                <useTags>true</useTags>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <useResponseEntity>false</useResponseEntity>
+                                <useRecords>true</useRecords>
+                                <serializableModel>true</serializableModel>
+                                <!-- jackson-databind-nullable needs Jackson 2; Boot 4 uses Jackson 3 -->
+                                <openApiNullable>false</openApiNullable>
+                                <useBeanValidation>false</useBeanValidation>
+                                <!-- enums accept any case, e.g. sortDirection "desc" (the UI sends lowercase) -->
+                                <useEnumCaseInsensitive>true</useEnumCaseInsensitive>
+                                <!-- the docs are the contract itself (not served for this one), not annotations -->
+                                <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
+                                <dateLibrary>java8</dateLibrary>
+                            </configOptions>
+                            <!-- date-time as Instant: always UTC, written as "2026-11-22T19:42:48Z" (#15) -->
+                            <typeMappings>
+                                <typeMapping>DateTime=Instant</typeMapping>
+                            </typeMappings>
+                            <importMappings>
+                                <importMapping>Instant=java.time.Instant</importMapping>
+                            </importMappings>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
@@ -426,4 +475,45 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+          Local dev only: after packaging, build a Docker image from the jar just built (local.Dockerfile), tagged
+          ghcr.io/esistegalaber/build-bruh-api:local for the workspace's compose.local.yaml. Not used by CI or releases.
+            ./mvnw package -Plocal-image -DskipTests
+        -->
+        <profile>
+            <id>local-image</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec-maven-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>local-image</id>
+                                <!-- package phase, after spring-boot-maven-plugin's repackage (declared earlier) -->
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>docker</executable>
+                                    <arguments>
+                                        <argument>build</argument>
+                                        <argument>-f</argument>
+                                        <argument>local.Dockerfile</argument>
+                                        <argument>-t</argument>
+                                        <argument>ghcr.io/esistegalaber/build-bruh-api:local</argument>
+                                        <argument>.</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

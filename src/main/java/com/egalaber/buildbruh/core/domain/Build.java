@@ -21,10 +21,15 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "build",
-        indexes = {@Index(name = "unq_idx_project_branch", columnList = "project,branch,build_number")})
+        indexes = {
+            @Index(
+                    name = "idx_build_project_branch_number",
+                    columnList = "team_id,project,branch,build_number",
+                    unique = true)
+        })
 @Getter
 @Setter
-public class Build implements Serializable {
+public class Build extends TeamOwned implements Serializable {
     public Build() {}
 
     public Build(String project, String branch, Long buildNumber) {

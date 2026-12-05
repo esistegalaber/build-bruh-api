@@ -16,6 +16,12 @@ import spock.lang.Specification
 @ContextConfiguration
 @Transactional
 @Sql('/testdata.sql')
-@TestExecutionListeners(listeners = [SequenceResetListener, AsyncWorkListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
+@TestExecutionListeners(listeners = [TestTeamListener, SequenceResetListener, AsyncWorkListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 abstract class BaseBuildBruhSpec extends Specification {
+
+    /**
+     * The id of the Team test-team in testdata.sql, the owner of its core rows. {@link TestTeamListener} puts that Team
+     * into the security context before the test's transaction begins, as core code needs one.
+     */
+    public static final long TEST_TEAM_ID = 1L
 }

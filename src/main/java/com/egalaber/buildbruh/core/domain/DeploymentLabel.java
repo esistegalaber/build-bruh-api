@@ -24,7 +24,7 @@ import lombok.Setter;
         indexes = {@Index(name = "idx_deployment_label_value", columnList = "label_key")})
 @Getter
 @Setter
-public class DeploymentLabel implements Serializable, Comparable<DeploymentLabel> {
+public class DeploymentLabel extends TeamOwned implements Serializable, Comparable<DeploymentLabel> {
     public DeploymentLabel() {}
 
     public DeploymentLabel(Deployment deployment, String key, String value) {

@@ -44,29 +44,46 @@ server X right now?* Build Bruh answers them by acting as a central record that 
 
 ## A typical pipeline flow
 
+Every request to `/api/v1` needs a Team's token (see [Credentials](#credentials)); the examples send it as `$TOKEN`.
+
 ```shell
 API=http://localhost:8080/api/v1
+AUTH="Authorization: Bearer $TOKEN"
 
 # 1. Get the next build number for this project/branch
-curl -s -X POST $API/build-numbers/next -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/build-numbers/next -H 'Content-Type: application/json' \
      -d '{"project":"backend","branch":"main"}'
 # -> {"project":"backend","branch":"main","number":42}
 
 # 2. Build, then register the build with some labels
-curl -s -X POST $API/builds/create -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/builds/create -H 'Content-Type: application/json' \
      -d '{"project":"backend","branch":"main","buildNumber":42,
           "labels":[{"key":"git-sha","value":"3f2c1ab"}]}'
 
 # 3. Later: resolve an environment template into the concrete builds to deploy
-curl -s $API/build-sets/of/staging
+curl -s -H "$AUTH" $API/build-sets/of/staging
 
 # 4. After deploying, record what went where
-curl -s -X POST $API/deployments -H 'Content-Type: application/json' \
+curl -s -H "$AUTH" -X POST $API/deployments -H 'Content-Type: application/json' \
      -d '{"serverName":"staging-01","builds":[{"id":123}]}'
 
 # 5. What is running on that server now?
-curl -s $API/deployments/staging-01
+curl -s -H "$AUTH" $API/deployments/staging-01
 ```
+
+## Credentials
+
+Every `/api/v1` request needs one of two credentials, or the API answers `401` with an `IExceptionInfo` (key `unauthorized`) whose message says why (no credential, an unknown or revoked token, not a Bearer token, `X-Build-Bruh-Team` missing, not a member of the Team):
+
+- **A Team's token,** for pipelines: `Authorization: Bearer bruh_<token>`. A member of the Team creates it after signing in (see [Sign in with GitHub](#sign-in-with-github)); the token belongs to one Team. If an `Authorization` header is present it alone decides: a bad token is refused even with a session.
+- **A session,** for the UI: the `JSESSIONID` cookie of a GitHub sign-in plus `X-Build-Bruh-Team: <organisation login>`, one of the user's organisations (in any case, their own account included). The user becomes a member of that organisation's Team.
+
+```shell
+curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/projects
+curl -s -b "JSESSIONID=$SESSION" -H 'X-Build-Bruh-Team: acme' http://localhost:8080/api/v1/projects
+```
+
+`/api/auth/**`, `/actuator/health/**`, Swagger UI and `/openapi/*.yaml` need neither. The data is still shared between Teams.
 
 ## API overview
 
@@ -202,13 +219,29 @@ as a non-root user (`65532`) on a distroless Java 25 base without a shell, and w
 when `/tmp` is writable (`--tmpfs /tmp`). JVM memory follows the container's limit (`-XX:MaxRAMPercentage=75`);
 override it with `-e JAVA_TOOL_OPTIONS=...`.
 
+### Local image from your own build
+
+For local development only: `local.Dockerfile` packs the jar you built instead of compiling from source, for your
+machine's architecture, on a plain JRE base (with a shell, running as root). The `local-image` profile builds the jar
+and then the image, tagged `ghcr.io/esistegalaber/build-bruh-api:local`:
+
+```shell
+./mvnw package -Plocal-image -DskipTests
+# or, from a jar already in target/:
+docker build -f local.Dockerfile -t ghcr.io/esistegalaber/build-bruh-api:local .
+```
+
+`local.Dockerfile.dockerignore` lets only the jar into its build context (the normal `.dockerignore` leaves out
+`target/`).
+
 ## Sign in with GitHub
 
 The API can run a GitHub sign-in: a browser that opens `/api/auth/oauth2/authorization/github` is sent to GitHub,
 and after the user approves, back to the API, which logs who signed in (one line with the GitHub id, login and
 name, and the names of the other attributes GitHub returned, never the access token or the secret) and sends the
 browser on. Nothing requires sign-in: every endpoint works as before, signed in or not. The `/api/auth/` paths are
-not part of the API contract.
+not part of the API contract. Every signed-in user also has a Solo-Team, their own GitHub account, which is listed
+first among their organisations and which only they can use.
 
 Sign-in is on only when a GitHub client ID is set. Without it the API starts and works as before, and
 `/api/auth/oauth2/authorization/github` answers `404`.
@@ -234,6 +267,8 @@ Then pass the app's client ID and secret, and the callback URL, to the API:
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_AUTHORIZATION_URI` | GitHub's authorization address, to point the API at a mock identity provider | GitHub's |
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_TOKEN_URI` | GitHub's token address, likewise | GitHub's |
 | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITHUB_USER_INFO_URI` | GitHub's user address, likewise | GitHub's |
+| `BUILDBRUH_AUTH_GITHUB_ORGANISATIONS_URI` | GitHub's address for the user's organisations, likewise | `https://api.github.com/user/orgs` |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_SCOPE` | The scopes asked of GitHub. Set it to `read:user,read:org` so that private organisation memberships are listed | Spring's GitHub default `read:user`: public memberships only |
 
 The two return addresses are relative by default: the browser resolves them against the address it used, which is the
 UI's when it runs behind the UI image or `npm start`.
@@ -246,8 +281,17 @@ docker run -d -p 8080:8080 ... \
   ghcr.io/esistegalaber/build-bruh-api:latest
 ```
 
+**Organisations.** Right after the sign-in the API reads the user's GitHub organisations once (GitHub's first page:
+at most 30, more is not supported) and `GET /api/auth/user` lists them with login and avatar URL, sorted by login
+ignoring case. Set `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_SCOPE=read:user,read:org` to have private
+memberships listed too (users who signed in before are asked to consent again); without it, Spring's default scope
+`read:user` applies and only public memberships are listed. The list is what GitHub said at sign-in: changes there
+show after the next sign-in. If GitHub's answer can't be read, the sign-in still succeeds with an empty list and the
+API logs a warning (`GitHub organisations not read: <HTTP status or exception class>`). Organisations that restrict
+OAuth app access stay hidden until an owner approves the app.
+
 The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
-lost on restart and not shared between API replicas. That is fine while signing in grants nothing.
+lost on restart and not shared between API replicas: after a restart, users sign in again.
 
 ## Releases
 
