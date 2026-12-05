@@ -17,12 +17,15 @@ import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "deployment")
@@ -48,8 +51,10 @@ public class Deployment extends TeamOwned implements Serializable {
     @JoinColumn(name = "server_id")
     private Server server;
 
-    @OneToMany(mappedBy = "deployment", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private Set<DeploymentLabel> labels = new TreeSet<>();
+    /** The free-form JSON data of CI. Not part of {@link #equals(Object)}. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "data", nullable = false)
+    private Map<String, Object> data = new HashMap<>();
 
     @PrePersist
     public void prePersist() {

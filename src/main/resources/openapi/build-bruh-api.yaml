@@ -63,7 +63,7 @@ paths:
       description: >-
         Records a finished build. Project and branch are created on the fly the first time a build for them
         arrives. The id in the request is ignored. Fails if a build with the same project, branch and build
-        number already exists. `data` is optional.
+        number already exists. `data` is optional and may take at most 64 KiB of JSON; more is refused with `400`.
       requestBody:
         required: true
         content:
@@ -425,7 +425,8 @@ paths:
       summary: Create or update a build-set template
       description: >-
         Without an `id` a new template is created; its name must be unique. With an `id` the existing template
-        is updated and its build templates are replaced by the ones sent.
+        is updated and its build templates are replaced by the ones sent. The `data` of one build template may take
+        at most 64 KiB of JSON; more is refused with `400`.
       requestBody:
         required: true
         content:
@@ -551,7 +552,7 @@ paths:
       description: >-
         Records that the given builds (referenced by `id`; other build fields are ignored) were deployed to
         `serverName` now. The server is created if it is not known yet. Build ids that do not exist are skipped.
-        `data` is optional.
+        `data` is optional and may take at most 64 KiB of JSON; more is refused with `400`.
       requestBody:
         required: true
         content:
@@ -788,7 +789,7 @@ components:
           example: 17
         data:
           type: object
-          description: Free-form JSON data of the build, e.g. the git commit, the Docker image or the test results. Always present, `{}` when empty.
+          description: Free-form JSON data of the build, e.g. the git commit, the Docker image or the test results. Always present, `{}` when empty. At most 64 KiB of serialized JSON.
           additionalProperties: true
           example:
             git:
@@ -1084,7 +1085,7 @@ components:
           example: 17
         data:
           type: object
-          description: The selected build's `data` must contain all of this, at any depth
+          description: The selected build's `data` must contain all of this, at any depth. At most 64 KiB of serialized JSON.
           additionalProperties: true
           example:
             qa: passed
@@ -1131,7 +1132,7 @@ components:
             $ref: '#/components/schemas/IBuild'
         data:
           type: object
-          description: Free-form JSON data of the deployment, e.g. who triggered it. Always present, `{}` when empty.
+          description: Free-form JSON data of the deployment, e.g. who triggered it. Always present, `{}` when empty. At most 64 KiB of serialized JSON.
           additionalProperties: true
           example:
             git:

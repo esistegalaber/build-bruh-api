@@ -11,21 +11,15 @@ on conflict do nothing;
 delete
 from deployed_builds;
 delete
-from deployment_label;
-delete
 from deployment;
 delete
 from server;
-delete
-from build_template_labels;
 delete
 from build_template;
 delete
 from build_set_template;
 delete
 from build_number;
-delete
-from build_label;
 delete
 from build;
 delete
@@ -450,1458 +444,356 @@ VALUES
        (348, 'feature/SHOP-109-social-login', 10, 'shiny-shop-customer', 9001),
        (349, 'feature/SHOP-109-social-login', 11, 'shiny-shop-customer', 9001);
 
-INSERT INTO build_label (id, label_key, label_value, build_id, team_id)
-VALUES
-       (1, 'revision', '28f004817e6ddce7a7ace732f6fadfa7e5c15b62', 1, 9001),
-       (2, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/1/', 1, 9001),
-       (3, 'integration-test', 'ok', 1, 9001),
-       (4, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:1', 1, 9001),
-       (5, 'revision', '609e467ada679f818a119b9e16bc17328f7b7676', 2, 9001),
-       (6, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/2/', 2, 9001),
-       (7, 'integration-test', 'ok', 2, 9001),
-       (8, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:2', 2, 9001),
-       (9, 'revision', '12e74f7bfab36728a78beb7e0787c0de2f960063', 3, 9001),
-       (10, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/3/', 3, 9001),
-       (11, 'integration-test', 'ok', 3, 9001),
-       (12, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:3', 3, 9001),
-       (13, 'revision', 'ac8efe121c5989f1ba2dde83458bfed0a712755f', 4, 9001),
-       (14, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/4/', 4, 9001),
-       (15, 'integration-test', 'ok', 4, 9001),
-       (16, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:4', 4, 9001),
-       (17, 'revision', '53a12945a93258ef7777682c5796a670482c590e', 5, 9001),
-       (18, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/5/', 5, 9001),
-       (19, 'integration-test', 'ok', 5, 9001),
-       (20, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:5', 5, 9001),
-       (21, 'revision', '789c1af40ce8fcc945ac16b9c20dbc210f8a7abf', 6, 9001),
-       (22, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/6/', 6, 9001),
-       (23, 'integration-test', 'broken', 6, 9001),
-       (24, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:6', 6, 9001),
-       (25, 'revision', '3226db943c3ae353fb14628e90b401a6c1cc0aff', 7, 9001),
-       (26, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/7/', 7, 9001),
-       (27, 'integration-test', 'ok', 7, 9001),
-       (28, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:7', 7, 9001),
-       (29, 'revision', 'bbeeb6361d33bc6d96f0da847a2a3b87b9c8b9ff', 8, 9001),
-       (30, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/8/', 8, 9001),
-       (31, 'integration-test', 'ok', 8, 9001),
-       (32, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:8', 8, 9001),
-       (33, 'revision', '5ead703a84c4b877678537a368e58909ccb2b416', 9, 9001),
-       (34, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/9/', 9, 9001),
-       (35, 'integration-test', 'ok', 9, 9001),
-       (36, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:9', 9, 9001),
-       (37, 'revision', '64b936976b4b76b0e179f773a6e0f3c09514b7dd', 10, 9001),
-       (38, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/10/', 10, 9001),
-       (39, 'integration-test', 'ok', 10, 9001),
-       (40, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:10', 10, 9001),
-       (41, 'revision', '84a67245a398d022d4351df48322905089933837', 11, 9001),
-       (42, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/11/', 11, 9001),
-       (43, 'integration-test', 'ok', 11, 9001),
-       (44, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:11', 11, 9001),
-       (45, 'revision', 'ac9130f4547c17d30e3a655f20731ab24c8b1eb4', 12, 9001),
-       (46, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/12/', 12, 9001),
-       (47, 'integration-test', 'ok', 12, 9001),
-       (48, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:12', 12, 9001),
-       (49, 'revision', '4495f8b438d889d2b47a5c1dca3ab343ac333b68', 13, 9001),
-       (50, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/13/', 13, 9001),
-       (51, 'integration-test', 'ok', 13, 9001),
-       (52, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:13', 13, 9001),
-       (53, 'revision', 'ec925f09a227f03977dde229df88ae4d6c2386e5', 14, 9001),
-       (54, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/14/', 14, 9001),
-       (55, 'integration-test', 'broken', 14, 9001),
-       (56, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:14', 14, 9001),
-       (57, 'revision', '2fd7b23abb262a934ce15c61aa0336d98b8c82f1', 15, 9001),
-       (58, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/15/', 15, 9001),
-       (59, 'integration-test', 'ok', 15, 9001),
-       (60, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:15', 15, 9001),
-       (61, 'revision', '8f39aaa5729ad53c7891da33e83a9d40b183256e', 16, 9001),
-       (62, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/16/', 16, 9001),
-       (63, 'integration-test', 'ok', 16, 9001),
-       (64, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:16', 16, 9001),
-       (65, 'revision', '68340c65d27cb2382bedda16e5a9f6b1a29709bf', 17, 9001),
-       (66, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/17/', 17, 9001),
-       (67, 'integration-test', 'ok', 17, 9001),
-       (68, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:17', 17, 9001),
-       (69, 'revision', 'acb70dd842762334d00f7b11205fe2f708c1d781', 18, 9001),
-       (70, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/18/', 18, 9001),
-       (71, 'integration-test', 'ok', 18, 9001),
-       (72, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:18', 18, 9001),
-       (73, 'revision', '56e78ec73ceb08318744ee926d9336c0f9c4b930', 19, 9001),
-       (74, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/19/', 19, 9001),
-       (75, 'integration-test', 'ok', 19, 9001),
-       (76, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:19', 19, 9001),
-       (77, 'revision', 'ea44bd0d405eb3114b68dba7a2bb831db338afd6', 20, 9001),
-       (78, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/20/', 20, 9001),
-       (79, 'integration-test', 'ok', 20, 9001),
-       (80, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:20', 20, 9001),
-       (81, 'revision', '8a42827ff0d379d72f8cbeb2670c1cd355555e31', 21, 9001),
-       (82, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/21/', 21, 9001),
-       (83, 'integration-test', 'ok', 21, 9001),
-       (84, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:21', 21, 9001),
-       (85, 'revision', '0484f9d69de18a44adff32f535dd8954a7f8022a', 22, 9001),
-       (86, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/22/', 22, 9001),
-       (87, 'integration-test', 'ok', 22, 9001),
-       (88, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:22', 22, 9001),
-       (89, 'revision', '1216b6dc7f11ee19d49dca71e615dc020b7ef25e', 23, 9001),
-       (90, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/23/', 23, 9001),
-       (91, 'integration-test', 'ok', 23, 9001),
-       (92, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:23', 23, 9001),
-       (93, 'revision', '76dca866649b38090780b8cf550342650f66fa84', 24, 9001),
-       (94, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/24/', 24, 9001),
-       (95, 'integration-test', 'ok', 24, 9001),
-       (96, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:24', 24, 9001),
-       (97, 'revision', '3fde05b4a886904732dce8117c77833f338fcaab', 25, 9001),
-       (98, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/25/', 25, 9001),
-       (99, 'integration-test', 'ok', 25, 9001),
-       (100, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:25', 25, 9001),
-       (101, 'revision', '4e692bf19b26be74c86308a3429b6def559c11d4', 26, 9001),
-       (102, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/26/', 26, 9001),
-       (103, 'integration-test', 'ok', 26, 9001),
-       (104, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:26', 26, 9001),
-       (105, 'release.version', '2026.10.0', 26, 9001),
-       (106, 'release.name', 'Amber-Anchor', 26, 9001),
-       (107, 'release.date', '2026-10-05', 26, 9001),
-       (108, 'revision', '5ab4e22fcf6f4db354971bda513b7c4fd711cad0', 27, 9001),
-       (109, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/27/', 27, 9001),
-       (110, 'integration-test', 'ok', 27, 9001),
-       (111, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:27', 27, 9001),
-       (112, 'revision', '265aad9d9891befeff2ea35374d7a29152c78612', 28, 9001),
-       (113, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/28/', 28, 9001),
-       (114, 'integration-test', 'ok', 28, 9001),
-       (115, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:28', 28, 9001),
-       (116, 'revision', '909af79295cb93899543cba6ce3bdd3e61eaad36', 29, 9001),
-       (117, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/29/', 29, 9001),
-       (118, 'integration-test', 'ok', 29, 9001),
-       (119, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:29', 29, 9001),
-       (120, 'revision', 'b05f1dfa80c64aa5a38462746892d473b766ca85', 30, 9001),
-       (121, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/30/', 30, 9001),
-       (122, 'integration-test', 'broken', 30, 9001),
-       (123, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:30', 30, 9001),
-       (124, 'revision', '5595e972e002031c1e81f5e120ba87065065c310', 31, 9001),
-       (125, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/31/', 31, 9001),
-       (126, 'integration-test', 'broken', 31, 9001),
-       (127, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:31', 31, 9001),
-       (128, 'revision', '6b29507f90f6fc3a816f116c9967c0f481bd940d', 32, 9001),
-       (129, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/32/', 32, 9001),
-       (130, 'integration-test', 'ok', 32, 9001),
-       (131, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:32', 32, 9001),
-       (132, 'revision', '0672a2d5b54fcf6efc92ec143ecdfb0717cf7c93', 33, 9001),
-       (133, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/33/', 33, 9001),
-       (134, 'integration-test', 'ok', 33, 9001),
-       (135, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:33', 33, 9001),
-       (136, 'revision', 'c6908d21ad17cc630e902d8c874bf832499b9335', 34, 9001),
-       (137, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/34/', 34, 9001),
-       (138, 'integration-test', 'ok', 34, 9001),
-       (139, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:34', 34, 9001),
-       (140, 'revision', 'c408bb209c6976ca6ebebbaa3717e83bf2429704', 35, 9001),
-       (141, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/35/', 35, 9001),
-       (142, 'integration-test', 'broken', 35, 9001),
-       (143, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:35', 35, 9001),
-       (144, 'revision', 'e47480cd1c4da0c781178585ee15665f93eb7dfc', 36, 9001),
-       (145, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/36/', 36, 9001),
-       (146, 'integration-test', 'ok', 36, 9001),
-       (147, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:36', 36, 9001),
-       (148, 'release.version', '2026.10.1', 36, 9001),
-       (149, 'release.name', 'Brisk-Badger', 36, 9001),
-       (150, 'release.date', '2026-10-19', 36, 9001),
-       (151, 'revision', 'ee4a3a476ee7d26bd214f9aee4b48ab163450b68', 37, 9001),
-       (152, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/37/', 37, 9001),
-       (153, 'integration-test', 'ok', 37, 9001),
-       (154, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:37', 37, 9001),
-       (155, 'revision', '05993c104815f80997335aadfb4e5a1f35bc3463', 38, 9001),
-       (156, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/38/', 38, 9001),
-       (157, 'integration-test', 'ok', 38, 9001),
-       (158, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:38', 38, 9001),
-       (159, 'revision', '22c23a4d9199253b8ce835186a095690c6bf534f', 39, 9001),
-       (160, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/39/', 39, 9001),
-       (161, 'integration-test', 'ok', 39, 9001),
-       (162, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:39', 39, 9001),
-       (163, 'revision', 'a9211f54dd84304829061c654529c73692f97ccb', 40, 9001),
-       (164, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/40/', 40, 9001),
-       (165, 'integration-test', 'ok', 40, 9001),
-       (166, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:40', 40, 9001),
-       (167, 'revision', 'a1a79c5e25605538fc7e473cdca4f658df02c758', 41, 9001),
-       (168, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/41/', 41, 9001),
-       (169, 'integration-test', 'ok', 41, 9001),
-       (170, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:41', 41, 9001),
-       (171, 'revision', '7d74859ebf520c113930125c960eab6de636a41e', 42, 9001),
-       (172, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/42/', 42, 9001),
-       (173, 'integration-test', 'ok', 42, 9001),
-       (174, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:42', 42, 9001),
-       (175, 'revision', '65612807a769200c52f888ba3de53cbe4d95761d', 43, 9001),
-       (176, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/43/', 43, 9001),
-       (177, 'integration-test', 'ok', 43, 9001),
-       (178, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:43', 43, 9001),
-       (179, 'revision', '4ea578a6b5ae2d8a6719be919a62b80dde5a90f6', 44, 9001),
-       (180, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/44/', 44, 9001),
-       (181, 'integration-test', 'ok', 44, 9001),
-       (182, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:44', 44, 9001),
-       (183, 'release.version', '2026.11.0', 44, 9001),
-       (184, 'release.name', 'Cosmic-Cactus', 44, 9001),
-       (185, 'release.date', '2026-11-09', 44, 9001),
-       (186, 'revision', 'f503663dcfee5c6a63d7e4b03fae0f1443d57ffb', 45, 9001),
-       (187, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/45/', 45, 9001),
-       (188, 'integration-test', 'ok', 45, 9001),
-       (189, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:45', 45, 9001),
-       (190, 'revision', '3a3eee8ae9826776dce0d0ce2de264cfba9fca54', 46, 9001),
-       (191, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/46/', 46, 9001),
-       (192, 'integration-test', 'ok', 46, 9001),
-       (193, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:46', 46, 9001),
-       (194, 'revision', 'e0888a2eb3617b70ac9e918fc70382f827affc00', 47, 9001),
-       (195, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/47/', 47, 9001),
-       (196, 'integration-test', 'ok', 47, 9001),
-       (197, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:47', 47, 9001),
-       (198, 'revision', 'a1022ea8b99bbe8d19d6c6d86545069b17d50929', 48, 9001),
-       (199, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/48/', 48, 9001),
-       (200, 'integration-test', 'ok', 48, 9001),
-       (201, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:48', 48, 9001),
-       (202, 'revision', '72a43872372e4047865b02cad34d0c19f904465a', 49, 9001),
-       (203, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/1/', 49, 9001),
-       (204, 'integration-test', 'ok', 49, 9001),
-       (205, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-1', 49, 9001),
-       (206, 'revision', '1c5732062ba210d85cb93df4ddae503bbd858790', 50, 9001),
-       (207, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/2/', 50, 9001),
-       (208, 'integration-test', 'ok', 50, 9001),
-       (209, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-2', 50, 9001),
-       (210, 'revision', '7c8bce257f096629071ed370d59248af00e41968', 51, 9001),
-       (211, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/3/', 51, 9001),
-       (212, 'integration-test', 'ok', 51, 9001),
-       (213, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-3', 51, 9001),
-       (214, 'revision', '4d5ae17a8cebb116d7fb371954558a0d72aa291c', 52, 9001),
-       (215, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/4/', 52, 9001),
-       (216, 'integration-test', 'ok', 52, 9001),
-       (217, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-4', 52, 9001),
-       (218, 'revision', '2b35d8f472e6d4aa3bb1ffd0999424010c11f880', 53, 9001),
-       (219, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/5/', 53, 9001),
-       (220, 'integration-test', 'broken', 53, 9001),
-       (221, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-5', 53, 9001),
-       (222, 'revision', '6f923752a9ba323d62f7ff22ba95822fb1c36695', 54, 9001),
-       (223, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/6/', 54, 9001),
-       (224, 'integration-test', 'broken', 54, 9001),
-       (225, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-6', 54, 9001),
-       (226, 'revision', '64a9d9e23aa3b80a42cdbf88c748b5fb6be400ca', 55, 9001),
-       (227, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/7/', 55, 9001),
-       (228, 'integration-test', 'ok', 55, 9001),
-       (229, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-7', 55, 9001),
-       (230, 'revision', 'c8e6c223c176c6e21d0ff7fd60bc39610e184a6e', 56, 9001),
-       (231, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/8/', 56, 9001),
-       (232, 'integration-test', 'ok', 56, 9001),
-       (233, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-8', 56, 9001),
-       (234, 'revision', '1e6a21488e2841cfae08e7565a9d8212cd7095d8', 57, 9001),
-       (235, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/9/', 57, 9001),
-       (236, 'integration-test', 'ok', 57, 9001),
-       (237, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-142-9', 57, 9001),
-       (238, 'revision', '8d90ec86b2e71036672542f7a5d9489be6c639fa', 58, 9001),
-       (239, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/1/', 58, 9001),
-       (240, 'integration-test', 'ok', 58, 9001),
-       (241, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-1', 58, 9001),
-       (242, 'revision', '88df10aae95ef86c5620ca7c8b90744192c4d439', 59, 9001),
-       (243, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/2/', 59, 9001),
-       (244, 'integration-test', 'ok', 59, 9001),
-       (245, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-2', 59, 9001),
-       (246, 'revision', 'abd0ed3f7e1029ee5a38629fda7f3ae8e66b4898', 60, 9001),
-       (247, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/3/', 60, 9001),
-       (248, 'integration-test', 'ok', 60, 9001),
-       (249, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-3', 60, 9001),
-       (250, 'revision', 'dfa37c1848875902a3ff08c77e550720bcda22d9', 61, 9001),
-       (251, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/4/', 61, 9001),
-       (252, 'integration-test', 'ok', 61, 9001),
-       (253, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-4', 61, 9001),
-       (254, 'revision', '19634e5e0d33f58b08004c842ed73f09ca2b9be8', 62, 9001),
-       (255, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/5/', 62, 9001),
-       (256, 'integration-test', 'ok', 62, 9001),
-       (257, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-5', 62, 9001),
-       (258, 'revision', '0fdb6832a6708189493e656be7bb5fa0d809403a', 63, 9001),
-       (259, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/6/', 63, 9001),
-       (260, 'integration-test', 'ok', 63, 9001),
-       (261, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-6', 63, 9001),
-       (262, 'revision', '1af63c7261a9dde796d8132e630db4c31075f4b4', 64, 9001),
-       (263, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/7/', 64, 9001),
-       (264, 'integration-test', 'broken', 64, 9001),
-       (265, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-7', 64, 9001),
-       (266, 'revision', '6cff2e9ace82d11ab53c47a407aa4b1444d7144e', 65, 9001),
-       (267, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/8/', 65, 9001),
-       (268, 'integration-test', 'broken', 65, 9001),
-       (269, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-8', 65, 9001),
-       (270, 'revision', 'ea02c6c592451c3f46ce981ccd284da6367b748e', 66, 9001),
-       (271, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/9/', 66, 9001),
-       (272, 'integration-test', 'ok', 66, 9001),
-       (273, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-9', 66, 9001),
-       (274, 'revision', '78d939869df9cd2b510f5f4d49ad5fdba88fcb8a', 67, 9001),
-       (275, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/10/', 67, 9001),
-       (276, 'integration-test', 'broken', 67, 9001),
-       (277, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-10', 67, 9001),
-       (278, 'revision', '51740940d4ef2ab6af30f08bc7ec7dee21c871c4', 68, 9001),
-       (279, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/11/', 68, 9001),
-       (280, 'integration-test', 'ok', 68, 9001),
-       (281, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-11', 68, 9001),
-       (282, 'revision', '9b16512e925308363e3c1bce626513a2d6598c73', 69, 9001),
-       (283, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/12/', 69, 9001),
-       (284, 'integration-test', 'ok', 69, 9001),
-       (285, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-161-12', 69, 9001),
-       (286, 'revision', '1f0c23d4abc8a52498648841d5687ecc12ee2a7e', 70, 9001),
-       (287, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/1/', 70, 9001),
-       (288, 'integration-test', 'ok', 70, 9001),
-       (289, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-163-1', 70, 9001),
-       (290, 'revision', 'caacacbdd695af0b8b255427c173093d33b9a72b', 71, 9001),
-       (291, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/2/', 71, 9001),
-       (292, 'integration-test', 'ok', 71, 9001),
-       (293, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-163-2', 71, 9001),
-       (294, 'revision', '4d2ce3ed159ee2d1c2ac9fb828edb566a1f09f54', 72, 9001),
-       (295, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/3/', 72, 9001),
-       (296, 'integration-test', 'ok', 72, 9001),
-       (297, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-163-3', 72, 9001),
-       (298, 'revision', '4c48fbd4de2479da828ab1ad23233c9ee9cc8c81', 73, 9001),
-       (299, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/4/', 73, 9001),
-       (300, 'integration-test', 'ok', 73, 9001),
-       (301, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-163-4', 73, 9001),
-       (302, 'revision', '0bc519c504ef87a8ecbefbf62b51473fcc63e970', 74, 9001),
-       (303, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/5/', 74, 9001),
-       (304, 'integration-test', 'ok', 74, 9001),
-       (305, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-163-5', 74, 9001),
-       (306, 'revision', 'f36007ddc1dbf6b76004cb137d30c6ee9b9d5902', 75, 9001),
-       (307, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/1/', 75, 9001),
-       (308, 'integration-test', 'broken', 75, 9001),
-       (309, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-1', 75, 9001),
-       (310, 'revision', 'daba7d94341609370b8cb015007887cb9070d1a8', 76, 9001),
-       (311, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/2/', 76, 9001),
-       (312, 'integration-test', 'ok', 76, 9001),
-       (313, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-2', 76, 9001),
-       (314, 'revision', 'c9c5879e6392e22d073a65a36eab333f747921d0', 77, 9001),
-       (315, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/3/', 77, 9001),
-       (316, 'integration-test', 'ok', 77, 9001),
-       (317, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-3', 77, 9001),
-       (318, 'revision', 'f26f0d6d65744d760a0300c47b3bfda821887ac4', 78, 9001),
-       (319, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/4/', 78, 9001),
-       (320, 'integration-test', 'ok', 78, 9001),
-       (321, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-4', 78, 9001),
-       (322, 'revision', '424cac358454bf1bc2da90f25209cfd3e5180838', 79, 9001),
-       (323, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/5/', 79, 9001),
-       (324, 'integration-test', 'ok', 79, 9001),
-       (325, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-5', 79, 9001),
-       (326, 'revision', '92c7b234fc15b635188ca7be8694c4cc5da956dd', 80, 9001),
-       (327, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/6/', 80, 9001),
-       (328, 'integration-test', 'broken', 80, 9001),
-       (329, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-6', 80, 9001),
-       (330, 'revision', '0562f06a8b295a1f5e7959e05a8db3a619080319', 81, 9001),
-       (331, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/7/', 81, 9001),
-       (332, 'integration-test', 'ok', 81, 9001),
-       (333, 'docker-image', 'registry.shiny-shop.example/shiny-shop-storefront:shop-128-7', 81, 9001),
-       (334, 'revision', 'e0ac035295a27162afc9571f3e7e8eed8da11228', 82, 9001),
-       (335, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/1/', 82, 9001),
-       (336, 'integration-test', 'ok', 82, 9001),
-       (337, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:1', 82, 9001),
-       (338, 'revision', '4cc932bc9e184dcbed595782d503c2e76327783f', 83, 9001),
-       (339, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/2/', 83, 9001),
-       (340, 'integration-test', 'ok', 83, 9001),
-       (341, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:2', 83, 9001),
-       (342, 'revision', 'e0547653322652f003d4eafaf056ee29f303c8c3', 84, 9001),
-       (343, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/3/', 84, 9001),
-       (344, 'integration-test', 'ok', 84, 9001),
-       (345, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:3', 84, 9001),
-       (346, 'revision', '71d98f50e51536370786ab9a3cd2826db845382c', 85, 9001),
-       (347, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/4/', 85, 9001),
-       (348, 'integration-test', 'broken', 85, 9001),
-       (349, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:4', 85, 9001),
-       (350, 'revision', '5e21d9fbecaca6a9f02bf750ffb47025acfcc64c', 86, 9001),
-       (351, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/5/', 86, 9001),
-       (352, 'integration-test', 'ok', 86, 9001),
-       (353, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:5', 86, 9001),
-       (354, 'revision', 'f9f7be6629bd65368ad7be5c3305563d50ca7f0a', 87, 9001),
-       (355, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/6/', 87, 9001),
-       (356, 'integration-test', 'ok', 87, 9001),
-       (357, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:6', 87, 9001),
-       (358, 'revision', 'e243c38317bb6896d57cc6a13e49706c94af8ba2', 88, 9001),
-       (359, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/7/', 88, 9001),
-       (360, 'integration-test', 'ok', 88, 9001),
-       (361, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:7', 88, 9001),
-       (362, 'revision', '30acae1d38a2ef4a498d691d938661e91050120f', 89, 9001),
-       (363, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/8/', 89, 9001),
-       (364, 'integration-test', 'ok', 89, 9001),
-       (365, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:8', 89, 9001),
-       (366, 'revision', 'f18e579009526be88368b97a550cfd4fdc497100', 90, 9001),
-       (367, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/9/', 90, 9001),
-       (368, 'integration-test', 'ok', 90, 9001),
-       (369, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:9', 90, 9001),
-       (370, 'revision', '605854ddc05150103b7513734763b4517d8d1255', 91, 9001),
-       (371, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/10/', 91, 9001),
-       (372, 'integration-test', 'ok', 91, 9001),
-       (373, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:10', 91, 9001),
-       (374, 'revision', '517118033891b2e4c70148b39ba045992fe75d27', 92, 9001),
-       (375, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/11/', 92, 9001),
-       (376, 'integration-test', 'ok', 92, 9001),
-       (377, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:11', 92, 9001),
-       (378, 'revision', 'e729f2eefbbdedb38f2e86f9f166598ac2300883', 93, 9001),
-       (379, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/12/', 93, 9001),
-       (380, 'integration-test', 'ok', 93, 9001),
-       (381, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:12', 93, 9001),
-       (382, 'revision', '01b3360f16429d6323bcc814e2ccf0220dbe0c5d', 94, 9001),
-       (383, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/13/', 94, 9001),
-       (384, 'integration-test', 'ok', 94, 9001),
-       (385, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:13', 94, 9001),
-       (386, 'revision', '069971416f2b4ecb2fb408df473fa2c9a8212be0', 95, 9001),
-       (387, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/14/', 95, 9001),
-       (388, 'integration-test', 'ok', 95, 9001),
-       (389, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:14', 95, 9001),
-       (390, 'revision', 'b0245b8e9ec79476d655a621b8388898589194ef', 96, 9001),
-       (391, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/15/', 96, 9001),
-       (392, 'integration-test', 'broken', 96, 9001),
-       (393, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:15', 96, 9001),
-       (394, 'revision', '93de332fa7f49956350affb8e68e313ad984d361', 97, 9001),
-       (395, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/16/', 97, 9001),
-       (396, 'integration-test', 'ok', 97, 9001),
-       (397, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:16', 97, 9001),
-       (398, 'revision', '8b42abb4ca7256af6802969e38c9e5f02f423168', 98, 9001),
-       (399, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/17/', 98, 9001),
-       (400, 'integration-test', 'ok', 98, 9001),
-       (401, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:17', 98, 9001),
-       (402, 'revision', '3f404cb518f0492465fa5ac590fc18ff0a0346c0', 99, 9001),
-       (403, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/18/', 99, 9001),
-       (404, 'integration-test', 'ok', 99, 9001),
-       (405, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:18', 99, 9001),
-       (406, 'revision', 'bd2613ea3507399512799362e8c274b2b1ceb22a', 100, 9001),
-       (407, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/19/', 100, 9001),
-       (408, 'integration-test', 'ok', 100, 9001),
-       (409, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:19', 100, 9001),
-       (410, 'revision', '0913f097765694169f52b3fde0219956c6c6cfe7', 101, 9001),
-       (411, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/20/', 101, 9001),
-       (412, 'integration-test', 'ok', 101, 9001),
-       (413, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:20', 101, 9001),
-       (414, 'release.version', '2026.10.0', 101, 9001),
-       (415, 'release.name', 'Amber-Anchor', 101, 9001),
-       (416, 'release.date', '2026-10-05', 101, 9001),
-       (417, 'revision', '67a337bf22931c93547bffb16fc9c4ffc18ed6ba', 102, 9001),
-       (418, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/21/', 102, 9001),
-       (419, 'integration-test', 'broken', 102, 9001),
-       (420, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:21', 102, 9001),
-       (421, 'revision', 'd624c2f760247394ec98e74d44ef50e26b097c2a', 103, 9001),
-       (422, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/22/', 103, 9001),
-       (423, 'integration-test', 'ok', 103, 9001),
-       (424, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:22', 103, 9001),
-       (425, 'revision', '98c5144b32afad2ee8f53748851b40e3020eca1c', 104, 9001),
-       (426, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/23/', 104, 9001),
-       (427, 'integration-test', 'ok', 104, 9001),
-       (428, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:23', 104, 9001),
-       (429, 'revision', '88cdaa10f44f8bac02cae0c80633c9a18bb9c206', 105, 9001),
-       (430, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/24/', 105, 9001),
-       (431, 'integration-test', 'ok', 105, 9001),
-       (432, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:24', 105, 9001),
-       (433, 'revision', 'd34b6a0dde8b7210ea470e3cd4f7f64177cf2138', 106, 9001),
-       (434, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/25/', 106, 9001),
-       (435, 'integration-test', 'ok', 106, 9001),
-       (436, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:25', 106, 9001),
-       (437, 'revision', 'bace792b6899e11eaeefa9a07293f3844726792c', 107, 9001),
-       (438, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/26/', 107, 9001),
-       (439, 'integration-test', 'ok', 107, 9001),
-       (440, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:26', 107, 9001),
-       (441, 'revision', '90e433d3bdd53984cb1f4bf1faa8585436b20549', 108, 9001),
-       (442, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/27/', 108, 9001),
-       (443, 'integration-test', 'broken', 108, 9001),
-       (444, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:27', 108, 9001),
-       (445, 'release.version', '2026.10.1', 108, 9001),
-       (446, 'release.name', 'Brisk-Badger', 108, 9001),
-       (447, 'release.date', '2026-10-19', 108, 9001),
-       (448, 'revision', 'b99c203c9520dcccfe91a12e3ff8b9d6660a5734', 109, 9001),
-       (449, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/28/', 109, 9001),
-       (450, 'integration-test', 'ok', 109, 9001),
-       (451, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:28', 109, 9001),
-       (452, 'revision', '47446e49d9866bbfb486419ffbcdb8620d7c4a02', 110, 9001),
-       (453, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/29/', 110, 9001),
-       (454, 'integration-test', 'ok', 110, 9001),
-       (455, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:29', 110, 9001),
-       (456, 'revision', '2c8b648197c78f115716564b1d605c1e7a339ad9', 111, 9001),
-       (457, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/30/', 111, 9001),
-       (458, 'integration-test', 'ok', 111, 9001),
-       (459, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:30', 111, 9001),
-       (460, 'revision', '35bc50230734edd4363346bbefa8e870a0fc39d0', 112, 9001),
-       (461, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/31/', 112, 9001),
-       (462, 'integration-test', 'broken', 112, 9001),
-       (463, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:31', 112, 9001),
-       (464, 'revision', 'f87040f8bc03064587e629e74a68a9088a4c68b1', 113, 9001),
-       (465, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/32/', 113, 9001),
-       (466, 'integration-test', 'broken', 113, 9001),
-       (467, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:32', 113, 9001),
-       (468, 'revision', 'c1dc51ad2796a95faafdd838a68f70b1c6153393', 114, 9001),
-       (469, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/33/', 114, 9001),
-       (470, 'integration-test', 'broken', 114, 9001),
-       (471, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:33', 114, 9001),
-       (472, 'release.version', '2026.11.0', 114, 9001),
-       (473, 'release.name', 'Cosmic-Cactus', 114, 9001),
-       (474, 'release.date', '2026-11-09', 114, 9001),
-       (475, 'revision', 'def2b1a707a4f54842ce12d7dd652f481d0632a1', 115, 9001),
-       (476, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/34/', 115, 9001),
-       (477, 'integration-test', 'ok', 115, 9001),
-       (478, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:34', 115, 9001),
-       (479, 'revision', '6cdb4682172656fe42394b5b165b626564e15775', 116, 9001),
-       (480, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/35/', 116, 9001),
-       (481, 'integration-test', 'ok', 116, 9001),
-       (482, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:35', 116, 9001),
-       (483, 'revision', 'b00fd39fa853c4c41421ea4e7a2a2e8832605606', 117, 9001),
-       (484, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/36/', 117, 9001),
-       (485, 'integration-test', 'ok', 117, 9001),
-       (486, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:36', 117, 9001),
-       (487, 'revision', '69e38423194af9d5b202e68c163eb5eb4e125e4d', 118, 9001),
-       (488, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/1/', 118, 9001),
-       (489, 'integration-test', 'broken', 118, 9001),
-       (490, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-1', 118, 9001),
-       (491, 'revision', 'b31462c6b491831f8354d5a049705bd1d9b80bfa', 119, 9001),
-       (492, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/2/', 119, 9001),
-       (493, 'integration-test', 'ok', 119, 9001),
-       (494, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-2', 119, 9001),
-       (495, 'revision', '48e4b60c72b63fe34728fd8b1400ae2177ed1624', 120, 9001),
-       (496, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/3/', 120, 9001),
-       (497, 'integration-test', 'ok', 120, 9001),
-       (498, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-3', 120, 9001),
-       (499, 'revision', '5bba2eb5a45fa7860e893deba946a98121fd31dd', 121, 9001),
-       (500, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/4/', 121, 9001),
-       (501, 'integration-test', 'ok', 121, 9001),
-       (502, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-4', 121, 9001),
-       (503, 'revision', '678dd00bcc4ba95eea78f64871f49c511dd141f2', 122, 9001),
-       (504, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/5/', 122, 9001),
-       (505, 'integration-test', 'ok', 122, 9001),
-       (506, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-5', 122, 9001),
-       (507, 'revision', '01b72fafd0f78318b3340c332bfe413ac7283b19', 123, 9001),
-       (508, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/6/', 123, 9001),
-       (509, 'integration-test', 'ok', 123, 9001),
-       (510, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-6', 123, 9001),
-       (511, 'revision', '4251eb3d5bf79ccba90a12bd6d4e0cc34879bb56', 124, 9001),
-       (512, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/7/', 124, 9001),
-       (513, 'integration-test', 'broken', 124, 9001),
-       (514, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-7', 124, 9001),
-       (515, 'revision', '5dd58f07a903b4a5e28d7b1f4f8615edbd5fce0b', 125, 9001),
-       (516, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/8/', 125, 9001),
-       (517, 'integration-test', 'broken', 125, 9001),
-       (518, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-8', 125, 9001),
-       (519, 'revision', '87d36986fa9474b75467314b899392aaca30e97d', 126, 9001),
-       (520, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/9/', 126, 9001),
-       (521, 'integration-test', 'ok', 126, 9001),
-       (522, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-9', 126, 9001),
-       (523, 'revision', '9e2b82feeb871a46194199197acb0e4a08f9bc92', 127, 9001),
-       (524, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/10/', 127, 9001),
-       (525, 'integration-test', 'broken', 127, 9001),
-       (526, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-10', 127, 9001),
-       (527, 'revision', 'd46b42fb47dfb39b0a37e6c49553de129ef90b60', 128, 9001),
-       (528, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/11/', 128, 9001),
-       (529, 'integration-test', 'ok', 128, 9001),
-       (530, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-142-11', 128, 9001),
-       (531, 'revision', 'df1be0d1abc9716f6d23e6491748214e0ec03004', 129, 9001),
-       (532, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/1/', 129, 9001),
-       (533, 'integration-test', 'ok', 129, 9001),
-       (534, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-1', 129, 9001),
-       (535, 'revision', '5970df0cb4e821b224003ecd913fb77d0b449c0c', 130, 9001),
-       (536, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/2/', 130, 9001),
-       (537, 'integration-test', 'broken', 130, 9001),
-       (538, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-2', 130, 9001),
-       (539, 'revision', 'e00c59620b94d34e2ce3b3370d7d751af6086ba6', 131, 9001),
-       (540, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/3/', 131, 9001),
-       (541, 'integration-test', 'ok', 131, 9001),
-       (542, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-3', 131, 9001),
-       (543, 'revision', '2f27a8247192a61f37774be679c826a0ed9696bc', 132, 9001),
-       (544, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/4/', 132, 9001),
-       (545, 'integration-test', 'ok', 132, 9001),
-       (546, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-4', 132, 9001),
-       (547, 'revision', 'fe384a9745b9f708c93b942cd5c3c1c09834c457', 133, 9001),
-       (548, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/5/', 133, 9001),
-       (549, 'integration-test', 'ok', 133, 9001),
-       (550, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-5', 133, 9001),
-       (551, 'revision', '2bcf05005ec782e0240fff6797cef08485aa25be', 134, 9001),
-       (552, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/6/', 134, 9001),
-       (553, 'integration-test', 'ok', 134, 9001),
-       (554, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-157-6', 134, 9001),
-       (555, 'revision', '3ccecae15480cd8abf059b8ebcc4eeaffd30ffa2', 135, 9001),
-       (556, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/1/', 135, 9001),
-       (557, 'integration-test', 'broken', 135, 9001),
-       (558, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-1', 135, 9001),
-       (559, 'revision', '387e37bc2a9603ee1dae2a51f3aeb77327235c83', 136, 9001),
-       (560, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/2/', 136, 9001),
-       (561, 'integration-test', 'ok', 136, 9001),
-       (562, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-2', 136, 9001),
-       (563, 'revision', 'f7951bf50cbc3372023273580c3ac35ca2877cfc', 137, 9001),
-       (564, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/3/', 137, 9001),
-       (565, 'integration-test', 'broken', 137, 9001),
-       (566, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-3', 137, 9001),
-       (567, 'revision', 'bbc1eb210ffb78f3e6990f57b108111dad01bbae', 138, 9001),
-       (568, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/4/', 138, 9001),
-       (569, 'integration-test', 'broken', 138, 9001),
-       (570, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-4', 138, 9001),
-       (571, 'revision', '416c0132afee974fc48e3a482ac821ee27104a6a', 139, 9001),
-       (572, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/5/', 139, 9001),
-       (573, 'integration-test', 'broken', 139, 9001),
-       (574, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-5', 139, 9001),
-       (575, 'revision', '4e93295011db3defbfa3e8aff1ae4b6e3835f434', 140, 9001),
-       (576, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/6/', 140, 9001),
-       (577, 'integration-test', 'ok', 140, 9001),
-       (578, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-6', 140, 9001),
-       (579, 'revision', 'ac73386bcd4168b9b2a12c7a8102bc562fd3be0c', 141, 9001),
-       (580, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/7/', 141, 9001),
-       (581, 'integration-test', 'ok', 141, 9001),
-       (582, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-7', 141, 9001),
-       (583, 'revision', '86e4b73d887efec26746b138b6ca003c149f97be', 142, 9001),
-       (584, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/8/', 142, 9001),
-       (585, 'integration-test', 'ok', 142, 9001),
-       (586, 'docker-image', 'registry.shiny-shop.example/shiny-shop-offerservice:shop-118-8', 142, 9001),
-       (587, 'revision', '77567d48e13084f0a925e72ccd402475441ed2ad', 143, 9001),
-       (588, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/1/', 143, 9001),
-       (589, 'integration-test', 'ok', 143, 9001),
-       (590, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:1', 143, 9001),
-       (591, 'revision', '286bdcad9bea118d44cad65531d9e10d35b0965f', 144, 9001),
-       (592, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/2/', 144, 9001),
-       (593, 'integration-test', 'ok', 144, 9001),
-       (594, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:2', 144, 9001),
-       (595, 'revision', '5c780548ceb5da594c2b1cfc9c16f5509e92261c', 145, 9001),
-       (596, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/3/', 145, 9001),
-       (597, 'integration-test', 'ok', 145, 9001),
-       (598, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:3', 145, 9001),
-       (599, 'revision', '6d4e65a82997dd5837c03e43f3734e1792d92810', 146, 9001),
-       (600, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/4/', 146, 9001),
-       (601, 'integration-test', 'ok', 146, 9001),
-       (602, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:4', 146, 9001),
-       (603, 'revision', '70e71b594f9eb98013deb6a79523c53cae677aa6', 147, 9001),
-       (604, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/5/', 147, 9001),
-       (605, 'integration-test', 'ok', 147, 9001),
-       (606, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:5', 147, 9001),
-       (607, 'revision', 'a2060635d6aa363a0913b6d1372cda384990cc3b', 148, 9001),
-       (608, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/6/', 148, 9001),
-       (609, 'integration-test', 'ok', 148, 9001),
-       (610, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:6', 148, 9001),
-       (611, 'revision', 'e805ec6f0c285a213a08d3bb37644f75cda94396', 149, 9001),
-       (612, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/7/', 149, 9001),
-       (613, 'integration-test', 'ok', 149, 9001),
-       (614, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:7', 149, 9001),
-       (615, 'revision', '14496c8e989ba6be4366ace32eaf849c4281b00b', 150, 9001),
-       (616, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/8/', 150, 9001),
-       (617, 'integration-test', 'ok', 150, 9001),
-       (618, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:8', 150, 9001),
-       (619, 'revision', '401afc0819f0d14b29ce25584e352225d383f3c3', 151, 9001),
-       (620, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/9/', 151, 9001),
-       (621, 'integration-test', 'ok', 151, 9001),
-       (622, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:9', 151, 9001),
-       (623, 'revision', '1ad9bc3c817d8f83db54cbabee349691020cf99c', 152, 9001),
-       (624, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/10/', 152, 9001),
-       (625, 'integration-test', 'ok', 152, 9001),
-       (626, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:10', 152, 9001),
-       (627, 'revision', '67d69682763087a8b2ee25622938704fe659b8fe', 153, 9001),
-       (628, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/11/', 153, 9001),
-       (629, 'integration-test', 'broken', 153, 9001),
-       (630, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:11', 153, 9001),
-       (631, 'revision', '16b5835a89cbec601954b6773044df67410dd665', 154, 9001),
-       (632, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/12/', 154, 9001),
-       (633, 'integration-test', 'ok', 154, 9001),
-       (634, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:12', 154, 9001),
-       (635, 'revision', '4d5417f279ee7436be390c28d11e1407532625a9', 155, 9001),
-       (636, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/13/', 155, 9001),
-       (637, 'integration-test', 'ok', 155, 9001),
-       (638, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:13', 155, 9001),
-       (639, 'revision', 'fb16d68d393db2244678c50db8e48533fd60a80e', 156, 9001),
-       (640, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/14/', 156, 9001),
-       (641, 'integration-test', 'ok', 156, 9001),
-       (642, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:14', 156, 9001),
-       (643, 'revision', 'ecb483a67283337ade2aedd7417b5af0114d7be8', 157, 9001),
-       (644, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/15/', 157, 9001),
-       (645, 'integration-test', 'ok', 157, 9001),
-       (646, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:15', 157, 9001),
-       (647, 'revision', '64e8cac1f67c8df6291fd7599899a42d51f209bc', 158, 9001),
-       (648, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/16/', 158, 9001),
-       (649, 'integration-test', 'ok', 158, 9001),
-       (650, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:16', 158, 9001),
-       (651, 'release.version', '2026.10.0', 158, 9001),
-       (652, 'release.name', 'Amber-Anchor', 158, 9001),
-       (653, 'release.date', '2026-10-05', 158, 9001),
-       (654, 'revision', '0287f2db4add4b398efabe6669011f8088076c51', 159, 9001),
-       (655, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/17/', 159, 9001),
-       (656, 'integration-test', 'ok', 159, 9001),
-       (657, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:17', 159, 9001),
-       (658, 'revision', 'c8fd56bba4e8e13389a1398076d8672b0a6bf605', 160, 9001),
-       (659, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/18/', 160, 9001),
-       (660, 'integration-test', 'ok', 160, 9001),
-       (661, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:18', 160, 9001),
-       (662, 'revision', '4000b0065555edf36a8111c936bf138f832491f5', 161, 9001),
-       (663, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/19/', 161, 9001),
-       (664, 'integration-test', 'ok', 161, 9001),
-       (665, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:19', 161, 9001),
-       (666, 'revision', 'decf342b7a1893b2ed7358bd2b6955806aa9aa44', 162, 9001),
-       (667, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/20/', 162, 9001),
-       (668, 'integration-test', 'ok', 162, 9001),
-       (669, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:20', 162, 9001),
-       (670, 'revision', '3a90b87b4f24572d0a8a9910bb37e214f7fb019a', 163, 9001),
-       (671, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/21/', 163, 9001),
-       (672, 'integration-test', 'ok', 163, 9001),
-       (673, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:21', 163, 9001),
-       (674, 'revision', 'c1fca126297c81ef2f1e5d79081c206cb56e7fc1', 164, 9001),
-       (675, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/22/', 164, 9001),
-       (676, 'integration-test', 'ok', 164, 9001),
-       (677, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:22', 164, 9001),
-       (678, 'release.version', '2026.10.1', 164, 9001),
-       (679, 'release.name', 'Brisk-Badger', 164, 9001),
-       (680, 'release.date', '2026-10-19', 164, 9001),
-       (681, 'revision', '70df54d3c7fbdd3df411a9ee318e24dc1912b273', 165, 9001),
-       (682, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/23/', 165, 9001),
-       (683, 'integration-test', 'ok', 165, 9001),
-       (684, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:23', 165, 9001),
-       (685, 'revision', '6dfa9877086ebea235b80e99c5ae81c67ae8110d', 166, 9001),
-       (686, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/24/', 166, 9001),
-       (687, 'integration-test', 'ok', 166, 9001),
-       (688, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:24', 166, 9001),
-       (689, 'revision', '24062de44fc2d1cb7252967eb3c9c4574ffdd996', 167, 9001),
-       (690, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/25/', 167, 9001),
-       (691, 'integration-test', 'ok', 167, 9001),
-       (692, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:25', 167, 9001),
-       (693, 'revision', 'e2441193766a06564fc7468954063b2ceb0fba2e', 168, 9001),
-       (694, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/26/', 168, 9001),
-       (695, 'integration-test', 'ok', 168, 9001),
-       (696, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:26', 168, 9001),
-       (697, 'revision', 'bc47f008423419010ab4f50d90dfd1b5b0dff88f', 169, 9001),
-       (698, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/27/', 169, 9001),
-       (699, 'integration-test', 'ok', 169, 9001),
-       (700, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:27', 169, 9001),
-       (701, 'release.version', '2026.11.0', 169, 9001),
-       (702, 'release.name', 'Cosmic-Cactus', 169, 9001),
-       (703, 'release.date', '2026-11-09', 169, 9001),
-       (704, 'revision', 'e3d2e4fb5135f8c0ace16c80533e959ca8daaf02', 170, 9001),
-       (705, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/28/', 170, 9001),
-       (706, 'integration-test', 'ok', 170, 9001),
-       (707, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:28', 170, 9001),
-       (708, 'revision', '7b8854423a1967ad090178d7a8176cbcdb113bb5', 171, 9001),
-       (709, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/29/', 171, 9001),
-       (710, 'integration-test', 'ok', 171, 9001),
-       (711, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:29', 171, 9001),
-       (712, 'revision', '78bb986c213af611e0391aeaa48f95b80f8d4a38', 172, 9001),
-       (713, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/1/', 172, 9001),
-       (714, 'integration-test', 'ok', 172, 9001),
-       (715, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-1', 172, 9001),
-       (716, 'revision', 'bd7385e9ed4e9dd7d51d31bd170e50d2536d21a7', 173, 9001),
-       (717, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/2/', 173, 9001),
-       (718, 'integration-test', 'ok', 173, 9001),
-       (719, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-2', 173, 9001),
-       (720, 'revision', '86d0596070cc80da25bb46355ecb92aca24c9dba', 174, 9001),
-       (721, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/3/', 174, 9001),
-       (722, 'integration-test', 'ok', 174, 9001),
-       (723, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-3', 174, 9001),
-       (724, 'revision', 'fb3ef213c612dc6f90fb9ae836535c5788636bac', 175, 9001),
-       (725, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/4/', 175, 9001),
-       (726, 'integration-test', 'ok', 175, 9001),
-       (727, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-4', 175, 9001),
-       (728, 'revision', '9bde2f4190607cc7c0babd7bff1dafb2f1ad256a', 176, 9001),
-       (729, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/5/', 176, 9001),
-       (730, 'integration-test', 'broken', 176, 9001),
-       (731, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-5', 176, 9001),
-       (732, 'revision', '7e4681c4994e181ef7d725b3a1049c138721f532', 177, 9001),
-       (733, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/6/', 177, 9001),
-       (734, 'integration-test', 'ok', 177, 9001),
-       (735, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-6', 177, 9001),
-       (736, 'revision', '204026403c782b8961205ced2532cc6dc10c0dd8', 178, 9001),
-       (737, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/7/', 178, 9001),
-       (738, 'integration-test', 'ok', 178, 9001),
-       (739, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-7', 178, 9001),
-       (740, 'revision', 'b18570656cfec697e60c734be21fe4ef79a11253', 179, 9001),
-       (741, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/8/', 179, 9001),
-       (742, 'integration-test', 'ok', 179, 9001),
-       (743, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-153-8', 179, 9001),
-       (744, 'revision', 'd97ad7081f36bdd9e3473bd29cb0a2cfd2f92d8c', 180, 9001),
-       (745, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/1/', 180, 9001),
-       (746, 'integration-test', 'broken', 180, 9001),
-       (747, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-1', 180, 9001),
-       (748, 'revision', 'fb1c1acd42fb8e22329cb6d36d293c5dad109b1f', 181, 9001),
-       (749, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/2/', 181, 9001),
-       (750, 'integration-test', 'ok', 181, 9001),
-       (751, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-2', 181, 9001),
-       (752, 'revision', 'd69fc34b456a0d5f6ce85da1bc1e79ad874eca7a', 182, 9001),
-       (753, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/3/', 182, 9001),
-       (754, 'integration-test', 'ok', 182, 9001),
-       (755, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-3', 182, 9001),
-       (756, 'revision', 'b0ab6b3a9764b243b22296b7c6440011cecfc47f', 183, 9001),
-       (757, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/4/', 183, 9001),
-       (758, 'integration-test', 'broken', 183, 9001),
-       (759, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-4', 183, 9001),
-       (760, 'revision', 'ef09376d3f86e977cd2b44610be494a491a5e5da', 184, 9001),
-       (761, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/5/', 184, 9001),
-       (762, 'integration-test', 'ok', 184, 9001),
-       (763, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-5', 184, 9001),
-       (764, 'revision', '5a531696f06ce019cef506c1f72b0c802bd961d9', 185, 9001),
-       (765, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/6/', 185, 9001),
-       (766, 'integration-test', 'ok', 185, 9001),
-       (767, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-6', 185, 9001),
-       (768, 'revision', '931f885d64205af2da49c4cda14dc49db624907e', 186, 9001),
-       (769, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/7/', 186, 9001),
-       (770, 'integration-test', 'ok', 186, 9001),
-       (771, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-7', 186, 9001),
-       (772, 'revision', '6b1c2735fad3110dbaf7f0cc7637b83ab13d4ead', 187, 9001),
-       (773, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/8/', 187, 9001),
-       (774, 'integration-test', 'ok', 187, 9001),
-       (775, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-8', 187, 9001),
-       (776, 'revision', 'c945c1a9130ef0191d1f0d240991824d90c592b6', 188, 9001),
-       (777, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/9/', 188, 9001),
-       (778, 'integration-test', 'ok', 188, 9001),
-       (779, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-9', 188, 9001),
-       (780, 'revision', 'b99da71160ec1da3c4a568e515f4084006d047d9', 189, 9001),
-       (781, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/10/', 189, 9001),
-       (782, 'integration-test', 'ok', 189, 9001),
-       (783, 'docker-image', 'registry.shiny-shop.example/shiny-shop-cart:shop-131-10', 189, 9001),
-       (784, 'revision', '18c469930a1b1b47c5db740796b7f6f3cf28e1ea', 190, 9001),
-       (785, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/1/', 190, 9001),
-       (786, 'integration-test', 'ok', 190, 9001),
-       (787, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:1', 190, 9001),
-       (788, 'revision', '590fb16825043583f77f3ee492cbb4fa00bbb4f9', 191, 9001),
-       (789, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/2/', 191, 9001),
-       (790, 'integration-test', 'ok', 191, 9001),
-       (791, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:2', 191, 9001),
-       (792, 'revision', 'efbf674d2bd95bae5adc854a53bcf60988b48e6a', 192, 9001),
-       (793, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/3/', 192, 9001),
-       (794, 'integration-test', 'ok', 192, 9001),
-       (795, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:3', 192, 9001),
-       (796, 'revision', 'd2067a5521fa28c04215edb29fc4d2c7b2b2fdee', 193, 9001),
-       (797, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/4/', 193, 9001),
-       (798, 'integration-test', 'ok', 193, 9001),
-       (799, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:4', 193, 9001),
-       (800, 'revision', 'c1e256ba22d4bb8dc9fb956b1584d0b37a4ba3a9', 194, 9001),
-       (801, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/5/', 194, 9001),
-       (802, 'integration-test', 'ok', 194, 9001),
-       (803, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:5', 194, 9001),
-       (804, 'revision', '8c6d556dc4c51645fb091db5451f8cb820ca850f', 195, 9001),
-       (805, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/6/', 195, 9001),
-       (806, 'integration-test', 'ok', 195, 9001),
-       (807, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:6', 195, 9001),
-       (808, 'revision', 'a3d74552038b36ad15ac0aa9576c8d88212f46ef', 196, 9001),
-       (809, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/7/', 196, 9001),
-       (810, 'integration-test', 'ok', 196, 9001),
-       (811, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:7', 196, 9001),
-       (812, 'revision', '958c7ea97243ead667129fe2fc93a73fbb9177c6', 197, 9001),
-       (813, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/8/', 197, 9001),
-       (814, 'integration-test', 'ok', 197, 9001),
-       (815, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:8', 197, 9001),
-       (816, 'revision', '1036874d9b7334a9c5fb69ca81b4616e043d4330', 198, 9001),
-       (817, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/9/', 198, 9001),
-       (818, 'integration-test', 'ok', 198, 9001),
-       (819, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:9', 198, 9001),
-       (820, 'revision', '57d273d48ed1b2b2a1e308b9527d34f63cd4089b', 199, 9001),
-       (821, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/10/', 199, 9001),
-       (822, 'integration-test', 'ok', 199, 9001),
-       (823, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:10', 199, 9001),
-       (824, 'revision', '912e203e5ce9afee825970f322cb089ced3d3d89', 200, 9001),
-       (825, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/11/', 200, 9001),
-       (826, 'integration-test', 'ok', 200, 9001),
-       (827, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:11', 200, 9001),
-       (828, 'revision', '098d5d0eac63adec5784aed20e7397e7a2cc85cf', 201, 9001),
-       (829, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/12/', 201, 9001),
-       (830, 'integration-test', 'ok', 201, 9001),
-       (831, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:12', 201, 9001),
-       (832, 'revision', '80b27244d7405506e32732b6029dbc7e793becc6', 202, 9001),
-       (833, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/13/', 202, 9001),
-       (834, 'integration-test', 'ok', 202, 9001),
-       (835, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:13', 202, 9001),
-       (836, 'revision', 'b8952cf12a91ae411b8d518e7d761bed839d7863', 203, 9001),
-       (837, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/14/', 203, 9001),
-       (838, 'integration-test', 'ok', 203, 9001),
-       (839, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:14', 203, 9001),
-       (840, 'revision', '5802cd5641472b9a8693c5d7ec7d3b4fbe24d290', 204, 9001),
-       (841, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/15/', 204, 9001),
-       (842, 'integration-test', 'ok', 204, 9001),
-       (843, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:15', 204, 9001),
-       (844, 'revision', '2e5b481455a4b107deadd44929801707f857fb78', 205, 9001),
-       (845, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/16/', 205, 9001),
-       (846, 'integration-test', 'broken', 205, 9001),
-       (847, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:16', 205, 9001),
-       (848, 'revision', 'a94b35825f74b4d5b1c106f6c2fd10290ebb749d', 206, 9001),
-       (849, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/17/', 206, 9001),
-       (850, 'integration-test', 'ok', 206, 9001),
-       (851, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:17', 206, 9001),
-       (852, 'revision', 'a4c356573d1d78f0876bcb173122c844b7fcf6c6', 207, 9001),
-       (853, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/18/', 207, 9001),
-       (854, 'integration-test', 'ok', 207, 9001),
-       (855, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:18', 207, 9001),
-       (856, 'revision', 'b6d5ba01679bfb3ad1658284d40ac9d2acdd9c21', 208, 9001),
-       (857, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/19/', 208, 9001),
-       (858, 'integration-test', 'ok', 208, 9001),
-       (859, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:19', 208, 9001),
-       (860, 'revision', 'd84bfd1a5eb38371e3107cae7fe1a0b18d47fac8', 209, 9001),
-       (861, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/20/', 209, 9001),
-       (862, 'integration-test', 'ok', 209, 9001),
-       (863, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:20', 209, 9001),
-       (864, 'revision', '0a31ef4093a5da7a97e0c2611f26ea50fe5580d8', 210, 9001),
-       (865, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/21/', 210, 9001),
-       (866, 'integration-test', 'ok', 210, 9001),
-       (867, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:21', 210, 9001),
-       (868, 'revision', '78d35ea8032fd0d6c5d11085239251337ec9b321', 211, 9001),
-       (869, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/22/', 211, 9001),
-       (870, 'integration-test', 'ok', 211, 9001),
-       (871, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:22', 211, 9001),
-       (872, 'revision', 'a89948a4473bba2e81c08f30d7b6eb21f1e8a49e', 212, 9001),
-       (873, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/23/', 212, 9001),
-       (874, 'integration-test', 'ok', 212, 9001),
-       (875, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:23', 212, 9001),
-       (876, 'release.version', '2026.10.0', 212, 9001),
-       (877, 'release.name', 'Amber-Anchor', 212, 9001),
-       (878, 'release.date', '2026-10-05', 212, 9001),
-       (879, 'revision', 'f413af8750046cc1eeeacaef8eac37a5cf6c5629', 213, 9001),
-       (880, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/24/', 213, 9001),
-       (881, 'integration-test', 'ok', 213, 9001),
-       (882, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:24', 213, 9001),
-       (883, 'revision', 'cc92b537b0dbc4e423da2249c48e6d257f914b09', 214, 9001),
-       (884, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/25/', 214, 9001),
-       (885, 'integration-test', 'ok', 214, 9001),
-       (886, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:25', 214, 9001),
-       (887, 'revision', '887bab279f4424dd942742b2a055a12ce60e2b9e', 215, 9001),
-       (888, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/26/', 215, 9001),
-       (889, 'integration-test', 'ok', 215, 9001),
-       (890, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:26', 215, 9001),
-       (891, 'revision', '265410723b8f56c334ee90bdd78042f80053641b', 216, 9001),
-       (892, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/27/', 216, 9001),
-       (893, 'integration-test', 'ok', 216, 9001),
-       (894, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:27', 216, 9001),
-       (895, 'revision', '113903fd26007fd0e13b9db7e51a0fd89e9d5dae', 217, 9001),
-       (896, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/28/', 217, 9001),
-       (897, 'integration-test', 'ok', 217, 9001),
-       (898, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:28', 217, 9001),
-       (899, 'revision', '46baa66291f77104fc75a0b0364ff2d5730e681b', 218, 9001),
-       (900, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/29/', 218, 9001),
-       (901, 'integration-test', 'ok', 218, 9001),
-       (902, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:29', 218, 9001),
-       (903, 'revision', '31b99971d3e4a516fd7af5803ab216161bb2f058', 219, 9001),
-       (904, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/30/', 219, 9001),
-       (905, 'integration-test', 'broken', 219, 9001),
-       (906, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:30', 219, 9001),
-       (907, 'revision', 'b2083112715f8ac53544f8fc672418d4c2012f60', 220, 9001),
-       (908, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/31/', 220, 9001),
-       (909, 'integration-test', 'broken', 220, 9001),
-       (910, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:31', 220, 9001),
-       (911, 'release.version', '2026.10.1', 220, 9001),
-       (912, 'release.name', 'Brisk-Badger', 220, 9001),
-       (913, 'release.date', '2026-10-19', 220, 9001),
-       (914, 'revision', 'b4eea8b0bcef08ab03cc5b9992237367369f29ba', 221, 9001),
-       (915, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/32/', 221, 9001),
-       (916, 'integration-test', 'broken', 221, 9001),
-       (917, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:32', 221, 9001),
-       (918, 'revision', '683842d5fd8507f23377875fd3381e5fe3f3d427', 222, 9001),
-       (919, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/33/', 222, 9001),
-       (920, 'integration-test', 'ok', 222, 9001),
-       (921, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:33', 222, 9001),
-       (922, 'revision', '69ca5103d66c3fa4ffdeff0261f253347c33928d', 223, 9001),
-       (923, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/34/', 223, 9001),
-       (924, 'integration-test', 'ok', 223, 9001),
-       (925, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:34', 223, 9001),
-       (926, 'revision', '7017e88aa6b6c13f0891e057a0b7ac3812492f07', 224, 9001),
-       (927, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/35/', 224, 9001),
-       (928, 'integration-test', 'ok', 224, 9001),
-       (929, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:35', 224, 9001),
-       (930, 'revision', '6d11ba638a2387af1f88f508033561a2fd716cd2', 225, 9001),
-       (931, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/36/', 225, 9001),
-       (932, 'integration-test', 'ok', 225, 9001),
-       (933, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:36', 225, 9001),
-       (934, 'revision', '214a4a88409f553baacbecb2c6a9a6d5215f0ca4', 226, 9001),
-       (935, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/37/', 226, 9001),
-       (936, 'integration-test', 'ok', 226, 9001),
-       (937, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:37', 226, 9001),
-       (938, 'revision', '9c7cd901712b98f861e2447fe2665be7b0ac6e57', 227, 9001),
-       (939, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/38/', 227, 9001),
-       (940, 'integration-test', 'ok', 227, 9001),
-       (941, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:38', 227, 9001),
-       (942, 'release.version', '2026.11.0', 227, 9001),
-       (943, 'release.name', 'Cosmic-Cactus', 227, 9001),
-       (944, 'release.date', '2026-11-09', 227, 9001),
-       (945, 'revision', '4dc2fbd780d8c881c7bc7cbd9c8b6744421bfbee', 228, 9001),
-       (946, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/39/', 228, 9001),
-       (947, 'integration-test', 'ok', 228, 9001),
-       (948, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:39', 228, 9001),
-       (949, 'revision', '486d2a7a5dda96d8293662398ff4a4bca4eb95c1', 229, 9001),
-       (950, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/40/', 229, 9001),
-       (951, 'integration-test', 'ok', 229, 9001),
-       (952, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:40', 229, 9001),
-       (953, 'revision', 'ed508e2c5eafa020a1d01ecaae8c9b8f61f1e54a', 230, 9001),
-       (954, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/41/', 230, 9001),
-       (955, 'integration-test', 'broken', 230, 9001),
-       (956, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:41', 230, 9001),
-       (957, 'revision', '921e6eaca774555dd14537a7419f9309ccf57d71', 231, 9001),
-       (958, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/1/', 231, 9001),
-       (959, 'integration-test', 'ok', 231, 9001),
-       (960, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-1', 231, 9001),
-       (961, 'revision', '3d4aef3bc7b24474a10b0a5a5243f4582f8ab1de', 232, 9001),
-       (962, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/2/', 232, 9001),
-       (963, 'integration-test', 'ok', 232, 9001),
-       (964, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-2', 232, 9001),
-       (965, 'revision', '740cbaaadbe4fdfe442d6d84fc0d9f18e8881f0e', 233, 9001),
-       (966, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/3/', 233, 9001),
-       (967, 'integration-test', 'broken', 233, 9001),
-       (968, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-3', 233, 9001),
-       (969, 'revision', '0c7b76253e6674ebb923820f0aede90189efc483', 234, 9001),
-       (970, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/4/', 234, 9001),
-       (971, 'integration-test', 'broken', 234, 9001),
-       (972, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-4', 234, 9001),
-       (973, 'revision', '1e2f20869b6c2dc823e415410fa73615f23a147c', 235, 9001),
-       (974, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/5/', 235, 9001),
-       (975, 'integration-test', 'ok', 235, 9001),
-       (976, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-5', 235, 9001),
-       (977, 'revision', '51111aed591887aca96ad913874758f90d6bc4d1', 236, 9001),
-       (978, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/6/', 236, 9001),
-       (979, 'integration-test', 'broken', 236, 9001),
-       (980, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-6', 236, 9001),
-       (981, 'revision', '60343f30192973a603529e3f661a7ba260a59990', 237, 9001),
-       (982, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/7/', 237, 9001),
-       (983, 'integration-test', 'ok', 237, 9001),
-       (984, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-7', 237, 9001),
-       (985, 'revision', 'aa8ef8823eed3cdd792f3d0f13df4e9d33351f78', 238, 9001),
-       (986, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/8/', 238, 9001),
-       (987, 'integration-test', 'broken', 238, 9001),
-       (988, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-8', 238, 9001),
-       (989, 'revision', '79b6dee690bace1238a61663595ddd011743c295', 239, 9001),
-       (990, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/9/', 239, 9001),
-       (991, 'integration-test', 'ok', 239, 9001),
-       (992, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-9', 239, 9001),
-       (993, 'revision', 'd4636b06c64080ddac47555b96624028817d0120', 240, 9001),
-       (994, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/10/', 240, 9001),
-       (995, 'integration-test', 'ok', 240, 9001),
-       (996, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-10', 240, 9001),
-       (997, 'revision', '004897d75271baa26a988af94ff5c63bccbcbdd4', 241, 9001),
-       (998, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/11/', 241, 9001),
-       (999, 'integration-test', 'ok', 241, 9001),
-       (1000, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-11', 241, 9001),
-       (1001, 'revision', 'eead39003ef921a8ef654b3280491cf9acd8adc3', 242, 9001),
-       (1002, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/12/', 242, 9001),
-       (1003, 'integration-test', 'ok', 242, 9001),
-       (1004, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-12', 242, 9001),
-       (1005, 'revision', 'b58daa0f7bda51eca0d5189587c9a1a13bce09ac', 243, 9001),
-       (1006, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/13/', 243, 9001),
-       (1007, 'integration-test', 'ok', 243, 9001),
-       (1008, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-13', 243, 9001),
-       (1009, 'revision', '08ea022c300345cbcdfb8d9d3996da1674c81d1e', 244, 9001),
-       (1010, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/14/', 244, 9001),
-       (1011, 'integration-test', 'ok', 244, 9001),
-       (1012, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-161-14', 244, 9001),
-       (1013, 'revision', '5802b363148886258485875b86aaa68c14d3acd4', 245, 9001),
-       (1014, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/1/', 245, 9001),
-       (1015, 'integration-test', 'ok', 245, 9001),
-       (1016, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-149-1', 245, 9001),
-       (1017, 'revision', '5709c008b0269b8991cfd9575fcbe64741cb71ec', 246, 9001),
-       (1018, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/2/', 246, 9001),
-       (1019, 'integration-test', 'broken', 246, 9001),
-       (1020, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-149-2', 246, 9001),
-       (1021, 'revision', '11e26d354f0061a9cd0cb0920c12de95314e21e9', 247, 9001),
-       (1022, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/3/', 247, 9001),
-       (1023, 'integration-test', 'ok', 247, 9001),
-       (1024, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-149-3', 247, 9001),
-       (1025, 'revision', '8437b3a8aac956b3e8f3c530e97b5f296c71f444', 248, 9001),
-       (1026, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/4/', 248, 9001),
-       (1027, 'integration-test', 'ok', 248, 9001),
-       (1028, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-149-4', 248, 9001),
-       (1029, 'revision', 'da4d934f7454f611d45195dd26dd2a00822313a9', 249, 9001),
-       (1030, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/1/', 249, 9001),
-       (1031, 'integration-test', 'ok', 249, 9001),
-       (1032, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-1', 249, 9001),
-       (1033, 'revision', 'de26994c7f706b9e4f7b73711ce144577e860d8c', 250, 9001),
-       (1034, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/2/', 250, 9001),
-       (1035, 'integration-test', 'broken', 250, 9001),
-       (1036, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-2', 250, 9001),
-       (1037, 'revision', '3169f12c3f0e27a4eb5153e077a1e0a29e28a4f8', 251, 9001),
-       (1038, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/3/', 251, 9001),
-       (1039, 'integration-test', 'ok', 251, 9001),
-       (1040, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-3', 251, 9001),
-       (1041, 'revision', 'eb21757a9425f4d254b85cc87c22466a59c7045c', 252, 9001),
-       (1042, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/4/', 252, 9001),
-       (1043, 'integration-test', 'broken', 252, 9001),
-       (1044, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-4', 252, 9001),
-       (1045, 'revision', '88e94939faa0e624f4b86a79ec6e07103a5b1ecb', 253, 9001),
-       (1046, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/5/', 253, 9001),
-       (1047, 'integration-test', 'ok', 253, 9001),
-       (1048, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-5', 253, 9001),
-       (1049, 'revision', '4d6b71f013d40e8f5425f181c62a5177880d051a', 254, 9001),
-       (1050, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/6/', 254, 9001),
-       (1051, 'integration-test', 'ok', 254, 9001),
-       (1052, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-6', 254, 9001),
-       (1053, 'revision', 'a4bf43a3358ad2ff88bdf93146a9c63ab6233f48', 255, 9001),
-       (1054, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/7/', 255, 9001),
-       (1055, 'integration-test', 'ok', 255, 9001),
-       (1056, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-7', 255, 9001),
-       (1057, 'revision', '6115976234446b5927a075bb552cbbe079895d2e', 256, 9001),
-       (1058, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/8/', 256, 9001),
-       (1059, 'integration-test', 'ok', 256, 9001),
-       (1060, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-8', 256, 9001),
-       (1061, 'revision', 'ca5d07f9d060ce39548cb68e6f5bbcdf9d190aff', 257, 9001),
-       (1062, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/9/', 257, 9001),
-       (1063, 'integration-test', 'ok', 257, 9001),
-       (1064, 'docker-image', 'registry.shiny-shop.example/shiny-shop-checkout:shop-120-9', 257, 9001),
-       (1065, 'revision', '03b3c91671767d68be26e470b4f0729525f26e07', 258, 9001),
-       (1066, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/1/', 258, 9001),
-       (1067, 'integration-test', 'ok', 258, 9001),
-       (1068, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:1', 258, 9001),
-       (1069, 'revision', '6bf3e30c6fba7bdd1aa2650fd06475c0791d864e', 259, 9001),
-       (1070, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/2/', 259, 9001),
-       (1071, 'integration-test', 'ok', 259, 9001),
-       (1072, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:2', 259, 9001),
-       (1073, 'revision', '6065552fa7551ee8815c4c715e110c4b9ce223de', 260, 9001),
-       (1074, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/3/', 260, 9001),
-       (1075, 'integration-test', 'broken', 260, 9001),
-       (1076, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:3', 260, 9001),
-       (1077, 'revision', 'fd416bb02699ffb260def8e0e8f448365de5daba', 261, 9001),
-       (1078, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/4/', 261, 9001),
-       (1079, 'integration-test', 'ok', 261, 9001),
-       (1080, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:4', 261, 9001),
-       (1081, 'revision', 'b9b2465a9ccfa847470a138a1bfcf8fb6f493144', 262, 9001),
-       (1082, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/5/', 262, 9001),
-       (1083, 'integration-test', 'ok', 262, 9001),
-       (1084, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:5', 262, 9001),
-       (1085, 'revision', 'ad4f741e7b91069c65cd37f1ae5d9cf8c646b63d', 263, 9001),
-       (1086, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/6/', 263, 9001),
-       (1087, 'integration-test', 'ok', 263, 9001),
-       (1088, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:6', 263, 9001),
-       (1089, 'revision', '665baa3010c64571cc695c6770b66e1e591740fd', 264, 9001),
-       (1090, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/7/', 264, 9001),
-       (1091, 'integration-test', 'ok', 264, 9001),
-       (1092, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:7', 264, 9001),
-       (1093, 'revision', 'a98236693cc713b2c23bbb09e76ebc01258e05ca', 265, 9001),
-       (1094, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/8/', 265, 9001),
-       (1095, 'integration-test', 'ok', 265, 9001),
-       (1096, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:8', 265, 9001),
-       (1097, 'revision', '93ee6062aa4437469ac31fbbd6bc1dcec247948c', 266, 9001),
-       (1098, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/9/', 266, 9001),
-       (1099, 'integration-test', 'ok', 266, 9001),
-       (1100, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:9', 266, 9001),
-       (1101, 'revision', 'cc8905f61ef4ed8dc10617ac8727bbf42d0cf13c', 267, 9001),
-       (1102, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/10/', 267, 9001),
-       (1103, 'integration-test', 'ok', 267, 9001),
-       (1104, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:10', 267, 9001),
-       (1105, 'revision', '77091ea1f60929942f95138c2172eb9fe6a9b47a', 268, 9001),
-       (1106, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/11/', 268, 9001),
-       (1107, 'integration-test', 'ok', 268, 9001),
-       (1108, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:11', 268, 9001),
-       (1109, 'revision', '94cdb7755d0e1bb94632e381567583488d2bedfa', 269, 9001),
-       (1110, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/12/', 269, 9001),
-       (1111, 'integration-test', 'ok', 269, 9001),
-       (1112, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:12', 269, 9001),
-       (1113, 'revision', '241951e9ae480720956fdd499c8604db8957bccc', 270, 9001),
-       (1114, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/13/', 270, 9001),
-       (1115, 'integration-test', 'ok', 270, 9001),
-       (1116, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:13', 270, 9001),
-       (1117, 'revision', '8a0cfeea1af23bf28340fddd479eef98d0bbdb9b', 271, 9001),
-       (1118, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/14/', 271, 9001),
-       (1119, 'integration-test', 'ok', 271, 9001),
-       (1120, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:14', 271, 9001),
-       (1121, 'revision', 'baabac92ae932596e0f0a9dc04540e956e5851fb', 272, 9001),
-       (1122, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/15/', 272, 9001),
-       (1123, 'integration-test', 'ok', 272, 9001),
-       (1124, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:15', 272, 9001),
-       (1125, 'revision', '52859bb9622d15f2ef569bc55c371858f9e5cc7e', 273, 9001),
-       (1126, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/16/', 273, 9001),
-       (1127, 'integration-test', 'broken', 273, 9001),
-       (1128, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:16', 273, 9001),
-       (1129, 'revision', '473f78ec549cfd53b2eb8bc3f3af49c0c370ae07', 274, 9001),
-       (1130, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/17/', 274, 9001),
-       (1131, 'integration-test', 'ok', 274, 9001),
-       (1132, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:17', 274, 9001),
-       (1133, 'revision', '1390767ade25b8e2e6dba27f1672f9e7bd67fb80', 275, 9001),
-       (1134, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/18/', 275, 9001),
-       (1135, 'integration-test', 'ok', 275, 9001),
-       (1136, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:18', 275, 9001),
-       (1137, 'release.version', '2026.10.0', 275, 9001),
-       (1138, 'release.name', 'Amber-Anchor', 275, 9001),
-       (1139, 'release.date', '2026-10-05', 275, 9001),
-       (1140, 'revision', '3c6eb911a50ff2f31a2263fbfa19bf6352e4cf6d', 276, 9001),
-       (1141, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/19/', 276, 9001),
-       (1142, 'integration-test', 'ok', 276, 9001),
-       (1143, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:19', 276, 9001),
-       (1144, 'revision', 'd40437db610f2a0766cc2e302c98e4fbf15e338b', 277, 9001),
-       (1145, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/20/', 277, 9001),
-       (1146, 'integration-test', 'ok', 277, 9001),
-       (1147, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:20', 277, 9001),
-       (1148, 'revision', '53f5a93a95812232add26002fff352a4d46b8a0f', 278, 9001),
-       (1149, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/21/', 278, 9001),
-       (1150, 'integration-test', 'broken', 278, 9001),
-       (1151, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:21', 278, 9001),
-       (1152, 'revision', '448546a8b376088ecdca7f8afe11be6ce2a58c73', 279, 9001),
-       (1153, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/22/', 279, 9001),
-       (1154, 'integration-test', 'ok', 279, 9001),
-       (1155, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:22', 279, 9001),
-       (1156, 'revision', '139b0f8dac89ea9bf8e046bf36f40601c77a9738', 280, 9001),
-       (1157, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/23/', 280, 9001),
-       (1158, 'integration-test', 'ok', 280, 9001),
-       (1159, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:23', 280, 9001),
-       (1160, 'revision', 'd7e0909e824c3a57e62157921f7e06a2c41ec441', 281, 9001),
-       (1161, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/24/', 281, 9001),
-       (1162, 'integration-test', 'ok', 281, 9001),
-       (1163, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:24', 281, 9001),
-       (1164, 'revision', '7b4d4fd6658e3691969b486f1a67bb29bdecb286', 282, 9001),
-       (1165, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/25/', 282, 9001),
-       (1166, 'integration-test', 'ok', 282, 9001),
-       (1167, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:25', 282, 9001),
-       (1168, 'release.version', '2026.10.1', 282, 9001),
-       (1169, 'release.name', 'Brisk-Badger', 282, 9001),
-       (1170, 'release.date', '2026-10-19', 282, 9001),
-       (1171, 'revision', '03b0fe47cbf1715bbd675bdaf5c044bfa562e089', 283, 9001),
-       (1172, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/26/', 283, 9001),
-       (1173, 'integration-test', 'ok', 283, 9001),
-       (1174, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:26', 283, 9001),
-       (1175, 'revision', 'c1de1ae7b43724d396bcf7e632212f6d2d2408a8', 284, 9001),
-       (1176, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/27/', 284, 9001),
-       (1177, 'integration-test', 'ok', 284, 9001),
-       (1178, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:27', 284, 9001),
-       (1179, 'revision', 'c37ef3c780d84fc5570b20f65a48c2133b1dcf27', 285, 9001),
-       (1180, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/28/', 285, 9001),
-       (1181, 'integration-test', 'ok', 285, 9001),
-       (1182, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:28', 285, 9001),
-       (1183, 'revision', 'e18605f90d421ba3e2574ce545584a679aec7ce0', 286, 9001),
-       (1184, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/29/', 286, 9001),
-       (1185, 'integration-test', 'ok', 286, 9001),
-       (1186, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:29', 286, 9001),
-       (1187, 'revision', 'e712fff42107aefbd208fffa73ef611727a732d5', 287, 9001),
-       (1188, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/30/', 287, 9001),
-       (1189, 'integration-test', 'ok', 287, 9001),
-       (1190, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:30', 287, 9001),
-       (1191, 'release.version', '2026.11.0', 287, 9001),
-       (1192, 'release.name', 'Cosmic-Cactus', 287, 9001),
-       (1193, 'release.date', '2026-11-09', 287, 9001),
-       (1194, 'revision', '4eca5340f61f22815c46904865f460e8d8ac36f0', 288, 9001),
-       (1195, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/31/', 288, 9001),
-       (1196, 'integration-test', 'ok', 288, 9001),
-       (1197, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:31', 288, 9001),
-       (1198, 'revision', '16ce4889caed232136b2bb70cd3592a6b26dc416', 289, 9001),
-       (1199, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/32/', 289, 9001),
-       (1200, 'integration-test', 'ok', 289, 9001),
-       (1201, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:32', 289, 9001),
-       (1202, 'revision', '8b3dab90fb5ea7d62e312b0f46abdb0b6c1425d5', 290, 9001),
-       (1203, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/33/', 290, 9001),
-       (1204, 'integration-test', 'ok', 290, 9001),
-       (1205, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:33', 290, 9001),
-       (1206, 'revision', '0dad738644d88cd49ce823215c8327204c39d6f9', 291, 9001),
-       (1207, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/1/', 291, 9001),
-       (1208, 'integration-test', 'ok', 291, 9001),
-       (1209, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-1', 291, 9001),
-       (1210, 'revision', '67f963125fa3d83c380decd43670ca722a1e7e35', 292, 9001),
-       (1211, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/2/', 292, 9001),
-       (1212, 'integration-test', 'ok', 292, 9001),
-       (1213, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-2', 292, 9001),
-       (1214, 'revision', '079d9e8edaa4364f5311b347fc2bac980659566c', 293, 9001),
-       (1215, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/3/', 293, 9001),
-       (1216, 'integration-test', 'broken', 293, 9001),
-       (1217, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-3', 293, 9001),
-       (1218, 'revision', '7a3921cb07fa60df6d7901885e1b7eca6bc3d5e6', 294, 9001),
-       (1219, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/4/', 294, 9001),
-       (1220, 'integration-test', 'broken', 294, 9001),
-       (1221, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-4', 294, 9001),
-       (1222, 'revision', '2bd1933aeb4b79b3a0962bd2bf10957afcb4550b', 295, 9001),
-       (1223, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/5/', 295, 9001),
-       (1224, 'integration-test', 'ok', 295, 9001),
-       (1225, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-5', 295, 9001),
-       (1226, 'revision', '7d837e692ae4aa1a040001ae06c66e5ead00a098', 296, 9001),
-       (1227, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/6/', 296, 9001),
-       (1228, 'integration-test', 'ok', 296, 9001),
-       (1229, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-6', 296, 9001),
-       (1230, 'revision', '5f1934c6695907d8d6966a099f3403dfb1c7d495', 297, 9001),
-       (1231, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/7/', 297, 9001),
-       (1232, 'integration-test', 'ok', 297, 9001),
-       (1233, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-160-7', 297, 9001),
-       (1234, 'revision', '5c239aedb0935717fe2bcfbd650a0f251abfb22a', 298, 9001),
-       (1235, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/1/', 298, 9001),
-       (1236, 'integration-test', 'broken', 298, 9001),
-       (1237, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-166-1', 298, 9001),
-       (1238, 'revision', '62340556d61fe13829627f98e89fa1dde560066e', 299, 9001),
-       (1239, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/2/', 299, 9001),
-       (1240, 'integration-test', 'ok', 299, 9001),
-       (1241, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-166-2', 299, 9001),
-       (1242, 'revision', '4ab674208f04b616f74a5d10ea2a8994faa3daf5', 300, 9001),
-       (1243, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/3/', 300, 9001),
-       (1244, 'integration-test', 'ok', 300, 9001),
-       (1245, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-166-3', 300, 9001),
-       (1246, 'revision', 'f2ceeeee9f24448985743425c5a8d0f23a71adc4', 301, 9001),
-       (1247, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/bugfix%2FSHOP-171-3ds-timeout/1/', 301, 9001),
-       (1248, 'integration-test', 'ok', 301, 9001),
-       (1249, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-171-1', 301, 9001),
-       (1250, 'revision', '744ff768e777ab24df1e95d049714b538417fd3a', 302, 9001),
-       (1251, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-payment/job/bugfix%2FSHOP-171-3ds-timeout/2/', 302, 9001),
-       (1252, 'integration-test', 'ok', 302, 9001),
-       (1253, 'docker-image', 'registry.shiny-shop.example/shiny-shop-payment:shop-171-2', 302, 9001),
-       (1254, 'revision', 'ddb47b92e387c2f48e7859f360d4eebb96e0ce61', 303, 9001),
-       (1255, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/1/', 303, 9001),
-       (1256, 'integration-test', 'broken', 303, 9001),
-       (1257, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:1', 303, 9001),
-       (1258, 'revision', '0c407105af6cf4794d2aa886b19a83fbc509142c', 304, 9001),
-       (1259, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/2/', 304, 9001),
-       (1260, 'integration-test', 'ok', 304, 9001),
-       (1261, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:2', 304, 9001),
-       (1262, 'revision', '237e52b9482f9155f7e2e5ea59997a5b77430c2f', 305, 9001),
-       (1263, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/3/', 305, 9001),
-       (1264, 'integration-test', 'ok', 305, 9001),
-       (1265, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:3', 305, 9001),
-       (1266, 'revision', '4d57a967c46480ea196d1ffadb500d1380c9326e', 306, 9001),
-       (1267, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/4/', 306, 9001),
-       (1268, 'integration-test', 'ok', 306, 9001),
-       (1269, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:4', 306, 9001),
-       (1270, 'revision', 'fe293c5edb1834e341f2c10a0f60b9140283b2a6', 307, 9001),
-       (1271, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/5/', 307, 9001),
-       (1272, 'integration-test', 'ok', 307, 9001),
-       (1273, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:5', 307, 9001),
-       (1274, 'revision', '3f27f42ae9c025da8e29e043c7dca79baa5bdb1b', 308, 9001),
-       (1275, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/6/', 308, 9001),
-       (1276, 'integration-test', 'ok', 308, 9001),
-       (1277, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:6', 308, 9001),
-       (1278, 'revision', '02a285bd8a25c29c767ae1927e51a98f205c49ed', 309, 9001),
-       (1279, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/7/', 309, 9001),
-       (1280, 'integration-test', 'ok', 309, 9001),
-       (1281, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:7', 309, 9001),
-       (1282, 'revision', '39d3b460a3a0603536bc1c062a093a287d497f8f', 310, 9001),
-       (1283, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/8/', 310, 9001),
-       (1284, 'integration-test', 'ok', 310, 9001),
-       (1285, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:8', 310, 9001),
-       (1286, 'revision', '7ae472b57e96e6bff40e231b9f5af097b0d2735e', 311, 9001),
-       (1287, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/9/', 311, 9001),
-       (1288, 'integration-test', 'ok', 311, 9001),
-       (1289, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:9', 311, 9001),
-       (1290, 'revision', '130083cd01845b11f2233378cb461334f5893922', 312, 9001),
-       (1291, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/10/', 312, 9001),
-       (1292, 'integration-test', 'ok', 312, 9001),
-       (1293, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:10', 312, 9001),
-       (1294, 'revision', 'e9a4c093dd8b92edce9bac398caafa087798c607', 313, 9001),
-       (1295, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/11/', 313, 9001),
-       (1296, 'integration-test', 'ok', 313, 9001),
-       (1297, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:11', 313, 9001),
-       (1298, 'revision', '3809dfa82893f9c389ab0e8d5544547e5a397baf', 314, 9001),
-       (1299, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/12/', 314, 9001),
-       (1300, 'integration-test', 'ok', 314, 9001),
-       (1301, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:12', 314, 9001),
-       (1302, 'revision', '3c81630271b03233ffbc1af5a5ac2e99de992d53', 315, 9001),
-       (1303, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/13/', 315, 9001),
-       (1304, 'integration-test', 'ok', 315, 9001),
-       (1305, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:13', 315, 9001),
-       (1306, 'revision', '776044b2fdf2070de70dcb71a86c5a11c5f3f3e9', 316, 9001),
-       (1307, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/14/', 316, 9001),
-       (1308, 'integration-test', 'ok', 316, 9001),
-       (1309, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:14', 316, 9001),
-       (1310, 'release.version', '2026.10.0', 316, 9001),
-       (1311, 'release.name', 'Amber-Anchor', 316, 9001),
-       (1312, 'release.date', '2026-10-05', 316, 9001),
-       (1313, 'revision', '677ab0cca42e917065e40b5877e0ddc96ef649d0', 317, 9001),
-       (1314, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/15/', 317, 9001),
-       (1315, 'integration-test', 'ok', 317, 9001),
-       (1316, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:15', 317, 9001),
-       (1317, 'revision', '89e30870d1d04778e0a70bb0ad12fb16d5c534d4', 318, 9001),
-       (1318, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/16/', 318, 9001),
-       (1319, 'integration-test', 'broken', 318, 9001),
-       (1320, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:16', 318, 9001),
-       (1321, 'revision', '48f4bc24f4309d355d3210affa14f0a5ba09a001', 319, 9001),
-       (1322, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/17/', 319, 9001),
-       (1323, 'integration-test', 'ok', 319, 9001),
-       (1324, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:17', 319, 9001),
-       (1325, 'revision', '7d316b0c6ba3d13ae212994ac0583b8fcc73430a', 320, 9001),
-       (1326, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/18/', 320, 9001),
-       (1327, 'integration-test', 'ok', 320, 9001),
-       (1328, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:18', 320, 9001),
-       (1329, 'revision', '1230ed13868f42ab7e4acaa3560b39716f3fde6a', 321, 9001),
-       (1330, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/19/', 321, 9001),
-       (1331, 'integration-test', 'ok', 321, 9001),
-       (1332, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:19', 321, 9001),
-       (1333, 'release.version', '2026.10.1', 321, 9001),
-       (1334, 'release.name', 'Brisk-Badger', 321, 9001),
-       (1335, 'release.date', '2026-10-19', 321, 9001),
-       (1336, 'revision', 'c4ade01e9f12c81e1d78cc86d80ea27d4b8b044e', 322, 9001),
-       (1337, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/20/', 322, 9001),
-       (1338, 'integration-test', 'ok', 322, 9001),
-       (1339, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:20', 322, 9001),
-       (1340, 'revision', '3772eb8131dca8b961f6edfcafc84c5a99466072', 323, 9001),
-       (1341, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/21/', 323, 9001),
-       (1342, 'integration-test', 'ok', 323, 9001),
-       (1343, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:21', 323, 9001),
-       (1344, 'revision', 'e961da392969cae86297acbe1bf5b765674641c5', 324, 9001),
-       (1345, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/22/', 324, 9001),
-       (1346, 'integration-test', 'ok', 324, 9001),
-       (1347, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:22', 324, 9001),
-       (1348, 'revision', 'bc16e6caef1a8900539282e06fa7989bec0b37a2', 325, 9001),
-       (1349, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/23/', 325, 9001),
-       (1350, 'integration-test', 'ok', 325, 9001),
-       (1351, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:23', 325, 9001),
-       (1352, 'release.version', '2026.11.0', 325, 9001),
-       (1353, 'release.name', 'Cosmic-Cactus', 325, 9001),
-       (1354, 'release.date', '2026-11-09', 325, 9001),
-       (1355, 'revision', 'f883fcfbbee9f613457e1d07e427ae0203cb1307', 326, 9001),
-       (1356, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/24/', 326, 9001),
-       (1357, 'integration-test', 'broken', 326, 9001),
-       (1358, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:24', 326, 9001),
-       (1359, 'revision', '03602e7f2a1c75db4d787d0db09f6a8d508eeffc', 327, 9001),
-       (1360, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/25/', 327, 9001),
-       (1361, 'integration-test', 'ok', 327, 9001),
-       (1362, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:25', 327, 9001),
-       (1363, 'revision', 'bacd21d9017d26d0c81d53387f6750b64cd9181a', 328, 9001),
-       (1364, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/1/', 328, 9001),
-       (1365, 'integration-test', 'ok', 328, 9001),
-       (1366, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-1', 328, 9001),
-       (1367, 'revision', '71da92eba1def9752d2bcf4dc49e89d4cf68bfac', 329, 9001),
-       (1368, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/2/', 329, 9001),
-       (1369, 'integration-test', 'ok', 329, 9001),
-       (1370, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-2', 329, 9001),
-       (1371, 'revision', 'f7b0e460afe845e001fce0a3dfb7cec91896abd1', 330, 9001),
-       (1372, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/3/', 330, 9001),
-       (1373, 'integration-test', 'ok', 330, 9001),
-       (1374, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-3', 330, 9001),
-       (1375, 'revision', '4ba900856353b569670d85420c15b1e7fadd3821', 331, 9001),
-       (1376, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/4/', 331, 9001),
-       (1377, 'integration-test', 'ok', 331, 9001),
-       (1378, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-4', 331, 9001),
-       (1379, 'revision', 'dccd1e9b63909fb4034e5c0f3b05d05c47067a75', 332, 9001),
-       (1380, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/5/', 332, 9001),
-       (1381, 'integration-test', 'broken', 332, 9001),
-       (1382, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-5', 332, 9001),
-       (1383, 'revision', '2f8f3ab9701d9e33e6327f977d928f1d1f4cbd01', 333, 9001),
-       (1384, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/6/', 333, 9001),
-       (1385, 'integration-test', 'ok', 333, 9001),
-       (1386, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-145-6', 333, 9001),
-       (1387, 'revision', 'b917887296bd0c9ae0f44c6ece307f0aa5a2828c', 334, 9001),
-       (1388, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/1/', 334, 9001),
-       (1389, 'integration-test', 'ok', 334, 9001),
-       (1390, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-158-1', 334, 9001),
-       (1391, 'revision', '988f9f810bfc07af32d9c0fa38f3ea28694f2567', 335, 9001),
-       (1392, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/2/', 335, 9001),
-       (1393, 'integration-test', 'ok', 335, 9001),
-       (1394, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-158-2', 335, 9001),
-       (1395, 'revision', '637f27edcd1ec214b6dabe5bfcbf8c2d5072f7f7', 336, 9001),
-       (1396, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/3/', 336, 9001),
-       (1397, 'integration-test', 'ok', 336, 9001),
-       (1398, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-158-3', 336, 9001),
-       (1399, 'revision', '0a0baead91b27e9a7b362e6d474b5ba6d846e7a8', 337, 9001),
-       (1400, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/4/', 337, 9001),
-       (1401, 'integration-test', 'broken', 337, 9001),
-       (1402, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-158-4', 337, 9001),
-       (1403, 'revision', '126398b112d82268e8d130b7c1380dd9b06052e7', 338, 9001),
-       (1404, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/5/', 338, 9001),
-       (1405, 'integration-test', 'broken', 338, 9001),
-       (1406, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-158-5', 338, 9001),
-       (1407, 'revision', '8a670b3ec5fc7c91d4210bcf8cc2992548125d29', 339, 9001),
-       (1408, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/1/', 339, 9001),
-       (1409, 'integration-test', 'ok', 339, 9001),
-       (1410, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-1', 339, 9001),
-       (1411, 'revision', 'fa170bd2350fd13d8c5f7b09cf1a69905f59093b', 340, 9001),
-       (1412, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/2/', 340, 9001),
-       (1413, 'integration-test', 'ok', 340, 9001),
-       (1414, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-2', 340, 9001),
-       (1415, 'revision', '2ea776eb0612fc53e445d304706dc6d307555a60', 341, 9001),
-       (1416, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/3/', 341, 9001),
-       (1417, 'integration-test', 'ok', 341, 9001),
-       (1418, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-3', 341, 9001),
-       (1419, 'revision', 'bfa81f4806122c1fc4b08f237d382edac012087f', 342, 9001),
-       (1420, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/4/', 342, 9001),
-       (1421, 'integration-test', 'ok', 342, 9001),
-       (1422, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-4', 342, 9001),
-       (1423, 'revision', '6407579560765eca17dffc7b39ca96ef6b5e8246', 343, 9001),
-       (1424, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/5/', 343, 9001),
-       (1425, 'integration-test', 'ok', 343, 9001),
-       (1426, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-5', 343, 9001),
-       (1427, 'revision', '96ba900db34cd7547568bbd40ea7f71381da2053', 344, 9001),
-       (1428, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/6/', 344, 9001),
-       (1429, 'integration-test', 'broken', 344, 9001),
-       (1430, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-6', 344, 9001),
-       (1431, 'revision', '9e5b50e753353941fdbf52c1d46df79590dd539c', 345, 9001),
-       (1432, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/7/', 345, 9001),
-       (1433, 'integration-test', 'ok', 345, 9001),
-       (1434, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-7', 345, 9001),
-       (1435, 'revision', '7cbc487e81b4cd55670e9af42935bbb5a791dccb', 346, 9001),
-       (1436, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/8/', 346, 9001),
-       (1437, 'integration-test', 'ok', 346, 9001),
-       (1438, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-8', 346, 9001),
-       (1439, 'revision', '88b3bda38baf65c4c6672c2e44fa81974f3c8d18', 347, 9001),
-       (1440, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/9/', 347, 9001),
-       (1441, 'integration-test', 'ok', 347, 9001),
-       (1442, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-9', 347, 9001),
-       (1443, 'revision', '1084219a567d1e9afbc7baf1b1b2b5360535812b', 348, 9001),
-       (1444, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/10/', 348, 9001),
-       (1445, 'integration-test', 'ok', 348, 9001),
-       (1446, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-10', 348, 9001),
-       (1447, 'revision', '678d32c9c3419463647683eb89dfb7f9f3e85e63', 349, 9001),
-       (1448, 'jenkins-build', 'https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/11/', 349, 9001),
-       (1449, 'integration-test', 'ok', 349, 9001),
-       (1450, 'docker-image', 'registry.shiny-shop.example/shiny-shop-customer:shop-109-11', 349, 9001);
+-- the data of the builds (what CI sent: revision, test result, image)
+update build set data = '{"revision":"28f004817e6ddce7a7ace732f6fadfa7e5c15b62","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:1"}' where id = 1;
+update build set data = '{"revision":"609e467ada679f818a119b9e16bc17328f7b7676","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:2"}' where id = 2;
+update build set data = '{"revision":"12e74f7bfab36728a78beb7e0787c0de2f960063","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:3"}' where id = 3;
+update build set data = '{"revision":"ac8efe121c5989f1ba2dde83458bfed0a712755f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:4"}' where id = 4;
+update build set data = '{"revision":"53a12945a93258ef7777682c5796a670482c590e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:5"}' where id = 5;
+update build set data = '{"revision":"789c1af40ce8fcc945ac16b9c20dbc210f8a7abf","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/6/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:6"}' where id = 6;
+update build set data = '{"revision":"3226db943c3ae353fb14628e90b401a6c1cc0aff","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:7"}' where id = 7;
+update build set data = '{"revision":"bbeeb6361d33bc6d96f0da847a2a3b87b9c8b9ff","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:8"}' where id = 8;
+update build set data = '{"revision":"5ead703a84c4b877678537a368e58909ccb2b416","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:9"}' where id = 9;
+update build set data = '{"revision":"64b936976b4b76b0e179f773a6e0f3c09514b7dd","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:10"}' where id = 10;
+update build set data = '{"revision":"84a67245a398d022d4351df48322905089933837","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:11"}' where id = 11;
+update build set data = '{"revision":"ac9130f4547c17d30e3a655f20731ab24c8b1eb4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:12"}' where id = 12;
+update build set data = '{"revision":"4495f8b438d889d2b47a5c1dca3ab343ac333b68","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:13"}' where id = 13;
+update build set data = '{"revision":"ec925f09a227f03977dde229df88ae4d6c2386e5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/14/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:14"}' where id = 14;
+update build set data = '{"revision":"2fd7b23abb262a934ce15c61aa0336d98b8c82f1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/15/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:15"}' where id = 15;
+update build set data = '{"revision":"8f39aaa5729ad53c7891da33e83a9d40b183256e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/16/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:16"}' where id = 16;
+update build set data = '{"revision":"68340c65d27cb2382bedda16e5a9f6b1a29709bf","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:17"}' where id = 17;
+update build set data = '{"revision":"acb70dd842762334d00f7b11205fe2f708c1d781","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:18"}' where id = 18;
+update build set data = '{"revision":"56e78ec73ceb08318744ee926d9336c0f9c4b930","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:19"}' where id = 19;
+update build set data = '{"revision":"ea44bd0d405eb3114b68dba7a2bb831db338afd6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:20"}' where id = 20;
+update build set data = '{"revision":"8a42827ff0d379d72f8cbeb2670c1cd355555e31","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/21/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:21"}' where id = 21;
+update build set data = '{"revision":"0484f9d69de18a44adff32f535dd8954a7f8022a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:22"}' where id = 22;
+update build set data = '{"revision":"1216b6dc7f11ee19d49dca71e615dc020b7ef25e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:23"}' where id = 23;
+update build set data = '{"revision":"76dca866649b38090780b8cf550342650f66fa84","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/24/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:24"}' where id = 24;
+update build set data = '{"revision":"3fde05b4a886904732dce8117c77833f338fcaab","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:25"}' where id = 25;
+update build set data = '{"revision":"4e692bf19b26be74c86308a3429b6def559c11d4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/26/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:26","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 26;
+update build set data = '{"revision":"5ab4e22fcf6f4db354971bda513b7c4fd711cad0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/27/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:27"}' where id = 27;
+update build set data = '{"revision":"265aad9d9891befeff2ea35374d7a29152c78612","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/28/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:28"}' where id = 28;
+update build set data = '{"revision":"909af79295cb93899543cba6ce3bdd3e61eaad36","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/29/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:29"}' where id = 29;
+update build set data = '{"revision":"b05f1dfa80c64aa5a38462746892d473b766ca85","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/30/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:30"}' where id = 30;
+update build set data = '{"revision":"5595e972e002031c1e81f5e120ba87065065c310","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/31/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:31"}' where id = 31;
+update build set data = '{"revision":"6b29507f90f6fc3a816f116c9967c0f481bd940d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/32/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:32"}' where id = 32;
+update build set data = '{"revision":"0672a2d5b54fcf6efc92ec143ecdfb0717cf7c93","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/33/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:33"}' where id = 33;
+update build set data = '{"revision":"c6908d21ad17cc630e902d8c874bf832499b9335","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/34/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:34"}' where id = 34;
+update build set data = '{"revision":"c408bb209c6976ca6ebebbaa3717e83bf2429704","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/35/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:35"}' where id = 35;
+update build set data = '{"revision":"e47480cd1c4da0c781178585ee15665f93eb7dfc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/36/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:36","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 36;
+update build set data = '{"revision":"ee4a3a476ee7d26bd214f9aee4b48ab163450b68","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/37/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:37"}' where id = 37;
+update build set data = '{"revision":"05993c104815f80997335aadfb4e5a1f35bc3463","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/38/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:38"}' where id = 38;
+update build set data = '{"revision":"22c23a4d9199253b8ce835186a095690c6bf534f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/39/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:39"}' where id = 39;
+update build set data = '{"revision":"a9211f54dd84304829061c654529c73692f97ccb","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/40/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:40"}' where id = 40;
+update build set data = '{"revision":"a1a79c5e25605538fc7e473cdca4f658df02c758","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/41/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:41"}' where id = 41;
+update build set data = '{"revision":"7d74859ebf520c113930125c960eab6de636a41e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/42/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:42"}' where id = 42;
+update build set data = '{"revision":"65612807a769200c52f888ba3de53cbe4d95761d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/43/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:43"}' where id = 43;
+update build set data = '{"revision":"4ea578a6b5ae2d8a6719be919a62b80dde5a90f6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/44/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:44","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 44;
+update build set data = '{"revision":"f503663dcfee5c6a63d7e4b03fae0f1443d57ffb","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/45/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:45"}' where id = 45;
+update build set data = '{"revision":"3a3eee8ae9826776dce0d0ce2de264cfba9fca54","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/46/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:46"}' where id = 46;
+update build set data = '{"revision":"e0888a2eb3617b70ac9e918fc70382f827affc00","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/47/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:47"}' where id = 47;
+update build set data = '{"revision":"a1022ea8b99bbe8d19d6c6d86545069b17d50929","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/main/48/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:48"}' where id = 48;
+update build set data = '{"revision":"72a43872372e4047865b02cad34d0c19f904465a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-1"}' where id = 49;
+update build set data = '{"revision":"1c5732062ba210d85cb93df4ddae503bbd858790","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-2"}' where id = 50;
+update build set data = '{"revision":"7c8bce257f096629071ed370d59248af00e41968","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-3"}' where id = 51;
+update build set data = '{"revision":"4d5ae17a8cebb116d7fb371954558a0d72aa291c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-4"}' where id = 52;
+update build set data = '{"revision":"2b35d8f472e6d4aa3bb1ffd0999424010c11f880","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/5/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-5"}' where id = 53;
+update build set data = '{"revision":"6f923752a9ba323d62f7ff22ba95822fb1c36695","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/6/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-6"}' where id = 54;
+update build set data = '{"revision":"64a9d9e23aa3b80a42cdbf88c748b5fb6be400ca","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-7"}' where id = 55;
+update build set data = '{"revision":"c8e6c223c176c6e21d0ff7fd60bc39610e184a6e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-8"}' where id = 56;
+update build set data = '{"revision":"1e6a21488e2841cfae08e7565a9d8212cd7095d8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-142-bundle-discounts/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-142-9"}' where id = 57;
+update build set data = '{"revision":"8d90ec86b2e71036672542f7a5d9489be6c639fa","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-1"}' where id = 58;
+update build set data = '{"revision":"88df10aae95ef86c5620ca7c8b90744192c4d439","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-2"}' where id = 59;
+update build set data = '{"revision":"abd0ed3f7e1029ee5a38629fda7f3ae8e66b4898","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-3"}' where id = 60;
+update build set data = '{"revision":"dfa37c1848875902a3ff08c77e550720bcda22d9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-4"}' where id = 61;
+update build set data = '{"revision":"19634e5e0d33f58b08004c842ed73f09ca2b9be8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-5"}' where id = 62;
+update build set data = '{"revision":"0fdb6832a6708189493e656be7bb5fa0d809403a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-6"}' where id = 63;
+update build set data = '{"revision":"1af63c7261a9dde796d8132e630db4c31075f4b4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/7/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-7"}' where id = 64;
+update build set data = '{"revision":"6cff2e9ace82d11ab53c47a407aa4b1444d7144e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/8/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-8"}' where id = 65;
+update build set data = '{"revision":"ea02c6c592451c3f46ce981ccd284da6367b748e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-9"}' where id = 66;
+update build set data = '{"revision":"78d939869df9cd2b510f5f4d49ad5fdba88fcb8a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/10/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-10"}' where id = 67;
+update build set data = '{"revision":"51740940d4ef2ab6af30f08bc7ec7dee21c871c4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-11"}' where id = 68;
+update build set data = '{"revision":"9b16512e925308363e3c1bce626513a2d6598c73","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-161-guest-checkout/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-161-12"}' where id = 69;
+update build set data = '{"revision":"1f0c23d4abc8a52498648841d5687ecc12ee2a7e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-163-1"}' where id = 70;
+update build set data = '{"revision":"caacacbdd695af0b8b255427c173093d33b9a72b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-163-2"}' where id = 71;
+update build set data = '{"revision":"4d2ce3ed159ee2d1c2ac9fb828edb566a1f09f54","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-163-3"}' where id = 72;
+update build set data = '{"revision":"4c48fbd4de2479da828ab1ad23233c9ee9cc8c81","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-163-4"}' where id = 73;
+update build set data = '{"revision":"0bc519c504ef87a8ecbefbf62b51473fcc63e970","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-163-dark-mode/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-163-5"}' where id = 74;
+update build set data = '{"revision":"f36007ddc1dbf6b76004cb137d30c6ee9b9d5902","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-1"}' where id = 75;
+update build set data = '{"revision":"daba7d94341609370b8cb015007887cb9070d1a8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-2"}' where id = 76;
+update build set data = '{"revision":"c9c5879e6392e22d073a65a36eab333f747921d0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-3"}' where id = 77;
+update build set data = '{"revision":"f26f0d6d65744d760a0300c47b3bfda821887ac4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-4"}' where id = 78;
+update build set data = '{"revision":"424cac358454bf1bc2da90f25209cfd3e5180838","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-5"}' where id = 79;
+update build set data = '{"revision":"92c7b234fc15b635188ca7be8694c4cc5da956dd","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/6/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-6"}' where id = 80;
+update build set data = '{"revision":"0562f06a8b295a1f5e7959e05a8db3a619080319","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-storefront/job/feature%2FSHOP-128-product-image-zoom/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-storefront:shop-128-7"}' where id = 81;
+update build set data = '{"revision":"e0ac035295a27162afc9571f3e7e8eed8da11228","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:1"}' where id = 82;
+update build set data = '{"revision":"4cc932bc9e184dcbed595782d503c2e76327783f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:2"}' where id = 83;
+update build set data = '{"revision":"e0547653322652f003d4eafaf056ee29f303c8c3","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:3"}' where id = 84;
+update build set data = '{"revision":"71d98f50e51536370786ab9a3cd2826db845382c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:4"}' where id = 85;
+update build set data = '{"revision":"5e21d9fbecaca6a9f02bf750ffb47025acfcc64c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:5"}' where id = 86;
+update build set data = '{"revision":"f9f7be6629bd65368ad7be5c3305563d50ca7f0a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:6"}' where id = 87;
+update build set data = '{"revision":"e243c38317bb6896d57cc6a13e49706c94af8ba2","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:7"}' where id = 88;
+update build set data = '{"revision":"30acae1d38a2ef4a498d691d938661e91050120f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:8"}' where id = 89;
+update build set data = '{"revision":"f18e579009526be88368b97a550cfd4fdc497100","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:9"}' where id = 90;
+update build set data = '{"revision":"605854ddc05150103b7513734763b4517d8d1255","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:10"}' where id = 91;
+update build set data = '{"revision":"517118033891b2e4c70148b39ba045992fe75d27","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:11"}' where id = 92;
+update build set data = '{"revision":"e729f2eefbbdedb38f2e86f9f166598ac2300883","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:12"}' where id = 93;
+update build set data = '{"revision":"01b3360f16429d6323bcc814e2ccf0220dbe0c5d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:13"}' where id = 94;
+update build set data = '{"revision":"069971416f2b4ecb2fb408df473fa2c9a8212be0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:14"}' where id = 95;
+update build set data = '{"revision":"b0245b8e9ec79476d655a621b8388898589194ef","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/15/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:15"}' where id = 96;
+update build set data = '{"revision":"93de332fa7f49956350affb8e68e313ad984d361","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/16/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:16"}' where id = 97;
+update build set data = '{"revision":"8b42abb4ca7256af6802969e38c9e5f02f423168","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:17"}' where id = 98;
+update build set data = '{"revision":"3f404cb518f0492465fa5ac590fc18ff0a0346c0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:18"}' where id = 99;
+update build set data = '{"revision":"bd2613ea3507399512799362e8c274b2b1ceb22a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:19"}' where id = 100;
+update build set data = '{"revision":"0913f097765694169f52b3fde0219956c6c6cfe7","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:20","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 101;
+update build set data = '{"revision":"67a337bf22931c93547bffb16fc9c4ffc18ed6ba","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/21/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:21"}' where id = 102;
+update build set data = '{"revision":"d624c2f760247394ec98e74d44ef50e26b097c2a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:22"}' where id = 103;
+update build set data = '{"revision":"98c5144b32afad2ee8f53748851b40e3020eca1c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:23"}' where id = 104;
+update build set data = '{"revision":"88cdaa10f44f8bac02cae0c80633c9a18bb9c206","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/24/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:24"}' where id = 105;
+update build set data = '{"revision":"d34b6a0dde8b7210ea470e3cd4f7f64177cf2138","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:25"}' where id = 106;
+update build set data = '{"revision":"bace792b6899e11eaeefa9a07293f3844726792c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/26/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:26"}' where id = 107;
+update build set data = '{"revision":"90e433d3bdd53984cb1f4bf1faa8585436b20549","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/27/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:27","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 108;
+update build set data = '{"revision":"b99c203c9520dcccfe91a12e3ff8b9d6660a5734","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/28/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:28"}' where id = 109;
+update build set data = '{"revision":"47446e49d9866bbfb486419ffbcdb8620d7c4a02","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/29/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:29"}' where id = 110;
+update build set data = '{"revision":"2c8b648197c78f115716564b1d605c1e7a339ad9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/30/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:30"}' where id = 111;
+update build set data = '{"revision":"35bc50230734edd4363346bbefa8e870a0fc39d0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/31/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:31"}' where id = 112;
+update build set data = '{"revision":"f87040f8bc03064587e629e74a68a9088a4c68b1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/32/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:32"}' where id = 113;
+update build set data = '{"revision":"c1dc51ad2796a95faafdd838a68f70b1c6153393","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/33/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:33","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 114;
+update build set data = '{"revision":"def2b1a707a4f54842ce12d7dd652f481d0632a1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/34/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:34"}' where id = 115;
+update build set data = '{"revision":"6cdb4682172656fe42394b5b165b626564e15775","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/35/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:35"}' where id = 116;
+update build set data = '{"revision":"b00fd39fa853c4c41421ea4e7a2a2e8832605606","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/main/36/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:36"}' where id = 117;
+update build set data = '{"revision":"69e38423194af9d5b202e68c163eb5eb4e125e4d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-1"}' where id = 118;
+update build set data = '{"revision":"b31462c6b491831f8354d5a049705bd1d9b80bfa","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-2"}' where id = 119;
+update build set data = '{"revision":"48e4b60c72b63fe34728fd8b1400ae2177ed1624","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-3"}' where id = 120;
+update build set data = '{"revision":"5bba2eb5a45fa7860e893deba946a98121fd31dd","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-4"}' where id = 121;
+update build set data = '{"revision":"678dd00bcc4ba95eea78f64871f49c511dd141f2","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-5"}' where id = 122;
+update build set data = '{"revision":"01b72fafd0f78318b3340c332bfe413ac7283b19","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-6"}' where id = 123;
+update build set data = '{"revision":"4251eb3d5bf79ccba90a12bd6d4e0cc34879bb56","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/7/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-7"}' where id = 124;
+update build set data = '{"revision":"5dd58f07a903b4a5e28d7b1f4f8615edbd5fce0b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/8/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-8"}' where id = 125;
+update build set data = '{"revision":"87d36986fa9474b75467314b899392aaca30e97d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-9"}' where id = 126;
+update build set data = '{"revision":"9e2b82feeb871a46194199197acb0e4a08f9bc92","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/10/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-10"}' where id = 127;
+update build set data = '{"revision":"d46b42fb47dfb39b0a37e6c49553de129ef90b60","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-142-bundle-discounts/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-142-11"}' where id = 128;
+update build set data = '{"revision":"df1be0d1abc9716f6d23e6491748214e0ec03004","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-1"}' where id = 129;
+update build set data = '{"revision":"5970df0cb4e821b224003ecd913fb77d0b449c0c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/2/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-2"}' where id = 130;
+update build set data = '{"revision":"e00c59620b94d34e2ce3b3370d7d751af6086ba6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-3"}' where id = 131;
+update build set data = '{"revision":"2f27a8247192a61f37774be679c826a0ed9696bc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-4"}' where id = 132;
+update build set data = '{"revision":"fe384a9745b9f708c93b942cd5c3c1c09834c457","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-5"}' where id = 133;
+update build set data = '{"revision":"2bcf05005ec782e0240fff6797cef08485aa25be","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-157-flash-sale-countdown/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-157-6"}' where id = 134;
+update build set data = '{"revision":"3ccecae15480cd8abf059b8ebcc4eeaffd30ffa2","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-1"}' where id = 135;
+update build set data = '{"revision":"387e37bc2a9603ee1dae2a51f3aeb77327235c83","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-2"}' where id = 136;
+update build set data = '{"revision":"f7951bf50cbc3372023273580c3ac35ca2877cfc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/3/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-3"}' where id = 137;
+update build set data = '{"revision":"bbc1eb210ffb78f3e6990f57b108111dad01bbae","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-4"}' where id = 138;
+update build set data = '{"revision":"416c0132afee974fc48e3a482ac821ee27104a6a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/5/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-5"}' where id = 139;
+update build set data = '{"revision":"4e93295011db3defbfa3e8aff1ae4b6e3835f434","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-6"}' where id = 140;
+update build set data = '{"revision":"ac73386bcd4168b9b2a12c7a8102bc562fd3be0c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-7"}' where id = 141;
+update build set data = '{"revision":"86e4b73d887efec26746b138b6ca003c149f97be","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-offerservice/job/feature%2FSHOP-118-percentage-coupons/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-offerservice:shop-118-8"}' where id = 142;
+update build set data = '{"revision":"77567d48e13084f0a925e72ccd402475441ed2ad","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:1"}' where id = 143;
+update build set data = '{"revision":"286bdcad9bea118d44cad65531d9e10d35b0965f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:2"}' where id = 144;
+update build set data = '{"revision":"5c780548ceb5da594c2b1cfc9c16f5509e92261c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:3"}' where id = 145;
+update build set data = '{"revision":"6d4e65a82997dd5837c03e43f3734e1792d92810","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:4"}' where id = 146;
+update build set data = '{"revision":"70e71b594f9eb98013deb6a79523c53cae677aa6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:5"}' where id = 147;
+update build set data = '{"revision":"a2060635d6aa363a0913b6d1372cda384990cc3b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:6"}' where id = 148;
+update build set data = '{"revision":"e805ec6f0c285a213a08d3bb37644f75cda94396","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:7"}' where id = 149;
+update build set data = '{"revision":"14496c8e989ba6be4366ace32eaf849c4281b00b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:8"}' where id = 150;
+update build set data = '{"revision":"401afc0819f0d14b29ce25584e352225d383f3c3","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:9"}' where id = 151;
+update build set data = '{"revision":"1ad9bc3c817d8f83db54cbabee349691020cf99c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:10"}' where id = 152;
+update build set data = '{"revision":"67d69682763087a8b2ee25622938704fe659b8fe","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/11/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-cart:11"}' where id = 153;
+update build set data = '{"revision":"16b5835a89cbec601954b6773044df67410dd665","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:12"}' where id = 154;
+update build set data = '{"revision":"4d5417f279ee7436be390c28d11e1407532625a9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:13"}' where id = 155;
+update build set data = '{"revision":"fb16d68d393db2244678c50db8e48533fd60a80e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:14"}' where id = 156;
+update build set data = '{"revision":"ecb483a67283337ade2aedd7417b5af0114d7be8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/15/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:15"}' where id = 157;
+update build set data = '{"revision":"64e8cac1f67c8df6291fd7599899a42d51f209bc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/16/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:16","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 158;
+update build set data = '{"revision":"0287f2db4add4b398efabe6669011f8088076c51","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:17"}' where id = 159;
+update build set data = '{"revision":"c8fd56bba4e8e13389a1398076d8672b0a6bf605","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:18"}' where id = 160;
+update build set data = '{"revision":"4000b0065555edf36a8111c936bf138f832491f5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:19"}' where id = 161;
+update build set data = '{"revision":"decf342b7a1893b2ed7358bd2b6955806aa9aa44","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:20"}' where id = 162;
+update build set data = '{"revision":"3a90b87b4f24572d0a8a9910bb37e214f7fb019a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/21/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:21"}' where id = 163;
+update build set data = '{"revision":"c1fca126297c81ef2f1e5d79081c206cb56e7fc1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:22","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 164;
+update build set data = '{"revision":"70df54d3c7fbdd3df411a9ee318e24dc1912b273","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:23"}' where id = 165;
+update build set data = '{"revision":"6dfa9877086ebea235b80e99c5ae81c67ae8110d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/24/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:24"}' where id = 166;
+update build set data = '{"revision":"24062de44fc2d1cb7252967eb3c9c4574ffdd996","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:25"}' where id = 167;
+update build set data = '{"revision":"e2441193766a06564fc7468954063b2ceb0fba2e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/26/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:26"}' where id = 168;
+update build set data = '{"revision":"bc47f008423419010ab4f50d90dfd1b5b0dff88f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/27/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:27","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 169;
+update build set data = '{"revision":"e3d2e4fb5135f8c0ace16c80533e959ca8daaf02","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/28/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:28"}' where id = 170;
+update build set data = '{"revision":"7b8854423a1967ad090178d7a8176cbcdb113bb5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/main/29/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:29"}' where id = 171;
+update build set data = '{"revision":"78bb986c213af611e0391aeaa48f95b80f8d4a38","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-1"}' where id = 172;
+update build set data = '{"revision":"bd7385e9ed4e9dd7d51d31bd170e50d2536d21a7","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-2"}' where id = 173;
+update build set data = '{"revision":"86d0596070cc80da25bb46355ecb92aca24c9dba","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-3"}' where id = 174;
+update build set data = '{"revision":"fb3ef213c612dc6f90fb9ae836535c5788636bac","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-4"}' where id = 175;
+update build set data = '{"revision":"9bde2f4190607cc7c0babd7bff1dafb2f1ad256a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/5/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-5"}' where id = 176;
+update build set data = '{"revision":"7e4681c4994e181ef7d725b3a1049c138721f532","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-6"}' where id = 177;
+update build set data = '{"revision":"204026403c782b8961205ced2532cc6dc10c0dd8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-7"}' where id = 178;
+update build set data = '{"revision":"b18570656cfec697e60c734be21fe4ef79a11253","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-153-save-for-later/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-153-8"}' where id = 179;
+update build set data = '{"revision":"d97ad7081f36bdd9e3473bd29cb0a2cfd2f92d8c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-1"}' where id = 180;
+update build set data = '{"revision":"fb1c1acd42fb8e22329cb6d36d293c5dad109b1f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-2"}' where id = 181;
+update build set data = '{"revision":"d69fc34b456a0d5f6ce85da1bc1e79ad874eca7a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-3"}' where id = 182;
+update build set data = '{"revision":"b0ab6b3a9764b243b22296b7c6440011cecfc47f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-4"}' where id = 183;
+update build set data = '{"revision":"ef09376d3f86e977cd2b44610be494a491a5e5da","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-5"}' where id = 184;
+update build set data = '{"revision":"5a531696f06ce019cef506c1f72b0c802bd961d9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-6"}' where id = 185;
+update build set data = '{"revision":"931f885d64205af2da49c4cda14dc49db624907e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-7"}' where id = 186;
+update build set data = '{"revision":"6b1c2735fad3110dbaf7f0cc7637b83ab13d4ead","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-8"}' where id = 187;
+update build set data = '{"revision":"c945c1a9130ef0191d1f0d240991824d90c592b6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-9"}' where id = 188;
+update build set data = '{"revision":"b99da71160ec1da3c4a568e515f4084006d047d9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-cart/job/feature%2FSHOP-131-cart-persistence/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-cart:shop-131-10"}' where id = 189;
+update build set data = '{"revision":"18c469930a1b1b47c5db740796b7f6f3cf28e1ea","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:1"}' where id = 190;
+update build set data = '{"revision":"590fb16825043583f77f3ee492cbb4fa00bbb4f9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:2"}' where id = 191;
+update build set data = '{"revision":"efbf674d2bd95bae5adc854a53bcf60988b48e6a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:3"}' where id = 192;
+update build set data = '{"revision":"d2067a5521fa28c04215edb29fc4d2c7b2b2fdee","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:4"}' where id = 193;
+update build set data = '{"revision":"c1e256ba22d4bb8dc9fb956b1584d0b37a4ba3a9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:5"}' where id = 194;
+update build set data = '{"revision":"8c6d556dc4c51645fb091db5451f8cb820ca850f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:6"}' where id = 195;
+update build set data = '{"revision":"a3d74552038b36ad15ac0aa9576c8d88212f46ef","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:7"}' where id = 196;
+update build set data = '{"revision":"958c7ea97243ead667129fe2fc93a73fbb9177c6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:8"}' where id = 197;
+update build set data = '{"revision":"1036874d9b7334a9c5fb69ca81b4616e043d4330","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:9"}' where id = 198;
+update build set data = '{"revision":"57d273d48ed1b2b2a1e308b9527d34f63cd4089b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:10"}' where id = 199;
+update build set data = '{"revision":"912e203e5ce9afee825970f322cb089ced3d3d89","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:11"}' where id = 200;
+update build set data = '{"revision":"098d5d0eac63adec5784aed20e7397e7a2cc85cf","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:12"}' where id = 201;
+update build set data = '{"revision":"80b27244d7405506e32732b6029dbc7e793becc6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:13"}' where id = 202;
+update build set data = '{"revision":"b8952cf12a91ae411b8d518e7d761bed839d7863","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:14"}' where id = 203;
+update build set data = '{"revision":"5802cd5641472b9a8693c5d7ec7d3b4fbe24d290","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/15/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:15"}' where id = 204;
+update build set data = '{"revision":"2e5b481455a4b107deadd44929801707f857fb78","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/16/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:16"}' where id = 205;
+update build set data = '{"revision":"a94b35825f74b4d5b1c106f6c2fd10290ebb749d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:17"}' where id = 206;
+update build set data = '{"revision":"a4c356573d1d78f0876bcb173122c844b7fcf6c6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:18"}' where id = 207;
+update build set data = '{"revision":"b6d5ba01679bfb3ad1658284d40ac9d2acdd9c21","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:19"}' where id = 208;
+update build set data = '{"revision":"d84bfd1a5eb38371e3107cae7fe1a0b18d47fac8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:20"}' where id = 209;
+update build set data = '{"revision":"0a31ef4093a5da7a97e0c2611f26ea50fe5580d8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/21/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:21"}' where id = 210;
+update build set data = '{"revision":"78d35ea8032fd0d6c5d11085239251337ec9b321","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:22"}' where id = 211;
+update build set data = '{"revision":"a89948a4473bba2e81c08f30d7b6eb21f1e8a49e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:23","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 212;
+update build set data = '{"revision":"f413af8750046cc1eeeacaef8eac37a5cf6c5629","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/24/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:24"}' where id = 213;
+update build set data = '{"revision":"cc92b537b0dbc4e423da2249c48e6d257f914b09","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:25"}' where id = 214;
+update build set data = '{"revision":"887bab279f4424dd942742b2a055a12ce60e2b9e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/26/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:26"}' where id = 215;
+update build set data = '{"revision":"265410723b8f56c334ee90bdd78042f80053641b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/27/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:27"}' where id = 216;
+update build set data = '{"revision":"113903fd26007fd0e13b9db7e51a0fd89e9d5dae","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/28/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:28"}' where id = 217;
+update build set data = '{"revision":"46baa66291f77104fc75a0b0364ff2d5730e681b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/29/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:29"}' where id = 218;
+update build set data = '{"revision":"31b99971d3e4a516fd7af5803ab216161bb2f058","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/30/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:30"}' where id = 219;
+update build set data = '{"revision":"b2083112715f8ac53544f8fc672418d4c2012f60","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/31/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:31","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 220;
+update build set data = '{"revision":"b4eea8b0bcef08ab03cc5b9992237367369f29ba","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/32/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:32"}' where id = 221;
+update build set data = '{"revision":"683842d5fd8507f23377875fd3381e5fe3f3d427","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/33/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:33"}' where id = 222;
+update build set data = '{"revision":"69ca5103d66c3fa4ffdeff0261f253347c33928d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/34/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:34"}' where id = 223;
+update build set data = '{"revision":"7017e88aa6b6c13f0891e057a0b7ac3812492f07","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/35/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:35"}' where id = 224;
+update build set data = '{"revision":"6d11ba638a2387af1f88f508033561a2fd716cd2","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/36/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:36"}' where id = 225;
+update build set data = '{"revision":"214a4a88409f553baacbecb2c6a9a6d5215f0ca4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/37/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:37"}' where id = 226;
+update build set data = '{"revision":"9c7cd901712b98f861e2447fe2665be7b0ac6e57","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/38/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:38","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 227;
+update build set data = '{"revision":"4dc2fbd780d8c881c7bc7cbd9c8b6744421bfbee","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/39/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:39"}' where id = 228;
+update build set data = '{"revision":"486d2a7a5dda96d8293662398ff4a4bca4eb95c1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/40/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:40"}' where id = 229;
+update build set data = '{"revision":"ed508e2c5eafa020a1d01ecaae8c9b8f61f1e54a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/main/41/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:41"}' where id = 230;
+update build set data = '{"revision":"921e6eaca774555dd14537a7419f9309ccf57d71","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-1"}' where id = 231;
+update build set data = '{"revision":"3d4aef3bc7b24474a10b0a5a5243f4582f8ab1de","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-2"}' where id = 232;
+update build set data = '{"revision":"740cbaaadbe4fdfe442d6d84fc0d9f18e8881f0e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/3/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-3"}' where id = 233;
+update build set data = '{"revision":"0c7b76253e6674ebb923820f0aede90189efc483","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-4"}' where id = 234;
+update build set data = '{"revision":"1e2f20869b6c2dc823e415410fa73615f23a147c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-5"}' where id = 235;
+update build set data = '{"revision":"51111aed591887aca96ad913874758f90d6bc4d1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/6/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-6"}' where id = 236;
+update build set data = '{"revision":"60343f30192973a603529e3f661a7ba260a59990","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-7"}' where id = 237;
+update build set data = '{"revision":"aa8ef8823eed3cdd792f3d0f13df4e9d33351f78","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/8/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-8"}' where id = 238;
+update build set data = '{"revision":"79b6dee690bace1238a61663595ddd011743c295","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-9"}' where id = 239;
+update build set data = '{"revision":"d4636b06c64080ddac47555b96624028817d0120","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-10"}' where id = 240;
+update build set data = '{"revision":"004897d75271baa26a988af94ff5c63bccbcbdd4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-11"}' where id = 241;
+update build set data = '{"revision":"eead39003ef921a8ef654b3280491cf9acd8adc3","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-12"}' where id = 242;
+update build set data = '{"revision":"b58daa0f7bda51eca0d5189587c9a1a13bce09ac","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-13"}' where id = 243;
+update build set data = '{"revision":"08ea022c300345cbcdfb8d9d3996da1674c81d1e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-161-guest-checkout/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-161-14"}' where id = 244;
+update build set data = '{"revision":"5802b363148886258485875b86aaa68c14d3acd4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-149-1"}' where id = 245;
+update build set data = '{"revision":"5709c008b0269b8991cfd9575fcbe64741cb71ec","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/2/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-149-2"}' where id = 246;
+update build set data = '{"revision":"11e26d354f0061a9cd0cb0920c12de95314e21e9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-149-3"}' where id = 247;
+update build set data = '{"revision":"8437b3a8aac956b3e8f3c530e97b5f296c71f444","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-149-address-autocomplete/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-149-4"}' where id = 248;
+update build set data = '{"revision":"da4d934f7454f611d45195dd26dd2a00822313a9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-1"}' where id = 249;
+update build set data = '{"revision":"de26994c7f706b9e4f7b73711ce144577e860d8c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/2/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-2"}' where id = 250;
+update build set data = '{"revision":"3169f12c3f0e27a4eb5153e077a1e0a29e28a4f8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-3"}' where id = 251;
+update build set data = '{"revision":"eb21757a9425f4d254b85cc87c22466a59c7045c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-4"}' where id = 252;
+update build set data = '{"revision":"88e94939faa0e624f4b86a79ec6e07103a5b1ecb","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-5"}' where id = 253;
+update build set data = '{"revision":"4d6b71f013d40e8f5425f181c62a5177880d051a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-6"}' where id = 254;
+update build set data = '{"revision":"a4bf43a3358ad2ff88bdf93146a9c63ab6233f48","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-7"}' where id = 255;
+update build set data = '{"revision":"6115976234446b5927a075bb552cbbe079895d2e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-8"}' where id = 256;
+update build set data = '{"revision":"ca5d07f9d060ce39548cb68e6f5bbcdf9d190aff","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-checkout/job/feature%2FSHOP-120-one-page-checkout/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-checkout:shop-120-9"}' where id = 257;
+update build set data = '{"revision":"03b3c91671767d68be26e470b4f0729525f26e07","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:1"}' where id = 258;
+update build set data = '{"revision":"6bf3e30c6fba7bdd1aa2650fd06475c0791d864e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:2"}' where id = 259;
+update build set data = '{"revision":"6065552fa7551ee8815c4c715e110c4b9ce223de","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/3/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:3"}' where id = 260;
+update build set data = '{"revision":"fd416bb02699ffb260def8e0e8f448365de5daba","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:4"}' where id = 261;
+update build set data = '{"revision":"b9b2465a9ccfa847470a138a1bfcf8fb6f493144","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:5"}' where id = 262;
+update build set data = '{"revision":"ad4f741e7b91069c65cd37f1ae5d9cf8c646b63d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:6"}' where id = 263;
+update build set data = '{"revision":"665baa3010c64571cc695c6770b66e1e591740fd","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:7"}' where id = 264;
+update build set data = '{"revision":"a98236693cc713b2c23bbb09e76ebc01258e05ca","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:8"}' where id = 265;
+update build set data = '{"revision":"93ee6062aa4437469ac31fbbd6bc1dcec247948c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:9"}' where id = 266;
+update build set data = '{"revision":"cc8905f61ef4ed8dc10617ac8727bbf42d0cf13c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:10"}' where id = 267;
+update build set data = '{"revision":"77091ea1f60929942f95138c2172eb9fe6a9b47a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:11"}' where id = 268;
+update build set data = '{"revision":"94cdb7755d0e1bb94632e381567583488d2bedfa","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:12"}' where id = 269;
+update build set data = '{"revision":"241951e9ae480720956fdd499c8604db8957bccc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:13"}' where id = 270;
+update build set data = '{"revision":"8a0cfeea1af23bf28340fddd479eef98d0bbdb9b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:14"}' where id = 271;
+update build set data = '{"revision":"baabac92ae932596e0f0a9dc04540e956e5851fb","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/15/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:15"}' where id = 272;
+update build set data = '{"revision":"52859bb9622d15f2ef569bc55c371858f9e5cc7e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/16/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:16"}' where id = 273;
+update build set data = '{"revision":"473f78ec549cfd53b2eb8bc3f3af49c0c370ae07","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:17"}' where id = 274;
+update build set data = '{"revision":"1390767ade25b8e2e6dba27f1672f9e7bd67fb80","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:18","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 275;
+update build set data = '{"revision":"3c6eb911a50ff2f31a2263fbfa19bf6352e4cf6d","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:19"}' where id = 276;
+update build set data = '{"revision":"d40437db610f2a0766cc2e302c98e4fbf15e338b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:20"}' where id = 277;
+update build set data = '{"revision":"53f5a93a95812232add26002fff352a4d46b8a0f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/21/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:21"}' where id = 278;
+update build set data = '{"revision":"448546a8b376088ecdca7f8afe11be6ce2a58c73","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:22"}' where id = 279;
+update build set data = '{"revision":"139b0f8dac89ea9bf8e046bf36f40601c77a9738","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:23"}' where id = 280;
+update build set data = '{"revision":"d7e0909e824c3a57e62157921f7e06a2c41ec441","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/24/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:24"}' where id = 281;
+update build set data = '{"revision":"7b4d4fd6658e3691969b486f1a67bb29bdecb286","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:25","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 282;
+update build set data = '{"revision":"03b0fe47cbf1715bbd675bdaf5c044bfa562e089","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/26/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:26"}' where id = 283;
+update build set data = '{"revision":"c1de1ae7b43724d396bcf7e632212f6d2d2408a8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/27/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:27"}' where id = 284;
+update build set data = '{"revision":"c37ef3c780d84fc5570b20f65a48c2133b1dcf27","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/28/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:28"}' where id = 285;
+update build set data = '{"revision":"e18605f90d421ba3e2574ce545584a679aec7ce0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/29/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:29"}' where id = 286;
+update build set data = '{"revision":"e712fff42107aefbd208fffa73ef611727a732d5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/30/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:30","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 287;
+update build set data = '{"revision":"4eca5340f61f22815c46904865f460e8d8ac36f0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/31/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:31"}' where id = 288;
+update build set data = '{"revision":"16ce4889caed232136b2bb70cd3592a6b26dc416","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/32/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:32"}' where id = 289;
+update build set data = '{"revision":"8b3dab90fb5ea7d62e312b0f46abdb0b6c1425d5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/main/33/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:33"}' where id = 290;
+update build set data = '{"revision":"0dad738644d88cd49ce823215c8327204c39d6f9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-1"}' where id = 291;
+update build set data = '{"revision":"67f963125fa3d83c380decd43670ca722a1e7e35","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-2"}' where id = 292;
+update build set data = '{"revision":"079d9e8edaa4364f5311b347fc2bac980659566c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/3/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-3"}' where id = 293;
+update build set data = '{"revision":"7a3921cb07fa60df6d7901885e1b7eca6bc3d5e6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-4"}' where id = 294;
+update build set data = '{"revision":"2bd1933aeb4b79b3a0962bd2bf10957afcb4550b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-5"}' where id = 295;
+update build set data = '{"revision":"7d837e692ae4aa1a040001ae06c66e5ead00a098","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-6"}' where id = 296;
+update build set data = '{"revision":"5f1934c6695907d8d6966a099f3403dfb1c7d495","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-160-apple-pay/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-160-7"}' where id = 297;
+update build set data = '{"revision":"5c239aedb0935717fe2bcfbd650a0f251abfb22a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-166-1"}' where id = 298;
+update build set data = '{"revision":"62340556d61fe13829627f98e89fa1dde560066e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-166-2"}' where id = 299;
+update build set data = '{"revision":"4ab674208f04b616f74a5d10ea2a8994faa3daf5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/feature%2FSHOP-166-paypal-refunds/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-166-3"}' where id = 300;
+update build set data = '{"revision":"f2ceeeee9f24448985743425c5a8d0f23a71adc4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/bugfix%2FSHOP-171-3ds-timeout/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-171-1"}' where id = 301;
+update build set data = '{"revision":"744ff768e777ab24df1e95d049714b538417fd3a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-payment/job/bugfix%2FSHOP-171-3ds-timeout/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-payment:shop-171-2"}' where id = 302;
+update build set data = '{"revision":"ddb47b92e387c2f48e7859f360d4eebb96e0ce61","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/1/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:1"}' where id = 303;
+update build set data = '{"revision":"0c407105af6cf4794d2aa886b19a83fbc509142c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:2"}' where id = 304;
+update build set data = '{"revision":"237e52b9482f9155f7e2e5ea59997a5b77430c2f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:3"}' where id = 305;
+update build set data = '{"revision":"4d57a967c46480ea196d1ffadb500d1380c9326e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:4"}' where id = 306;
+update build set data = '{"revision":"fe293c5edb1834e341f2c10a0f60b9140283b2a6","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:5"}' where id = 307;
+update build set data = '{"revision":"3f27f42ae9c025da8e29e043c7dca79baa5bdb1b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:6"}' where id = 308;
+update build set data = '{"revision":"02a285bd8a25c29c767ae1927e51a98f205c49ed","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:7"}' where id = 309;
+update build set data = '{"revision":"39d3b460a3a0603536bc1c062a093a287d497f8f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:8"}' where id = 310;
+update build set data = '{"revision":"7ae472b57e96e6bff40e231b9f5af097b0d2735e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:9"}' where id = 311;
+update build set data = '{"revision":"130083cd01845b11f2233378cb461334f5893922","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:10"}' where id = 312;
+update build set data = '{"revision":"e9a4c093dd8b92edce9bac398caafa087798c607","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:11"}' where id = 313;
+update build set data = '{"revision":"3809dfa82893f9c389ab0e8d5544547e5a397baf","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/12/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:12"}' where id = 314;
+update build set data = '{"revision":"3c81630271b03233ffbc1af5a5ac2e99de992d53","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/13/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:13"}' where id = 315;
+update build set data = '{"revision":"776044b2fdf2070de70dcb71a86c5a11c5f3f3e9","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/14/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:14","release.version":"2026.10.0","release.name":"Amber-Anchor","release.date":"2026-10-05"}' where id = 316;
+update build set data = '{"revision":"677ab0cca42e917065e40b5877e0ddc96ef649d0","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/15/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:15"}' where id = 317;
+update build set data = '{"revision":"89e30870d1d04778e0a70bb0ad12fb16d5c534d4","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/16/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:16"}' where id = 318;
+update build set data = '{"revision":"48f4bc24f4309d355d3210affa14f0a5ba09a001","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/17/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:17"}' where id = 319;
+update build set data = '{"revision":"7d316b0c6ba3d13ae212994ac0583b8fcc73430a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/18/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:18"}' where id = 320;
+update build set data = '{"revision":"1230ed13868f42ab7e4acaa3560b39716f3fde6a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/19/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:19","release.version":"2026.10.1","release.name":"Brisk-Badger","release.date":"2026-10-19"}' where id = 321;
+update build set data = '{"revision":"c4ade01e9f12c81e1d78cc86d80ea27d4b8b044e","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/20/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:20"}' where id = 322;
+update build set data = '{"revision":"3772eb8131dca8b961f6edfcafc84c5a99466072","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/21/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:21"}' where id = 323;
+update build set data = '{"revision":"e961da392969cae86297acbe1bf5b765674641c5","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/22/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:22"}' where id = 324;
+update build set data = '{"revision":"bc16e6caef1a8900539282e06fa7989bec0b37a2","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/23/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:23","release.version":"2026.11.0","release.name":"Cosmic-Cactus","release.date":"2026-11-09"}' where id = 325;
+update build set data = '{"revision":"f883fcfbbee9f613457e1d07e427ae0203cb1307","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/24/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:24"}' where id = 326;
+update build set data = '{"revision":"03602e7f2a1c75db4d787d0db09f6a8d508eeffc","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/main/25/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:25"}' where id = 327;
+update build set data = '{"revision":"bacd21d9017d26d0c81d53387f6750b64cd9181a","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-1"}' where id = 328;
+update build set data = '{"revision":"71da92eba1def9752d2bcf4dc49e89d4cf68bfac","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-2"}' where id = 329;
+update build set data = '{"revision":"f7b0e460afe845e001fce0a3dfb7cec91896abd1","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-3"}' where id = 330;
+update build set data = '{"revision":"4ba900856353b569670d85420c15b1e7fadd3821","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-4"}' where id = 331;
+update build set data = '{"revision":"dccd1e9b63909fb4034e5c0f3b05d05c47067a75","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/5/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-5"}' where id = 332;
+update build set data = '{"revision":"2f8f3ab9701d9e33e6327f977d928f1d1f4cbd01","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-145-wishlist/6/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-145-6"}' where id = 333;
+update build set data = '{"revision":"b917887296bd0c9ae0f44c6ece307f0aa5a2828c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-158-1"}' where id = 334;
+update build set data = '{"revision":"988f9f810bfc07af32d9c0fa38f3ea28694f2567","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-158-2"}' where id = 335;
+update build set data = '{"revision":"637f27edcd1ec214b6dabe5bfcbf8c2d5072f7f7","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-158-3"}' where id = 336;
+update build set data = '{"revision":"0a0baead91b27e9a7b362e6d474b5ba6d846e7a8","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/4/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-158-4"}' where id = 337;
+update build set data = '{"revision":"126398b112d82268e8d130b7c1380dd9b06052e7","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-158-gdpr-data-export/5/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-158-5"}' where id = 338;
+update build set data = '{"revision":"8a670b3ec5fc7c91d4210bcf8cc2992548125d29","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/1/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-1"}' where id = 339;
+update build set data = '{"revision":"fa170bd2350fd13d8c5f7b09cf1a69905f59093b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/2/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-2"}' where id = 340;
+update build set data = '{"revision":"2ea776eb0612fc53e445d304706dc6d307555a60","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/3/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-3"}' where id = 341;
+update build set data = '{"revision":"bfa81f4806122c1fc4b08f237d382edac012087f","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/4/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-4"}' where id = 342;
+update build set data = '{"revision":"6407579560765eca17dffc7b39ca96ef6b5e8246","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/5/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-5"}' where id = 343;
+update build set data = '{"revision":"96ba900db34cd7547568bbd40ea7f71381da2053","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/6/","integration-test":"broken","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-6"}' where id = 344;
+update build set data = '{"revision":"9e5b50e753353941fdbf52c1d46df79590dd539c","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/7/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-7"}' where id = 345;
+update build set data = '{"revision":"7cbc487e81b4cd55670e9af42935bbb5a791dccb","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/8/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-8"}' where id = 346;
+update build set data = '{"revision":"88b3bda38baf65c4c6672c2e44fa81974f3c8d18","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/9/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-9"}' where id = 347;
+update build set data = '{"revision":"1084219a567d1e9afbc7baf1b1b2b5360535812b","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/10/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-10"}' where id = 348;
+update build set data = '{"revision":"678d32c9c3419463647683eb89dfb7f9f3e85e63","jenkins-build":"https://ci.shiny-shop.example/job/shiny-shop-customer/job/feature%2FSHOP-109-social-login/11/","integration-test":"ok","docker-image":"registry.shiny-shop.example/shiny-shop-customer:shop-109-11"}' where id = 349;
 
 -- environments
 INSERT INTO build_set_template (id, name, team_id)
@@ -1945,14 +837,13 @@ VALUES
        (29, 'main', 'shiny-shop-payment', 5, NULL, 9001),
        (30, 'main', 'shiny-shop-customer', 5, NULL, 9001);
 
-INSERT INTO build_template_labels (build_template_id, labels, labels_key)
-VALUES
-       (7, 'ok', 'integration-test'),
-       (8, 'ok', 'integration-test'),
-       (9, 'ok', 'integration-test'),
-       (10, 'ok', 'integration-test'),
-       (11, 'ok', 'integration-test'),
-       (12, 'ok', 'integration-test');
+-- the data the selected builds of the templates must contain
+update build_template set data = '{"integration-test":"ok"}' where id = 7;
+update build_template set data = '{"integration-test":"ok"}' where id = 8;
+update build_template set data = '{"integration-test":"ok"}' where id = 9;
+update build_template set data = '{"integration-test":"ok"}' where id = 10;
+update build_template set data = '{"integration-test":"ok"}' where id = 11;
+update build_template set data = '{"integration-test":"ok"}' where id = 12;
 
 -- servers and deployments
 INSERT INTO server (id, name, nick_name, description, team_id)
@@ -2411,131 +1302,67 @@ VALUES
        (63, 289),
        (63, 326);
 
-INSERT INTO deployment_label (id, label_key, label_value, deployment_id, team_id)
-VALUES
-       (1, 'part-of-build-set', 'shiny-shop-latest', 1, 9001),
-       (2, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/36334e5a-b1da-3345-12cd-4e11f8ff59a7/', 1, 9001),
-       (3, 'part-of-build-set', 'shiny-shop-latest', 2, 9001),
-       (4, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/1734148b-0f92-41c6-18bc-f980534b297c/', 2, 9001),
-       (5, 'part-of-build-set', 'shiny-shop-staging', 3, 9001),
-       (6, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-staging/c8c82752-ed8c-97da-4da7-5ce3a24d4168/', 3, 9001),
-       (7, 'part-of-build-set', 'shiny-shop-latest', 4, 9001),
-       (8, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/beef56b5-3b2c-f3d2-418d-32910ac9168b/', 4, 9001),
-       (9, 'part-of-build-set', 'shiny-shop-latest', 5, 9001),
-       (10, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/8522142b-7130-ff49-bdda-5cad094e869c/', 5, 9001),
-       (11, 'part-of-build-set', 'shiny-shop-latest', 6, 9001),
-       (12, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/ad810d35-d52f-7994-4e4b-ac68c1eb304c/', 6, 9001),
-       (13, 'part-of-build-set', 'shiny-shop-latest', 7, 9001),
-       (14, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/cff7af5d-3453-6d58-50fb-fc69a66be077/', 7, 9001),
-       (15, 'part-of-build-set', 'shiny-shop-latest', 8, 9001),
-       (16, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/e5636614-afca-1930-a82c-7ba64c5cb8d2/', 8, 9001),
-       (17, 'part-of-build-set', 'shiny-shop-latest', 9, 9001),
-       (18, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/592a8e3e-ca55-88af-5302-8ced2dec7b94/', 9, 9001),
-       (19, 'part-of-build-set', 'shiny-shop-latest', 10, 9001),
-       (20, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/821b6adf-5778-1a49-bf33-09b7fc32c05e/', 10, 9001),
-       (21, 'part-of-build-set', 'shiny-shop-latest', 11, 9001),
-       (22, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/5cf2cc79-e7bb-5fb0-cc14-a7e8600b050a/', 11, 9001),
-       (23, 'part-of-build-set', 'shiny-shop-latest', 12, 9001),
-       (24, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/a402080c-0e59-9a34-acbe-d1f1f49b9b84/', 12, 9001),
-       (25, 'part-of-build-set', 'shiny-shop-latest', 13, 9001),
-       (26, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/a3237a41-97a3-3503-40ce-a3dfd513ffff/', 13, 9001),
-       (27, 'part-of-build-set', 'shiny-shop-staging', 14, 9001),
-       (28, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-staging/06e4aef3-1142-877b-0abc-9ec9ed1e6027/', 14, 9001),
-       (29, 'part-of-build-set', 'shiny-shop-latest', 15, 9001),
-       (30, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/4e0f9558-f90d-3cd4-b166-76baddaa5658/', 15, 9001),
-       (31, 'part-of-build-set', 'shiny-shop-latest', 16, 9001),
-       (32, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/74e51825-c9b7-a88c-76b2-34a43a358e8b/', 16, 9001),
-       (33, 'part-of-build-set', 'shiny-shop-latest', 17, 9001),
-       (34, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/c9f56525-7809-809c-fdae-36bcfe01ec97/', 17, 9001),
-       (35, 'part-of-build-set', 'shiny-shop-latest', 18, 9001),
-       (36, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/d44947b7-a798-d097-d67f-13cbb24b38dd/', 18, 9001),
-       (37, 'part-of-build-set', 'shiny-shop-latest', 19, 9001),
-       (38, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/376349d3-1a9e-58ed-04a3-4c917a355ff9/', 19, 9001),
-       (39, 'part-of-build-set', 'shiny-shop-latest', 20, 9001),
-       (40, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/7f75d988-b13c-69a1-4a2d-9ab0614b0149/', 20, 9001),
-       (41, 'part-of-build-set', 'shiny-shop-latest', 21, 9001),
-       (42, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/9e6f5274-a778-fb78-6d7d-431aa1a724a7/', 21, 9001),
-       (43, 'part-of-build-set', 'shiny-shop-latest', 22, 9001),
-       (44, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/3daef670-8249-76cc-f9a1-af2f3532d99a/', 22, 9001),
-       (45, 'part-of-build-set', 'shiny-shop-latest', 23, 9001),
-       (46, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/0698ec53-2f4c-a432-0696-56adb1a6e2a0/', 23, 9001),
-       (47, 'part-of-build-set', 'shiny-shop-latest', 24, 9001),
-       (48, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/539dae26-2db9-e342-da46-b4b056ef556f/', 24, 9001),
-       (49, 'part-of-build-set', 'shiny-shop-staging', 25, 9001),
-       (50, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-staging/d0964a68-0332-8ffa-1340-6a63bc3395e9/', 25, 9001),
-       (51, 'part-of-build-set', 'shiny-shop-latest', 26, 9001),
-       (52, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/036ed41a-7960-3550-702e-491cb71114ce/', 26, 9001),
-       (53, 'part-of-build-set', 'shiny-shop-latest', 27, 9001),
-       (54, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/332fe8c0-e6b3-a40b-d160-6ad585373656/', 27, 9001),
-       (55, 'part-of-build-set', 'shiny-shop-release-2026.11.0', 28, 9001),
-       (56, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-prod-eu-1/e9750b87-fefa-1f3d-c2c7-285f7cf604c8/', 28, 9001),
-       (57, 'part-of-build-set', 'shiny-shop-release-2026.11.0', 29, 9001),
-       (58, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-prod-eu-2/9bbdea8f-8d24-88c4-fec9-8ff33ad3df79/', 29, 9001),
-       (59, 'part-of-build-set', 'shiny-shop-latest', 30, 9001),
-       (60, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/c1d22ec1-a94d-1159-ab39-9041df4ca915/', 30, 9001),
-       (61, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 31, 9001),
-       (62, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/6cab3e60-818c-fb86-249b-104473712d6a/', 31, 9001),
-       (63, 'part-of-build-set', 'feature SHOP-161 guest checkout', 32, 9001),
-       (64, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/fb653aa9-9c76-a56a-811d-80955baedd87/', 32, 9001),
-       (65, 'part-of-build-set', 'shiny-shop-latest', 33, 9001),
-       (66, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/decb0c4d-0000-96fd-2fd0-906989abc23f/', 33, 9001),
-       (67, 'part-of-build-set', 'shiny-shop-latest', 34, 9001),
-       (68, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/4c0a5616-44d9-bd14-94ac-06ed9e0cc67b/', 34, 9001),
-       (69, 'part-of-build-set', 'shiny-shop-latest', 35, 9001),
-       (70, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/0417d1c6-7064-e485-9202-ed34090fe971/', 35, 9001),
-       (71, 'part-of-build-set', 'shiny-shop-latest', 36, 9001),
-       (72, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/5d16211d-5575-c5d8-f74a-56e5cdc3db6d/', 36, 9001),
-       (73, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 37, 9001),
-       (74, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/9aa57037-e0f8-081e-6c1b-3ac0fcb65873/', 37, 9001),
-       (75, 'part-of-build-set', 'feature SHOP-161 guest checkout', 38, 9001),
-       (76, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/f6c677f3-0f47-1c41-9a88-5a9bab10d2f7/', 38, 9001),
-       (77, 'part-of-build-set', 'shiny-shop-latest', 39, 9001),
-       (78, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/9a15e387-c726-cde9-9854-2baf071683c3/', 39, 9001),
-       (79, 'part-of-build-set', 'shiny-shop-latest', 40, 9001),
-       (80, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/041b54c7-2a2a-3d91-38df-d2f378c546b7/', 40, 9001),
-       (81, 'part-of-build-set', 'shiny-shop-latest', 41, 9001),
-       (82, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/2254bf94-a916-5760-f3e9-b5ffbe0f3ef0/', 41, 9001),
-       (83, 'part-of-build-set', 'shiny-shop-staging', 42, 9001),
-       (84, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-staging/ecb8c161-9df5-a071-3e48-aa7a5eee6f82/', 42, 9001),
-       (85, 'part-of-build-set', 'shiny-shop-latest', 43, 9001),
-       (86, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/17d745be-e236-db60-07e2-962cd6175ea9/', 43, 9001),
-       (87, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 44, 9001),
-       (88, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/36f0eb97-236a-6398-eb27-43d775552539/', 44, 9001),
-       (89, 'part-of-build-set', 'feature SHOP-161 guest checkout', 45, 9001),
-       (90, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/32946ffb-acd1-44d4-abd7-2c54c0fa108a/', 45, 9001),
-       (91, 'part-of-build-set', 'shiny-shop-latest', 46, 9001),
-       (92, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/77ae1175-a219-548e-259a-86f1c9727c6f/', 46, 9001),
-       (93, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 47, 9001),
-       (94, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/caa92d32-19c5-fa26-0e94-10e63dc702bd/', 47, 9001),
-       (95, 'part-of-build-set', 'feature SHOP-161 guest checkout', 48, 9001),
-       (96, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/5697d114-f7be-cd9c-24a0-aa0fc59395b3/', 48, 9001),
-       (97, 'part-of-build-set', 'shiny-shop-latest', 49, 9001),
-       (98, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/d15f04d0-c69e-d94b-9065-57ce0c2b275e/', 49, 9001),
-       (99, 'part-of-build-set', 'shiny-shop-latest', 50, 9001),
-       (100, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/f64f1e24-126c-6d5b-a6db-8019634001df/', 50, 9001),
-       (101, 'part-of-build-set', 'shiny-shop-latest', 51, 9001),
-       (102, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/97ad490c-54ce-0418-0e71-37757807e68b/', 51, 9001),
-       (103, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 52, 9001),
-       (104, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/e5193d1f-7435-3ca4-5d8c-f74a0f12dd94/', 52, 9001),
-       (105, 'part-of-build-set', 'feature SHOP-161 guest checkout', 53, 9001),
-       (106, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/f824b06b-5ec7-e393-3966-fdd04705c862/', 53, 9001),
-       (107, 'part-of-build-set', 'shiny-shop-latest', 54, 9001),
-       (108, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/26ab3763-66b9-b374-07ad-4e58ef8493da/', 54, 9001),
-       (109, 'part-of-build-set', 'shiny-shop-latest', 55, 9001),
-       (110, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/65d48ee0-64b6-29d6-36d7-5a82160e669e/', 55, 9001),
-       (111, 'part-of-build-set', 'shiny-shop-latest', 56, 9001),
-       (112, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/5718b690-82a4-e1f8-7700-4e82bde459d5/', 56, 9001),
-       (113, 'part-of-build-set', 'shiny-shop-latest', 57, 9001),
-       (114, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/88664b4d-50e7-35ff-8307-dcc7464a237c/', 57, 9001),
-       (115, 'part-of-build-set', 'feature SHOP-142 bundle discounts', 58, 9001),
-       (116, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-2/54634827-9341-01e5-7ef3-927a1b13cdec/', 58, 9001),
-       (117, 'part-of-build-set', 'feature SHOP-161 guest checkout', 59, 9001),
-       (118, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-qa-feature-1/87707edd-8e7e-2eb0-3583-4f3b62d20fee/', 59, 9001),
-       (119, 'part-of-build-set', 'shiny-shop-latest', 60, 9001),
-       (120, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/aba0b9a1-3789-7675-34bf-ef7ea611a1ac/', 60, 9001),
-       (121, 'part-of-build-set', 'shiny-shop-staging', 61, 9001),
-       (122, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-staging/33122675-f930-499f-d3ac-a07726cc42f0/', 61, 9001),
-       (123, 'part-of-build-set', 'shiny-shop-latest', 62, 9001),
-       (124, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/e28899ac-7291-04b9-5786-9338a99ab1c4/', 62, 9001),
-       (125, 'part-of-build-set', 'shiny-shop-latest', 63, 9001),
-       (126, 'deploy-job', 'https://ci.shiny-shop.example/job/deploy-dev-1/adecf50c-318e-6082-9c6f-2e9f368c9e20/', 63, 9001);
+-- the data of the deployments
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/36334e5a-b1da-3345-12cd-4e11f8ff59a7/"}' where id = 1;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/1734148b-0f92-41c6-18bc-f980534b297c/"}' where id = 2;
+update deployment set data = '{"part-of-build-set":"shiny-shop-staging","deploy-job":"https://ci.shiny-shop.example/job/deploy-staging/c8c82752-ed8c-97da-4da7-5ce3a24d4168/"}' where id = 3;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/beef56b5-3b2c-f3d2-418d-32910ac9168b/"}' where id = 4;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/8522142b-7130-ff49-bdda-5cad094e869c/"}' where id = 5;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/ad810d35-d52f-7994-4e4b-ac68c1eb304c/"}' where id = 6;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/cff7af5d-3453-6d58-50fb-fc69a66be077/"}' where id = 7;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/e5636614-afca-1930-a82c-7ba64c5cb8d2/"}' where id = 8;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/592a8e3e-ca55-88af-5302-8ced2dec7b94/"}' where id = 9;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/821b6adf-5778-1a49-bf33-09b7fc32c05e/"}' where id = 10;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/5cf2cc79-e7bb-5fb0-cc14-a7e8600b050a/"}' where id = 11;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/a402080c-0e59-9a34-acbe-d1f1f49b9b84/"}' where id = 12;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/a3237a41-97a3-3503-40ce-a3dfd513ffff/"}' where id = 13;
+update deployment set data = '{"part-of-build-set":"shiny-shop-staging","deploy-job":"https://ci.shiny-shop.example/job/deploy-staging/06e4aef3-1142-877b-0abc-9ec9ed1e6027/"}' where id = 14;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/4e0f9558-f90d-3cd4-b166-76baddaa5658/"}' where id = 15;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/74e51825-c9b7-a88c-76b2-34a43a358e8b/"}' where id = 16;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/c9f56525-7809-809c-fdae-36bcfe01ec97/"}' where id = 17;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/d44947b7-a798-d097-d67f-13cbb24b38dd/"}' where id = 18;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/376349d3-1a9e-58ed-04a3-4c917a355ff9/"}' where id = 19;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/7f75d988-b13c-69a1-4a2d-9ab0614b0149/"}' where id = 20;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/9e6f5274-a778-fb78-6d7d-431aa1a724a7/"}' where id = 21;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/3daef670-8249-76cc-f9a1-af2f3532d99a/"}' where id = 22;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/0698ec53-2f4c-a432-0696-56adb1a6e2a0/"}' where id = 23;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/539dae26-2db9-e342-da46-b4b056ef556f/"}' where id = 24;
+update deployment set data = '{"part-of-build-set":"shiny-shop-staging","deploy-job":"https://ci.shiny-shop.example/job/deploy-staging/d0964a68-0332-8ffa-1340-6a63bc3395e9/"}' where id = 25;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/036ed41a-7960-3550-702e-491cb71114ce/"}' where id = 26;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/332fe8c0-e6b3-a40b-d160-6ad585373656/"}' where id = 27;
+update deployment set data = '{"part-of-build-set":"shiny-shop-release-2026.11.0","deploy-job":"https://ci.shiny-shop.example/job/deploy-prod-eu-1/e9750b87-fefa-1f3d-c2c7-285f7cf604c8/"}' where id = 28;
+update deployment set data = '{"part-of-build-set":"shiny-shop-release-2026.11.0","deploy-job":"https://ci.shiny-shop.example/job/deploy-prod-eu-2/9bbdea8f-8d24-88c4-fec9-8ff33ad3df79/"}' where id = 29;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/c1d22ec1-a94d-1159-ab39-9041df4ca915/"}' where id = 30;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/6cab3e60-818c-fb86-249b-104473712d6a/"}' where id = 31;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/fb653aa9-9c76-a56a-811d-80955baedd87/"}' where id = 32;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/decb0c4d-0000-96fd-2fd0-906989abc23f/"}' where id = 33;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/4c0a5616-44d9-bd14-94ac-06ed9e0cc67b/"}' where id = 34;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/0417d1c6-7064-e485-9202-ed34090fe971/"}' where id = 35;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/5d16211d-5575-c5d8-f74a-56e5cdc3db6d/"}' where id = 36;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/9aa57037-e0f8-081e-6c1b-3ac0fcb65873/"}' where id = 37;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/f6c677f3-0f47-1c41-9a88-5a9bab10d2f7/"}' where id = 38;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/9a15e387-c726-cde9-9854-2baf071683c3/"}' where id = 39;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/041b54c7-2a2a-3d91-38df-d2f378c546b7/"}' where id = 40;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/2254bf94-a916-5760-f3e9-b5ffbe0f3ef0/"}' where id = 41;
+update deployment set data = '{"part-of-build-set":"shiny-shop-staging","deploy-job":"https://ci.shiny-shop.example/job/deploy-staging/ecb8c161-9df5-a071-3e48-aa7a5eee6f82/"}' where id = 42;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/17d745be-e236-db60-07e2-962cd6175ea9/"}' where id = 43;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/36f0eb97-236a-6398-eb27-43d775552539/"}' where id = 44;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/32946ffb-acd1-44d4-abd7-2c54c0fa108a/"}' where id = 45;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/77ae1175-a219-548e-259a-86f1c9727c6f/"}' where id = 46;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/caa92d32-19c5-fa26-0e94-10e63dc702bd/"}' where id = 47;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/5697d114-f7be-cd9c-24a0-aa0fc59395b3/"}' where id = 48;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/d15f04d0-c69e-d94b-9065-57ce0c2b275e/"}' where id = 49;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/f64f1e24-126c-6d5b-a6db-8019634001df/"}' where id = 50;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/97ad490c-54ce-0418-0e71-37757807e68b/"}' where id = 51;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/e5193d1f-7435-3ca4-5d8c-f74a0f12dd94/"}' where id = 52;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/f824b06b-5ec7-e393-3966-fdd04705c862/"}' where id = 53;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/26ab3763-66b9-b374-07ad-4e58ef8493da/"}' where id = 54;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/65d48ee0-64b6-29d6-36d7-5a82160e669e/"}' where id = 55;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/5718b690-82a4-e1f8-7700-4e82bde459d5/"}' where id = 56;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/88664b4d-50e7-35ff-8307-dcc7464a237c/"}' where id = 57;
+update deployment set data = '{"part-of-build-set":"feature SHOP-142 bundle discounts","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-2/54634827-9341-01e5-7ef3-927a1b13cdec/"}' where id = 58;
+update deployment set data = '{"part-of-build-set":"feature SHOP-161 guest checkout","deploy-job":"https://ci.shiny-shop.example/job/deploy-qa-feature-1/87707edd-8e7e-2eb0-3583-4f3b62d20fee/"}' where id = 59;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/aba0b9a1-3789-7675-34bf-ef7ea611a1ac/"}' where id = 60;
+update deployment set data = '{"part-of-build-set":"shiny-shop-staging","deploy-job":"https://ci.shiny-shop.example/job/deploy-staging/33122675-f930-499f-d3ac-a07726cc42f0/"}' where id = 61;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/e28899ac-7291-04b9-5786-9338a99ab1c4/"}' where id = 62;
+update deployment set data = '{"part-of-build-set":"shiny-shop-latest","deploy-job":"https://ci.shiny-shop.example/job/deploy-dev-1/adecf50c-318e-6082-9c6f-2e9f368c9e20/"}' where id = 63;

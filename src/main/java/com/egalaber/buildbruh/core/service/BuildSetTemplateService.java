@@ -41,6 +41,7 @@ public class BuildSetTemplateService {
     }
 
     public IBuildSetTemplate save(IBuildSetTemplate template) {
+        template.buildTemplates().forEach(buildTemplate -> DataLimit.check(buildTemplate.data(), "build template"));
         BuildSetTemplate theTemplate;
         if (ObjectUtils.isEmpty(template.id())) {
             // new template case

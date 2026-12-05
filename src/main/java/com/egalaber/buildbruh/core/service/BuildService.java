@@ -15,6 +15,7 @@ import com.egalaber.buildbruh.core.repository.BuildRepository;
 import com.egalaber.buildbruh.core.repository.BuildSetTemplateRepository;
 import com.egalaber.buildbruh.core.repository.BuildSetTemplateSpecs;
 import com.egalaber.buildbruh.core.repository.BuildSpecs;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -39,12 +40,14 @@ public class BuildService {
     }
 
     public IBuild create(IBuild toCreate) {
+        DataLimit.check(toCreate.data(), "build");
         Optional<Build> alreadyExisting = of(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
         if (alreadyExisting.isPresent()) {
             throw new InvalidRequestException("Build with project='" + toCreate.project() + "' branch='"
                     + toCreate.branch() + "' buildNumber='" + toCreate.buildNumber() + "' already exists.");
         }
         Build newBuild = new Build(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
+        newBuild.setData(new HashMap<>(toCreate.data()));
         return BuildMapper.toApi(buildRepository.save(newBuild));
     }
 

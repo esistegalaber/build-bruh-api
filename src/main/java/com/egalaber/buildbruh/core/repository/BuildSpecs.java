@@ -1,7 +1,6 @@
 package com.egalaber.buildbruh.core.repository;
 
 import com.egalaber.buildbruh.core.domain.Build;
-import com.egalaber.buildbruh.core.domain.BuildLabel;
 import com.egalaber.buildbruh.core.domain.Build_;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.lang.NonNull;
@@ -23,11 +22,6 @@ public class BuildSpecs {
                 criteriaBuilder.equal(root.get(Build_.PROJECT), project),
                 criteriaBuilder.equal(root.get(Build_.BRANCH), branch),
                 criteriaBuilder.equal(root.get(Build_.BUILD_NUMBER), buildNumber));
-    }
-
-    public static Specification<Build> hasLabel(BuildLabel buildLabel) {
-        return (root, criteriaQuery, criteriaBuilder) ->
-                criteriaBuilder.and(criteriaBuilder.isMember(buildLabel, root.get(Build_.LABELS)));
     }
 
     public static Specification<Build> ofProject(String project) {

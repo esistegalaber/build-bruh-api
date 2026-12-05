@@ -13,6 +13,7 @@ import com.egalaber.buildbruh.core.repository.BuildRepository;
 import com.egalaber.buildbruh.core.repository.DeploymentRepository;
 import com.egalaber.buildbruh.core.repository.DeploymentSpecs;
 import jakarta.transaction.Transactional;
+import java.util.HashMap;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -35,9 +36,11 @@ public class DeploymentService {
     }
 
     public IDeployment create(IDeployment deployment) {
+        DataLimit.check(deployment.data(), "deployment");
         Server theServer = serverService.findOrCreate(deployment.serverName());
         Deployment toCreate = new Deployment();
         toCreate.setServer(theServer);
+        toCreate.setData(new HashMap<>(deployment.data()));
         List<Long> buildIds = deployment.builds().stream().map(IBuild::id).toList();
         buildRepository.findAllById(buildIds).forEach(toCreate.getBuilds()::add);
         return DeploymentMapper.toApi(deploymentRepository.save(toCreate));
