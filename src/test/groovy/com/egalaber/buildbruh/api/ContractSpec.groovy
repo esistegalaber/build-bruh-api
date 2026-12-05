@@ -230,6 +230,29 @@ class ContractSpec extends BaseRestSpec {
         } == [IBuildSearch: [], IBuildTemplate: []]
     }
 
+    // TC9 (task merge-data)
+    def "#name lists 400, 404 and 409, and its description states the null and array rules"() {
+        given:
+        Map operation = operationsByName(contract())[name]
+        Map responses = operation?.responses as Map
+        String description = (operation?.description ?: '').toString().toLowerCase()
+
+        expect: 'the operation is found'
+        operation != null
+
+        and: 'it lists the three responses, the shared ones'
+        responses?.get('400') == ['$ref': '#/components/responses/InvalidRequest']
+        responses?.get('404') == ['$ref': '#/components/responses/NotFound']
+        responses?.get('409') == ['$ref': '#/components/responses/Conflict']
+
+        and: 'the description names the null rule and the array rule'
+        description.contains('null')
+        description.contains('array')
+
+        where:
+        name << ['POST /api/v1/builds/merge-data/{buildId}', 'POST /api/v1/deployments/merge-data-to-builds/{deploymentId}']
+    }
+
     private static Map contract() {
         new Yaml().load(contractText()) as Map
     }
