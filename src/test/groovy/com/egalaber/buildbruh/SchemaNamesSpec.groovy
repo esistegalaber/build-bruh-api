@@ -34,7 +34,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             build_set_template            : ['fk_build_set_template_team', 'unq_env_name'],
             build_template                : ['fk_build_set_template', 'fk_build_template_team'],
             deployed_builds               : ['fk_build_id', 'fk_deployment_id'],
-            deployment                    : ['fk_deploy_server', 'fk_deployment_team'],
+            deployment                    : ['fk_deploy_server', 'fk_deployment_team', 'idx_deployment_data'],
             project                       : ['fk_project_team'],
             server                        : ['fk_server_team', 'unq_server_name'],
             team                          : ['unq_team_provider_id'],
@@ -146,7 +146,21 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
         definitions.any { it.toLowerCase().contains('using gin (data jsonb_path_ops)') }
     }
 
-    // TC4 (updated by task filter-builds-by-data: the index on build.data; by task optimistic-locking: version)
+    // TC6 (task filter-deployments-by-data)
+    def "deployment has a GIN index idx_deployment_data on data with jsonb_path_ops"() {
+        when:
+        List<String> definitions = jdbcTemplate.queryForList('''
+                select indexdef
+                from pg_indexes
+                where schemaname = current_schema() and tablename = 'deployment' and indexname = 'idx_deployment_data'
+                ''', String)
+
+        then:
+        definitions.size() == 1
+        definitions.first().toLowerCase().contains('using gin (data jsonb_path_ops)')
+    }
+
+    // TC4 (updated by task filter-builds-by-data: the index on build.data; by task optimistic-locking: version; by task filter-deployments-by-data: the index on deployment.data)
     def "The application tables, their columns and indexes are named as the schema says"() {
         when:
         List<Map<String, Object>> columnRows = jdbcTemplate.queryForList("""

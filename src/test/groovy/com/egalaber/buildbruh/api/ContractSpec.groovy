@@ -230,6 +230,26 @@ class ContractSpec extends BaseRestSpec {
         } == [IBuildSearch: [], IBuildTemplate: []]
     }
 
+    // TC7 (task filter-deployments-by-data)
+    def "The data description of IDeploymentSearch and the searchDeployments description say contains, at any depth, exact values"() {
+        given:
+        Map contract = contract()
+        Map schemas = contract.components.schemas as Map
+        Map operation = operationsByName(contract).values().find { it.operationId == 'searchDeployments' } as Map
+        String dataDescription = (((schemas['IDeploymentSearch']?.get('properties') as Map)?.get('data') as Map)?.get('description') ?: '')
+                .toString().toLowerCase()
+        String operationDescription = (operation?.description ?: '').toString().toLowerCase()
+
+        expect: 'the operation is found'
+        operation != null
+
+        and:
+        ['contains', 'at any depth', 'exact values'].findAll { !dataDescription.contains(it) } == []
+
+        and:
+        ['contains', 'exact values'].findAll { !operationDescription.contains(it) } == []
+    }
+
     // TC9 (task merge-data)
     def "#name lists 400, 404 and 409, and its description states the null and array rules"() {
         given:
