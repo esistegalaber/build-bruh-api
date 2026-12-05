@@ -8,20 +8,21 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
     /** Every application table with its columns (sorted); as Flyway creates them. */
     private static final Map<String, List<String>> COLUMNS = [
             app_user                      : ['avatar_url', 'created_at', 'id', 'last_sign_in_at', 'login', 'name', 'provider',
-                                             'provider_user_id'],
-            branch                        : ['active', 'id', 'name', 'project_id', 'team_id'],
-            build                         : ['branch', 'build_number', 'data', 'id', 'project', 'team_id'],
-            build_number                  : ['branch', 'id', 'number', 'project', 'team_id'],
-            build_set_template            : ['id', 'name', 'team_id'],
-            build_template                : ['branch', 'build_number', 'build_set_template_id', 'data', 'id', 'project', 'team_id'],
+                                             'provider_user_id', 'version'],
+            branch                        : ['active', 'id', 'name', 'project_id', 'team_id', 'version'],
+            build                         : ['branch', 'build_number', 'data', 'id', 'project', 'team_id', 'version'],
+            build_number                  : ['branch', 'id', 'number', 'project', 'team_id', 'version'],
+            build_set_template            : ['id', 'name', 'team_id', 'version'],
+            build_template                : ['branch', 'build_number', 'build_set_template_id', 'data', 'id', 'project', 'team_id',
+                                             'version'],
             deployed_builds               : ['build_id', 'deployment_id'],
-            deployment                    : ['data', 'deployed_at', 'id', 'server_id', 'team_id'],
-            project                       : ['active', 'id', 'name', 'team_id'],
-            server                        : ['description', 'id', 'name', 'nick_name', 'team_id'],
-            team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id'],
-            team_member                   : ['id', 'joined_at', 'team_id', 'user_id'],
+            deployment                    : ['data', 'deployed_at', 'id', 'server_id', 'team_id', 'version'],
+            project                       : ['active', 'id', 'name', 'team_id', 'version'],
+            server                        : ['description', 'id', 'name', 'nick_name', 'team_id', 'version'],
+            team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id', 'version'],
+            team_member                   : ['id', 'joined_at', 'team_id', 'user_id', 'version'],
             token                         : ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash',
-                                             'team_id']
+                                             'team_id', 'version']
     ]
 
     /** Every index that isn't a primary key, by table (the primary keys are named <table>_pkey). */
@@ -45,6 +46,11 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
     private static final List<String> ENTITY_TABLES = ['branch', 'build', 'build_number', 'build_set_template',
                                                        'build_template', 'deployment', 'project', 'server']
 
+    /** The 12 tables of the domain, which have a version for optimistic locking (sorted). */
+    private static final List<String> VERSIONED_TABLES = ['app_user', 'branch', 'build', 'build_number', 'build_set_template',
+                                                        'build_template', 'deployment', 'project', 'server', 'team',
+                                                        'team_member', 'token']
+
     /** The tables that held labels and settings, which the schema no longer has. */
     private static final List<String> DROPPED_TABLES = ['build_label', 'build_template_labels', 'deployment_label',
                                                         'label_definition', 'label_definition_allowed_value',
@@ -53,7 +59,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
     @Autowired
     JdbcTemplate jdbcTemplate
 
-    // TC5
+    // TC5 (updated by task optimistic-locking: version)
     def "app_user has exactly the columns of a stored GitHub user and nothing else"() {
         when:
         List<String> columns = jdbcTemplate.queryForList('''
@@ -63,10 +69,10 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
                 ''', String).sort()
 
         then:
-        columns == ['avatar_url', 'created_at', 'id', 'last_sign_in_at', 'login', 'name', 'provider', 'provider_user_id']
+        columns == ['avatar_url', 'created_at', 'id', 'last_sign_in_at', 'login', 'name', 'provider', 'provider_user_id', 'version']
     }
 
-    // TC5 (store-teams)
+    // TC5 (store-teams, updated by task optimistic-locking: version)
     def "team has exactly the columns of a stored organisation and nothing else"() {
         when:
         List<String> columns = jdbcTemplate.queryForList('''
@@ -76,10 +82,10 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
                 ''', String).sort()
 
         then:
-        columns == ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id']
+        columns == ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id', 'version']
     }
 
-    // TC5 (store-team-memberships)
+    // TC5 (store-team-memberships, updated by task optimistic-locking: version)
     def "team_member has exactly the columns of a membership and nothing else"() {
         when:
         List<String> columns = jdbcTemplate.queryForList('''
@@ -89,10 +95,10 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
                 ''', String).sort()
 
         then:
-        columns == ['id', 'joined_at', 'team_id', 'user_id']
+        columns == ['id', 'joined_at', 'team_id', 'user_id', 'version']
     }
 
-    // TC8
+    // TC8 (updated by task optimistic-locking: version)
     def "token has exactly the columns of a stored Team token and nothing else"() {
         when:
         List<String> columns = jdbcTemplate.queryForList('''
@@ -102,7 +108,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
                 ''', String).sort()
 
         then:
-        columns == ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash', 'team_id']
+        columns == ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash', 'team_id', 'version']
     }
 
     // TC7 (task store-data)
@@ -140,7 +146,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
         definitions.any { it.toLowerCase().contains('using gin (data jsonb_path_ops)') }
     }
 
-    // TC4 (updated by task filter-builds-by-data: the index on build.data)
+    // TC4 (updated by task filter-builds-by-data: the index on build.data; by task optimistic-locking: version)
     def "The application tables, their columns and indexes are named as the schema says"() {
         when:
         List<Map<String, Object>> columnRows = jdbcTemplate.queryForList("""
@@ -173,6 +179,20 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
 
         and:
         actualIndexes.sort() == INDEXES.sort()
+    }
+
+    // TC1 (task optimistic-locking)
+    def "Each of the 12 domain tables has a version column, bigint and not null"() {
+        when:
+        List<String> versioned = jdbcTemplate.queryForList('''
+                select table_name
+                from information_schema.columns
+                where table_schema = current_schema() and column_name = 'version'
+                  and data_type = 'bigint' and is_nullable = 'NO'
+                ''', String).sort()
+
+        then:
+        versioned == VERSIONED_TABLES
     }
 
     // TC8

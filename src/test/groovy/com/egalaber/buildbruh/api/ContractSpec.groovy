@@ -135,6 +135,26 @@ class ContractSpec extends BaseRestSpec {
         description.contains('401 (`unauthorized`)')
     }
 
+    // TC5 (task optimistic-locking)
+    def "Every POST, PUT and DELETE operation lists the 409 Conflict response, which is an IExceptionInfo as JSON"() {
+        given:
+        Map contract = contract()
+        Map writes = operationsByName(contract).findAll { it.key.split(' ')[0] in ['POST', 'PUT', 'DELETE'] }
+        Set<String> without409 = writes.findAll {
+            it.value.responses['409'] != ['$ref': '#/components/responses/Conflict']
+        }.keySet()
+        Map conflictSchema = contract.components.responses?.Conflict?.content?.get('application/json')?.schema as Map
+
+        expect: 'the write operations are found'
+        writes.size() > 10
+
+        and: 'every one of them references the shared 409 response'
+        without409 == [] as Set
+
+        and: 'which is an IExceptionInfo as JSON'
+        conflictSchema == ['$ref': '#/components/schemas/IExceptionInfo']
+    }
+
     // TC4
     def "The contract is version 1.0.0"() {
         expect:
