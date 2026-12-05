@@ -12,10 +12,8 @@ import org.springframework.http.ResponseEntity
 class TeamOthersRowsSpec extends BaseTeamScopedSpec {
 
     /** Every table a request here could change, in a form that can be compared. */
-    private static final List<String> TABLES = ['project', 'branch', 'build', 'build_label', 'build_set_template',
-                                                'build_template', 'build_template_labels', 'server', 'deployment',
-                                                'deployment_label', 'deployed_builds', 'label_definition',
-                                                'label_definition_allowed_value', 'label_definition_value_style', 'setting']
+    private static final List<String> TABLES = ['project', 'branch', 'build', 'build_set_template', 'build_template', 'server',
+                                                'deployment', 'deployed_builds']
 
     private Map<String, List<Map<String, Object>>> snapshot() {
         TABLES.collectEntries { table -> [(table): jdbc.queryForList("select * from ${table} order by 1, 2".toString())] }

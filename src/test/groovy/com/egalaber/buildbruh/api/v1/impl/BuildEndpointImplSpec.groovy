@@ -122,8 +122,8 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         responseEntity.getBody().id
     }
 
-    // TC4 (task data-contract)
-    def "A build created with data reads back with data {}"() {
+    // TC4 (task data-contract), updated by task store-data: the data is stored now
+    def "A build created with data reads back with that data"() {
         given:
         Map build = [project: 'backend', branch: 'next', buildNumber: 4001, data: [a: 1]]
 
@@ -136,8 +136,8 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         read.statusCode == HttpStatus.OK
         read.body.id == created.body.id
 
-        and: 'the data sent is ignored, and the data returned is an empty object'
-        read.body.data == [:]
+        and: 'the data sent is stored and returned'
+        read.body.data == [a: 1]
     }
 
     // TC5 (task data-contract)

@@ -99,8 +99,8 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         read.getBody().deployedAt == created.getBody().deployedAt
     }
 
-    // TC4 (task data-contract)
-    def "A deployment created with data reads back with data {}"() {
+    // TC4 (task data-contract), updated by task store-data: the data is stored now
+    def "A deployment created with data reads back with that data"() {
         given:
         Map deployment = [serverName: 'prod-1', builds: [[id: 1]], data: [a: 1]]
 
@@ -113,8 +113,8 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         read.statusCode == HttpStatus.OK
         read.body.id == created.body.id
 
-        and: 'the data sent is ignored, and the data returned is an empty object'
-        read.body.data == [:]
+        and: 'the data sent is stored and returned'
+        read.body.data == [a: 1]
     }
 
     // TC5 (task data-contract)

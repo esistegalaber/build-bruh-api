@@ -179,6 +179,24 @@ class ContractSpec extends BaseRestSpec {
         schema << ['IBuild', 'IDeployment', 'IBuildSearch', 'IDeploymentSearch', 'IBuildTemplate']
     }
 
+    // TC8 (task store-data)
+    def "createBuild, createDeployment and saveBuildSet document 400, and the data descriptions of IBuild, IDeployment and IBuildTemplate name 64 KiB"() {
+        given:
+        Map contract = contract()
+        Map operations = operationsByName(contract).values().collectEntries { Map operation -> [(operation.operationId): operation] }
+        Map schemas = contract.components.schemas as Map
+
+        expect: 'the 3 operations document 400'
+        ['createBuild', 'createDeployment', 'saveBuildSet'].collectEntries { String id ->
+            [(id): operations[id]?.responses?.get('400') != null]
+        } == [createBuild: true, createDeployment: true, saveBuildSet: true]
+
+        and: 'the data description of each of the 3 schemas names the limit'
+        ['IBuild', 'IDeployment', 'IBuildTemplate'].collectEntries { String schema ->
+            [(schema): ((schemas[schema]?.get('properties') as Map)?.get('data') as Map)?.get('description')?.toString()?.contains('64 KiB')]
+        } == [IBuild: true, IDeployment: true, IBuildTemplate: true]
+    }
+
     private static Map contract() {
         new Yaml().load(contractText()) as Map
     }

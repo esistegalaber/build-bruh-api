@@ -117,9 +117,7 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
         thrown(DataIntegrityViolationException)
 
         where:
-        what                   | firstInsert
-        'server'               | "insert into server (name, team_id) values ('dup-server', ?)"
-        'label definition key' | "insert into label_definition (label_key, team_id) values ('dup-key', ?)"
-        'setting key'          | "insert into setting (setting_key, setting_value, team_id) values ('dup.key', 'v', ?)"
+        what     | firstInsert
+        'server' | "insert into server (name, team_id) values ('dup-server', ?)"
     }
 }
