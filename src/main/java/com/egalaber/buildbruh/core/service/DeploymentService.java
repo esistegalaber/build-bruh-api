@@ -69,7 +69,10 @@ public class DeploymentService {
     private Specification<Deployment> toSpecification(IDeploymentSearch search) {
         Specification<Deployment> theSpec = DeploymentSpecs.allDeployments();
         if (!ObjectUtils.isEmpty(search.serverName())) {
-            return DeploymentSpecs.onServer(search.serverName());
+            theSpec = theSpec.and(DeploymentSpecs.onServer(search.serverName()));
+        }
+        if (!ObjectUtils.isEmpty(search.data())) {
+            theSpec = theSpec.and(DeploymentSpecs.dataContains(search.data()));
         }
         return theSpec;
     }
