@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import jakarta.persistence.Version;
 import java.io.Serializable;
 import java.util.Objects;
 import lombok.Getter;
@@ -31,6 +32,11 @@ public class BuildNumber extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Optimistic lock: a write based on a stale read fails. Internal, not in the API models. */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @Column(name = "project")
     private String project;

@@ -9,7 +9,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
         expect:
         EqualsVerifier.forClass(Build)
                 .withIgnoredFields('data')
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -17,7 +17,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
     def "Equals and hashCode of BuildNumber"() {
         expect:
         EqualsVerifier.forClass(BuildNumber)
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -27,7 +27,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
         EqualsVerifier.forClass(Project)
                 .withPrefabValues(Branch, new Branch(name: 'main'), new Branch(name: 'dev'))
                 .withIgnoredFields('branches')
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -36,7 +36,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
         expect:
         EqualsVerifier.forClass(Branch)
                 .withPrefabValues(Project, new Project(name: 'main'), new Project(name: 'dev'))
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -44,7 +44,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
     def "Equals and hashCode of BuildSetTemplate"() {
         expect:
         EqualsVerifier.forClass(BuildSetTemplate)
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -52,7 +52,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
     def "Equals and hashCode of BuildTemplate"() {
         expect:
         EqualsVerifier.forClass(BuildTemplate)
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -62,7 +62,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
         EqualsVerifier.forClass(Deployment)
                 .withPrefabValues(Build, new Build(project: 'first'), new Build(project: 'second'))
                 .withIgnoredFields('builds', 'data')
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }
@@ -70,7 +70,7 @@ class EqualsAndHashCodeOfDomainEntitiesTest extends Specification {
     def "Equals and hashCode of Server"() {
         expect:
         EqualsVerifier.forClass(Server)
-                .withIgnoredFields('teamId')
+                .withIgnoredFields('teamId', 'version')
                 .usingGetClass()
                 .verify()
     }

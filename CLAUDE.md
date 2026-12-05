@@ -10,7 +10,7 @@ Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service
 - **Record constructor order is the contract's property order.** Mappers call constructors positionally, so reordering properties can silently swap arguments of the same type. Hand over copies of collections, never Hibernate's persistent ones.
 - **Every schema change is a new migration in `db/migration`,** and updates `SchemaNamesSpec`. Hibernate only validates (`ddl-auto=validate`). Never edit an existing migration: installed databases checksum it.
 - **Build queries by composing `Specification`s** in `*Specs` classes, not derived query methods or JPQL.
-- **Entities:** Lombok `@Getter`/`@Setter` only, never `@Data` or `@EqualsAndHashCode`.
+- **Entities:** Lombok `@Getter`/`@Setter` only, never `@Data` or `@EqualsAndHashCode`. Every entity has a JPA `@Version Long version` (internal, never in the API models): a write based on a stale read fails and `BuildBruhExceptionHandler` answers `409` (key `conflict`), listed as `Conflict` on every write operation in the contract. The API doesn't retry.
 - **`testdata.sql`:** add new tables to its delete list in FK-safe order. Comments must be `-- …`, never `# …`: a `#` comment swallows the next statement.
 - **Specs import `ApiModels` factories by explicit static import, never a wildcard.** Sonar flags the wildcard as unused, and removing it breaks the specs at runtime.
 - **`BaseRestSpec` boots on the real port 8080.** If something else holds it, run `SERVER_PORT=18080 ./mvnw verify`.
