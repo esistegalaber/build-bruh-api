@@ -29,7 +29,7 @@ server X right now?* Build Bruh answers them by acting as a central record that 
   attach free-form JSON **data** (e.g. the git commit, the Docker image or `qa: passed`). Data can be merged in
   later, e.g. once a build has passed further testing. The API stores `data`, and searching builds and resolving
   build sets filter by it: a build matches when its `data` contains the filter, at any depth, with exact values.
-  Filtering deployments and merging data are still to come.
+  Searching deployments filters by their own `data` the same way.
 - **Keeps track of projects and branches** automatically. They are created the first time a build for them arrives,
   and can be marked active or inactive to hide old branches.
 - **Describes environments as build sets.** A *build-set template* is a named list of entries like
