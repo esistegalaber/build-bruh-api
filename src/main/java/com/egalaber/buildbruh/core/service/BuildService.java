@@ -73,6 +73,9 @@ public class BuildService {
         if (search.maxBuildNumber() != null) {
             theQuerySpecification = theQuerySpecification.and(BuildSpecs.maxBuildNumber(search.maxBuildNumber()));
         }
+        if (!ObjectUtils.isEmpty(search.data())) {
+            theQuerySpecification = theQuerySpecification.and(BuildSpecs.dataContains(search.data()));
+        }
         return theQuerySpecification;
     }
 

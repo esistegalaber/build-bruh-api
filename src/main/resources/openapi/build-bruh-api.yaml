@@ -846,7 +846,7 @@ components:
           example: 20
         data:
           type: object
-          description: Only builds whose `data` contains all of this, at any depth
+          description: Only builds whose `data` contains all of this, at any depth, with exact values (case-sensitive strings, types count; an array matches when the build's array contains its elements). Missing, `null` or `{}` filters nothing
           additionalProperties: true
           example:
             qa: passed
@@ -1085,7 +1085,7 @@ components:
           example: 17
         data:
           type: object
-          description: The selected build's `data` must contain all of this, at any depth. At most 64 KiB of serialized JSON.
+          description: The selected build's `data` must contain all of this, at any depth, with exact values (case-sensitive strings, types count; an array matches when the build's array contains its elements). At most 64 KiB of serialized JSON.
           additionalProperties: true
           example:
             qa: passed

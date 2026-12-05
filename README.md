@@ -27,8 +27,9 @@ server X right now?* Build Bruh answers them by acting as a central record that 
   instead of relying on the CI server's job number, so numbering survives job re-creation or switching CI systems.
 - **Records builds.** After a successful build, the pipeline registers it (project, branch, build number) and can
   attach free-form JSON **data** (e.g. the git commit, the Docker image or `qa: passed`). Data can be merged in
-  later, e.g. once a build has passed further testing. For now the API accepts `data` and returns `{}`: storing,
-  filtering by and merging data are still to come.
+  later, e.g. once a build has passed further testing. The API stores `data`, and searching builds and resolving
+  build sets filter by it: a build matches when its `data` contains the filter, at any depth, with exact values.
+  Filtering deployments and merging data are still to come.
 - **Keeps track of projects and branches** automatically. They are created the first time a build for them arrives,
   and can be marked active or inactive to hide old branches.
 - **Describes environments as build sets.** A *build-set template* is a named list of entries like
