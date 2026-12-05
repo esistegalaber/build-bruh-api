@@ -5,6 +5,7 @@ import com.egalaber.buildbruh.api.model.IBuild;
 import com.egalaber.buildbruh.api.model.IDeployment;
 import com.egalaber.buildbruh.api.model.IDeploymentSearch;
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult;
+import com.egalaber.buildbruh.core.domain.Build;
 import com.egalaber.buildbruh.core.domain.Deployment;
 import com.egalaber.buildbruh.core.domain.Server;
 import com.egalaber.buildbruh.core.mapping.DeploymentMapper;
@@ -14,7 +15,9 @@ import com.egalaber.buildbruh.core.repository.DeploymentRepository;
 import com.egalaber.buildbruh.core.repository.DeploymentSpecs;
 import jakarta.transaction.Transactional;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -69,6 +72,24 @@ public class DeploymentService {
             return DeploymentSpecs.onServer(search.serverName());
         }
         return theSpec;
+    }
+
+    /**
+     * Deep-merges {@code data} into the data of every build of a deployment, see {@link DataMerge}. The merged data of
+     * every build is checked against {@link DataLimit} before any build is changed.
+     */
+    public IDeployment mergeDataToBuilds(Long deploymentId, Map<String, Object> data) {
+        Deployment deployment = deploymentRepository
+                .findById(deploymentId)
+                .orElseThrow(() -> new DataNotFoundException("No Deployment found with id='" + deploymentId + "'"));
+        Map<Build, Map<String, Object>> merged = new LinkedHashMap<>();
+        for (Build build : deployment.getBuilds()) {
+            Map<String, Object> mergedData = DataMerge.merge(build.getData(), data);
+            DataLimit.check(mergedData, "build");
+            merged.put(build, mergedData);
+        }
+        merged.forEach(Build::setData);
+        return DeploymentMapper.toApi(deployment);
     }
 
     public IDeployment byId(Long deploymentId) {

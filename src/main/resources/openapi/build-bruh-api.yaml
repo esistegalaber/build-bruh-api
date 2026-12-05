@@ -111,7 +111,10 @@ paths:
       summary: Merge data into a build
       description: >-
         Merges the JSON object sent into the `data` of an existing build, e.g. once it has passed further testing:
-        keys sent overwrite, nested objects merge, other keys stay. Returns the build.
+        keys sent overwrite, nested objects merge, other keys stay. A `null` sent is stored as `null` (it does not
+        delete the key); an array or a value of another type replaces what was there. The merged `data` may take
+        at most 64 KiB of JSON; more is refused with `400` and nothing changes. Returns the build.
+        A merge that loses to a concurrent change of the same build is refused with `409` and stores nothing.
       parameters:
         - $ref: '#/components/parameters/BuildId'
       requestBody:
@@ -133,6 +136,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IBuild'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -632,7 +637,11 @@ paths:
       summary: Merge data into all builds of a deployment
       description: >-
         Merges the JSON object sent into the `data` of every build of the deployment, e.g. `qa: passed` after
-        tests ran against it: keys sent overwrite, nested objects merge, other keys stay. Returns the deployment.
+        tests ran against it: keys sent overwrite, nested objects merge, other keys stay. A `null` sent is stored as
+        `null` (it does not delete the key); an array or a value of another type replaces what was there. The
+        deployment's own `data` is unchanged. If the merged `data` of any build would take more than 64 KiB of
+        JSON, the answer is `400` and no build changes. A merge that loses to a concurrent change of one of the
+        builds is refused with `409` and stores nothing. Returns the deployment with its merged builds.
       parameters:
         - name: deploymentId
           in: path
@@ -661,6 +670,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IDeployment'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':

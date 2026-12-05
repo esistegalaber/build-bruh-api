@@ -52,7 +52,6 @@ public class BuildEndpointImpl implements BuildsApi {
 
     @Override
     public IBuild mergeBuildData(Long buildId, Map<String, Object> data) {
-        // interim: the data sent is ignored, the build comes back unchanged (404 for an unknown id)
-        return getBuild(buildId);
+        return buildService.mergeData(buildId, data);
     }
 }

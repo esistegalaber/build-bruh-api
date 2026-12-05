@@ -15,6 +15,7 @@ import com.egalaber.buildbruh.core.repository.BuildRepository;
 import com.egalaber.buildbruh.core.repository.BuildSetTemplateRepository;
 import com.egalaber.buildbruh.core.repository.BuildSetTemplateSpecs;
 import com.egalaber.buildbruh.core.repository.BuildSpecs;
+import jakarta.transaction.Transactional;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -49,6 +50,21 @@ public class BuildService {
         Build newBuild = new Build(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
         newBuild.setData(new HashMap<>(toCreate.data()));
         return BuildMapper.toApi(buildRepository.save(newBuild));
+    }
+
+    /**
+     * Deep-merges {@code data} into the data of a build, see {@link DataMerge}. The merged data is checked against
+     * {@link DataLimit} before anything is saved.
+     */
+    @Transactional
+    public IBuild mergeData(Long id, Map<String, Object> data) {
+        Build build = buildRepository
+                .findById(id)
+                .orElseThrow(() -> new DataNotFoundException("No Build found for buildId='" + id + "'"));
+        Map<String, Object> merged = DataMerge.merge(build.getData(), data);
+        DataLimit.check(merged, "build");
+        build.setData(merged);
+        return BuildMapper.toApi(buildRepository.save(build));
     }
 
     private Optional<Build> of(String project, String branch, Long buildNumber) {

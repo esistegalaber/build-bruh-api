@@ -38,7 +38,6 @@ public class DeploymentEndpointImpl implements DeploymentsApi {
 
     @Override
     public IDeployment mergeDataToDeployedBuilds(Long deploymentId, Map<String, Object> data) {
-        // interim: the data sent is ignored, the deployment comes back unchanged (404 for an unknown id)
-        return deploymentService.byId(deploymentId);
+        return deploymentService.mergeDataToBuilds(deploymentId, data);
     }
 }
