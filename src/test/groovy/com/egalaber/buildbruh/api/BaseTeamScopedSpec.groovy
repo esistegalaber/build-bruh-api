@@ -1,7 +1,6 @@
 package com.egalaber.buildbruh.api
 
 import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
-import static com.egalaber.buildbruh.api.model.ApiModels.aBuildLabel
 
 import com.egalaber.buildbruh.api.model.IBuild
 import org.springframework.beans.factory.annotation.Autowired
@@ -24,12 +23,11 @@ abstract class BaseTeamScopedSpec extends BaseRestSpec {
     TestRestTemplate other = otherTeam()
 
     /** Registers a build as the Team of {@code client}; it must succeed. */
-    protected IBuild registerBuild(TestRestTemplate client, String project, String branch, long number, Map<String, String> labels = [:]) {
+    protected IBuild registerBuild(TestRestTemplate client, String project, String branch, long number) {
         IBuild created = client.postForEntity("${baseUrl()}/builds/create", aBuild(
                 project: project,
                 branch: branch,
-                buildNumber: number,
-                labels: labels.collect { key, value -> aBuildLabel(key: key, value: value) }
+                buildNumber: number
         ), IBuild).body
         assert created?.id
         created

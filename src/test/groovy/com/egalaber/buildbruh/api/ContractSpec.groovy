@@ -49,6 +49,7 @@ class ContractSpec extends BaseRestSpec {
         restTemplate.getForEntity("http://localhost:${port}/v3/api-docs", String).statusCode == HttpStatus.NOT_FOUND
     }
 
+    // TC3 (task data-contract), updated: 27 operations (34 minus the 7 label operations, plus the 2 merge-data ones in place of the 2 add-labels ones)
     def "The app implements exactly the operations of the contract"() {
         given: 'METHOD /path of every operation in the contract'
         Set<String> inContract = operationsOf(contractText())
@@ -71,7 +72,9 @@ class ContractSpec extends BaseRestSpec {
         implemented.containsAll(inUserContract)
 
         and: 'a generated interface without a @RestController would show up as missing'
-        inContract.size() == 34
+        inContract.size() == 27
+        inContract.containsAll(['POST /api/v1/builds/merge-data/{buildId}',
+                                'POST /api/v1/deployments/merge-data-to-builds/{deploymentId}'])
         (inContract - implemented) == [] as Set
         (implemented - inUserContract - inContract) == [] as Set
     }
@@ -104,7 +107,7 @@ class ContractSpec extends BaseRestSpec {
         List topLevel = contract.security as List
 
         expect: 'the operations are found, and none has a security block of its own'
-        operations.size() == 34
+        operations.size() == 27
         optedOut == [] as Set
 
         and: 'so each one inherits the top-level requirement, which is not empty'
@@ -138,6 +141,44 @@ class ContractSpec extends BaseRestSpec {
         contract().info.version == '1.0.0'
     }
 
+    // TC1 (task data-contract)
+    def "No path, schema, parameter, tag or property of the contract has a name with label in it"() {
+        given:
+        Map contract = contract()
+        List<String> names = []
+        names.addAll(contract.paths.keySet())
+        names.addAll(contract.components.schemas.keySet())
+        names.addAll((contract.components.parameters ?: [:]).keySet())
+        names.addAll(parameterNames(contract))
+        names.addAll(tagNames(contract))
+        names.addAll(propertyNames(contract))
+
+        expect: 'names of each kind were found, so the walk did look at the contract'
+        names.containsAll(['/api/v1/builds/search', 'IBuild', 'IBuildSearch', 'buildNumber', 'project'])
+        names.size() > 100
+
+        and: 'none of them mentions labels, in any case'
+        names.findAll { it.toLowerCase().contains('label') } == []
+    }
+
+    // TC2 (task data-contract)
+    def "#schema has a data property: a free JSON object"() {
+        given:
+        Map schemas = contract().components.schemas as Map
+        Map properties = schemas[schema]?.get('properties') as Map
+        Map data = properties?.get('data') as Map
+
+        expect: 'the schema is there, and has properties'
+        properties?.containsKey('id') || properties?.containsKey('project') || properties?.containsKey('serverName')
+
+        and: 'one of them is data'
+        data?.type == 'object'
+        data?.additionalProperties == true
+
+        where:
+        schema << ['IBuild', 'IDeployment', 'IBuildSearch', 'IDeploymentSearch', 'IBuildTemplate']
+    }
+
     private static Map contract() {
         new Yaml().load(contractText()) as Map
     }
@@ -151,6 +192,47 @@ class ContractSpec extends BaseRestSpec {
             }
         }
         result
+    }
+
+    /** The name of every parameter, inline in an operation or a path, and under components. */
+    private static List<String> parameterNames(Map contract) {
+        List<String> names = []
+        walk(contract) { Map node ->
+            if (node.parameters instanceof List) {
+                node.parameters.each { if (it instanceof Map && it.name) names << it.name.toString() }
+            }
+        }
+        (contract.components.parameters ?: [:]).values().each { if (it.name) names << it.name.toString() }
+        names
+    }
+
+    /** The tags of the contract and the tags of every operation. */
+    private static List<String> tagNames(Map contract) {
+        List<String> names = (contract.tags ?: []).collect { it.name.toString() }
+        operationsByName(contract).values().each { Map operation -> names.addAll((operation.tags ?: []) as List<String>) }
+        names
+    }
+
+    /** The name of every property of every schema, at any depth. */
+    private static List<String> propertyNames(Map contract) {
+        List<String> names = []
+        walk(contract) { Map node ->
+            Object properties = node.get('properties')
+            if (properties instanceof Map) {
+                names.addAll(properties.keySet())
+            }
+        }
+        names
+    }
+
+    /** Calls {@code visit} for every map in the tree of {@code node}. */
+    private static void walk(Object node, Closure visit) {
+        if (node instanceof Map) {
+            visit(node)
+            node.values().each { walk(it, visit) }
+        } else if (node instanceof List) {
+            node.each { walk(it, visit) }
+        }
     }
 
     private static Set<String> operationsOf(String contractYaml) {

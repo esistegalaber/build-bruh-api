@@ -18,11 +18,6 @@ class SearchDataServiceTest extends BaseBuildBruhSpec {
         !searchData.projectNames.isEmpty()
         and:
         !searchData.projectBranches.isEmpty()
-        and:
-        !searchData.labelKeys.isEmpty()
-        and:
-        searchData.labelDefinitions*.key == ['integration-test', 'jenkins-build', 'revision']
-
     }
 
 }

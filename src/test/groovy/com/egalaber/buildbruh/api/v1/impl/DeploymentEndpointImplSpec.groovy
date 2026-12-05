@@ -2,14 +2,12 @@ package com.egalaber.buildbruh.api.v1.impl
 
 import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
 import static com.egalaber.buildbruh.api.model.ApiModels.aDeployment
-import static com.egalaber.buildbruh.api.model.ApiModels.aDeploymentLabel
 import static com.egalaber.buildbruh.api.model.ApiModels.aDeploymentSearch
 
 import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IDeploymentSearch
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
-import com.egalaber.buildbruh.core.domain.BuildLabel
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -35,8 +33,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = "prod-1"
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: 1), aBuild(id: 2), aBuild(id: 3)],
-                labels: [aDeploymentLabel(key: 'additional', value: 'info')]
+                builds: [aBuild(id: 1), aBuild(id: 2), aBuild(id: 3)]
         )
 
         when:
@@ -47,9 +44,6 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
 
         and:
         responseEntity.getBody().builds.size() > 0
-
-        and:
-        responseEntity.getBody().labels.size() > 0
     }
 
     def "CurrentDeployment"() {
@@ -85,8 +79,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = 'prod-1'
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: 1)],
-                labels: [aDeploymentLabel(key: 'additional', value: 'info')]
+                builds: [aBuild(id: 1)]
         )
 
         when: 'creating it and reading it again, as raw JSON'
@@ -106,20 +99,46 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         read.getBody().deployedAt == created.getBody().deployedAt
     }
 
-    def "AddLabelsToBuilds"() {
+    // TC4 (task data-contract)
+    def "A deployment created with data reads back with data {}"() {
         given:
-        String ADD_BUILD_LABELS_URL = "${baseUrl()}/deployments/add-labels-to-builds/1"
-        def labelList = [
-                new BuildLabel(key: 'test.42.status', value: 'broken'),
-                new BuildLabel(key: 'test.42.triggered', value: 'josip')
-        ]
+        Map deployment = [serverName: 'prod-1', builds: [[id: 1]], data: [a: 1]]
+
         when:
-        ResponseEntity<IDeployment> updated = restTemplate.postForEntity(ADD_BUILD_LABELS_URL, labelList, IDeployment.class)
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments", deployment, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/deployments/prod-1", Map)
 
         then:
-        updated.getStatusCode() == HttpStatus.OK
+        created.statusCode == HttpStatus.OK
+        read.statusCode == HttpStatus.OK
+        read.body.id == created.body.id
+
+        and: 'the data sent is ignored, and the data returned is an empty object'
+        read.body.data == [:]
+    }
+
+    // TC5 (task data-contract)
+    def "merge-data-to-builds answers 404 not-found for an unknown deployment, and 200 with the unchanged deployment for a known one"() {
+        given:
+        String url = "${baseUrl()}/deployments/merge-data-to-builds"
+        Map data = [a: 1]
+
+        when:
+        ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
+        Map before = restTemplate.postForEntity("${baseUrl()}/deployments/search", aDeploymentSearch(pageSize: 100), Map)
+                .body.data.find { it.id == 1 }
+        ResponseEntity<Map> merged = restTemplate.postForEntity("${url}/1", data, Map)
+
+        then:
+        unknown.statusCode == HttpStatus.NOT_FOUND
+        unknown.body.key == 'not-found'
 
         and:
-        !updated.getBody().builds().isEmpty()
+        before
+        merged.statusCode == HttpStatus.OK
+        merged.body.id == 1
+        merged.body.serverName == before.serverName
+        merged.body.deployedAt == before.deployedAt
+        merged.body.builds*.id == before.builds*.id
     }
 }

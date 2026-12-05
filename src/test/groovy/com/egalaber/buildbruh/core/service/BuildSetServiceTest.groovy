@@ -36,8 +36,7 @@ class BuildSetServiceTest extends BaseBuildBruhSpec {
         given:
         IBuildTemplate artifact = aBuildTemplate(
                 project: 'some-project',
-                branch: 'some-branch',
-                labels: ['some': 'label']
+                branch: 'some-branch'
         )
         IBuildSetTemplate buildSetTemplate = aBuildSetTemplate(
                 name: 'new-buildSetTemplate',
@@ -52,9 +51,6 @@ class BuildSetServiceTest extends BaseBuildBruhSpec {
 
         and:
         inserted.buildTemplates().size() == 1
-
-        and:
-        !inserted.buildTemplates().first().labels().isEmpty()
     }
 
 
@@ -62,8 +58,7 @@ class BuildSetServiceTest extends BaseBuildBruhSpec {
         given:
         IBuildTemplate artifact = aBuildTemplate(
                 project: 'some-project',
-                branch: 'some-branch',
-                labels: ['some': 'label']
+                branch: 'some-branch'
         )
         IBuildSetTemplate environment = aBuildSetTemplate(
                 id: 1,

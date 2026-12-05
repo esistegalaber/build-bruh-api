@@ -10,18 +10,10 @@ import com.egalaber.buildbruh.api.model.IBuildSearchResult
 import com.egalaber.buildbruh.api.model.IBuildSetTemplate
 import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IExceptionInfo
-import com.egalaber.buildbruh.api.model.ILabelDefinition
-import com.egalaber.buildbruh.api.model.ILabelDefinitionChange
-import com.egalaber.buildbruh.api.model.ILabelSettings
 import com.egalaber.buildbruh.api.model.IProject
 import com.egalaber.buildbruh.api.model.ISearchData
 import com.egalaber.buildbruh.api.model.IServer
-import com.egalaber.buildbruh.api.model.LabelType
-import com.egalaber.buildbruh.api.model.LabelValidation
-import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.dao.DataIntegrityViolationException
-import org.springframework.http.HttpEntity
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -98,43 +90,6 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
         other.getForEntity("${baseUrl()}/build-sets/names", List).body == ['staging']
     }
 
-    // TC3
-    def "Both Teams can create the label definition env, each with its own type"() {
-        when:
-        ResponseEntity<ILabelDefinitionChange> mine = put(restTemplate, "${baseUrl()}/label-definitions/env", [type: 'BOOLEAN'])
-        ResponseEntity<ILabelDefinitionChange> others = put(other, "${baseUrl()}/label-definitions/env",
-                [type: 'ENUM', allowedValues: ['dev', 'prod']])
-
-        then:
-        mine.statusCode == HttpStatus.OK
-        others.statusCode == HttpStatus.OK
-
-        and: 'the second did not replace the first'
-        restTemplate.getForEntity("${baseUrl()}/label-definitions/env", ILabelDefinition).body.type == LabelType.BOOLEAN
-        other.getForEntity("${baseUrl()}/label-definitions/env", ILabelDefinition).body.type == LabelType.ENUM
-        other.getForEntity("${baseUrl()}/label-definitions", ILabelDefinition[]).body*.key.sort() == ['env', 'other-label']
-    }
-
-    // TC3
-    def "Both Teams can set their label settings, each its own"() {
-        given:
-        String url = "${baseUrl()}/label-settings"
-
-        when:
-        ResponseEntity<ILabelSettings> mine = restTemplate.exchange(url, HttpMethod.PUT,
-                new HttpEntity<>([labelValidation: 'STRICT']), ILabelSettings)
-        ResponseEntity<ILabelSettings> others = other.exchange(url, HttpMethod.PUT,
-                new HttpEntity<>([labelValidation: 'OFF']), ILabelSettings)
-
-        then:
-        mine.statusCode == HttpStatus.OK
-        others.statusCode == HttpStatus.OK
-
-        and: 'the second did not change the first'
-        restTemplate.getForEntity(url, ILabelSettings).body.labelValidation == LabelValidation.STRICT
-        other.getForEntity(url, ILabelSettings).body.labelValidation == LabelValidation.OFF
-    }
-
     // TC3 (guard)
     def "A build set name that exists in the Team is refused with 400"() {
         given:
@@ -166,9 +121,5 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
         'server'               | "insert into server (name, team_id) values ('dup-server', ?)"
         'label definition key' | "insert into label_definition (label_key, team_id) values ('dup-key', ?)"
         'setting key'          | "insert into setting (setting_key, setting_value, team_id) values ('dup.key', 'v', ?)"
-    }
-
-    private static ResponseEntity<ILabelDefinitionChange> put(TestRestTemplate client, String url, Map body) {
-        client.exchange(url, HttpMethod.PUT, new HttpEntity<>(body), ILabelDefinitionChange)
     }
 }

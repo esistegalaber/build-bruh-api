@@ -27,26 +27,6 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         !responseEntity.getBody().data.isEmpty()
     }
 
-    def "Search with Labels"() {
-        given:
-        String SEARCH_URL = "${baseUrl()}/builds/search"
-        IBuildSearch search = aBuildSearch(
-                project: 'backend',
-                labels: [
-                        'integration-test': 'broken'
-                ]
-        )
-
-        when:
-        ResponseEntity<IBuildSearchResult> responseEntity = restTemplate.postForEntity(SEARCH_URL, search, IBuildSearchResult)
-
-        then:
-        responseEntity.statusCode == HttpStatus.OK
-
-        and:
-        !responseEntity.getBody().data.isEmpty()
-    }
-
     def "Search accepts the sort direction in any case: #sortDirection"() {
         given: 'raw JSON, as clients such as the UI send it (the UI sends lowercase)'
         String SEARCH_URL = "${baseUrl()}/builds/search"
@@ -96,27 +76,6 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         upper.data*.id == lower.data*.id
     }
 
-    // TC4 (guard)
-    def "Search matches a label value regardless of accents and case"() {
-        given: 'a build labelled owner = René'
-        IBuild created = restTemplate.postForEntity("${baseUrl()}/builds/create", aBuild(
-                project: 'backend',
-                branch: 'main',
-                buildNumber: 99,
-                labels: [aBuildLabel(key: 'owner', value: 'Ren\u00e9')]
-        ), IBuild).body
-
-        when:
-        IBuildSearchResult result = restTemplate.postForEntity("${baseUrl()}/builds/search", aBuildSearch(
-                project: 'backend',
-                labels: [owner: 'rene']
-        ), IBuildSearchResult).body
-
-        then:
-        created.id
-        result.data*.id == [created.id]
-    }
-
     def "Get"() {
         given:
         Long buildId = 1
@@ -163,21 +122,65 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         responseEntity.getBody().id
     }
 
-    def "AddLabels"() {
+    // TC4 (task data-contract)
+    def "A build created with data reads back with data {}"() {
         given:
-        Long buildId = 1
-        String ADD_LABEL_URL = "${baseUrl()}/builds/add-labels/${buildId}"
-        Map<String, String> newLabels = [
-                'crazy-key': 'crazy-value'
-        ]
+        Map build = [project: 'backend', branch: 'next', buildNumber: 4001, data: [a: 1]]
 
         when:
-        ResponseEntity<IBuild> responseEntity = restTemplate.postForEntity(ADD_LABEL_URL, newLabels, IBuild)
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/builds/create", build, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${created.body.id}", Map)
 
         then:
-        responseEntity.statusCode == HttpStatus.OK
+        created.statusCode == HttpStatus.OK
+        read.statusCode == HttpStatus.OK
+        read.body.id == created.body.id
+
+        and: 'the data sent is ignored, and the data returned is an empty object'
+        read.body.data == [:]
+    }
+
+    // TC5 (task data-contract)
+    def "merge-data answers 404 not-found for an unknown build, and 200 with the unchanged build for a known one"() {
+        given:
+        String url = "${baseUrl()}/builds/merge-data"
+        Map data = [a: 1]
+
+        when:
+        ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
+        ResponseEntity<Map> before = restTemplate.getForEntity("${baseUrl()}/builds/1", Map)
+        ResponseEntity<Map> merged = restTemplate.postForEntity("${url}/1", data, Map)
+
+        then:
+        unknown.statusCode == HttpStatus.NOT_FOUND
+        unknown.body.key == 'not-found'
 
         and:
-        responseEntity.getBody().labels.collect { it.key }.contains('crazy-key')
+        merged.statusCode == HttpStatus.OK
+        merged.body == before.body
+        merged.body.id == 1
+    }
+
+    // TC6 (task data-contract)
+    def "Search ignores a data filter and returns the usual page, builds with data {}"() {
+        given:
+        String searchUrl = "${baseUrl()}/builds/search"
+
+        when:
+        ResponseEntity<Map> usual = restTemplate.postForEntity(searchUrl, [project: 'backend', pageSize: 100], Map)
+        ResponseEntity<Map> filtered = restTemplate.postForEntity(searchUrl,
+                [project: 'backend', pageSize: 100, data: [qa: 'passed', git: [branch: 'main']]], Map)
+
+        then:
+        usual.statusCode == HttpStatus.OK
+        filtered.statusCode == HttpStatus.OK
+        !usual.body.data.isEmpty()
+
+        and: 'the same page as without the filter'
+        filtered.body.totalElements == usual.body.totalElements
+        filtered.body.data*.id == usual.body.data*.id
+
+        and: 'each build comes with data {}'
+        filtered.body.data.every { it.data == [:] }
     }
 }

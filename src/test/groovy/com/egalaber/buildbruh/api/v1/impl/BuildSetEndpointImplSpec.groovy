@@ -33,8 +33,7 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
                 name: created.body.name,
                 buildTemplates: created.body.buildTemplates + aBuildTemplate(
                         project: 'frontend',
-                        branch: 'main',
-                        labels: ['integration-test': 'ok']
+                        branch: 'main'
                 )
         )
         ResponseEntity<IBuildSetTemplate> updated = restTemplate.postForEntity(SAVE_URL, toUpdate, IBuildSetTemplate)
@@ -101,8 +100,7 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
         String VERIFY_URL = "${baseUrl()}/build-sets/verify"
         IBuildTemplate artifact = aBuildTemplate(
                 project: 'backend',
-                branch: 'main',
-                labels: ['integration-test': 'ok']
+                branch: 'main'
         )
         when:
         ResponseEntity<IBuildSet> responseEntity = restTemplate.postForEntity(VERIFY_URL, [artifact], IBuildSet)
@@ -140,5 +138,30 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
 
         and:
         responseEntity.getBody().size() > 0
+    }
+
+    // TC6 (task data-contract)
+    def "A build set whose templates have data resolves by branch and pin alone, to builds with data {}"() {
+        given:
+        Map buildSet = [name: 'with-data', buildTemplates: [
+                [project: 'backend', branch: 'main', buildNumber: 7, data: [qa: 'passed']],
+                [project: 'frontend', branch: 'main', data: [git: [branch: 'main']]]]]
+
+        when:
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/build-sets", buildSet, Map)
+        ResponseEntity<Map> resolved = restTemplate.getForEntity("${baseUrl()}/build-sets/of/with-data", Map)
+
+        then:
+        created.statusCode == HttpStatus.OK
+        resolved.statusCode == HttpStatus.OK
+
+        and: 'the pinned build, and the latest build of the other project, whatever their data (builds are keyed by project)'
+        resolved.body.builds.values().collect { [it.project, it.branch, it.buildNumber] } as Set == [
+                ['backend', 'main', 7],
+                ['frontend', 'main', 10]] as Set
+        resolved.body.builds.keySet() == ['backend', 'frontend'] as Set
+
+        and: 'each build comes with data {}'
+        resolved.body.builds.values().every { it.data == [:] }
     }
 }

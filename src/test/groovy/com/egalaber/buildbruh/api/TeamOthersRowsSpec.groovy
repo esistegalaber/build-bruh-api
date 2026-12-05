@@ -39,7 +39,6 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
         where:
         endpoint                                    | method            | path                                    | body                                    | status
         'GET builds/{id}'                           | HttpMethod.GET    | '/builds/1'                             | null                                    | 404
-        'POST builds/add-labels/{id}'               | HttpMethod.POST   | '/builds/add-labels/1'                  | [crazy: 'value']                        | 404
         'POST projects/active/{id}'                 | HttpMethod.POST   | '/projects/active/1'                    | null                                    | 404
         'POST projects/inactive/{id}'               | HttpMethod.POST   | '/projects/inactive/1'                  | null                                    | 404
         'POST projects/branch-active/{id}'          | HttpMethod.POST   | '/projects/branch-active/1'             | null                                    | 404
@@ -47,9 +46,6 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
         'GET build-sets/{name}'                     | HttpMethod.GET    | '/build-sets/main'                      | null                                    | 404
         'GET build-sets/of/{name}'                  | HttpMethod.GET    | '/build-sets/of/main'                   | null                                    | 404
         'GET deployments/{serverName}'              | HttpMethod.GET    | '/deployments/testserver'               | null                                    | 404
-        'POST deployments/add-labels-to-builds/{id}' | HttpMethod.POST  | '/deployments/add-labels-to-builds/1'   | [[key: 'crazy', value: 'value']]        | 404
-        'GET label-definitions/{key}'               | HttpMethod.GET    | '/label-definitions/integration-test'   | null                                    | 404
         'DELETE build-sets/{name}'                  | HttpMethod.DELETE | '/build-sets/main'                      | null                                    | 200
-        'DELETE label-definitions/{key}'            | HttpMethod.DELETE | '/label-definitions/integration-test'   | null                                    | 200
     }
 }
