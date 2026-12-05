@@ -197,6 +197,19 @@ class ContractSpec extends BaseRestSpec {
         } == [IBuild: true, IDeployment: true, IBuildTemplate: true]
     }
 
+    // TC8 (task filter-builds-by-data)
+    def "The data descriptions of IBuildSearch and IBuildTemplate say contains, at any depth, exact values"() {
+        given:
+        Map schemas = contract().components.schemas as Map
+
+        expect:
+        ['IBuildSearch', 'IBuildTemplate'].collectEntries { String schema ->
+            String description = (((schemas[schema]?.get('properties') as Map)?.get('data') as Map)?.get('description') ?: '')
+                    .toString().toLowerCase()
+            [(schema): ['contains', 'at any depth', 'exact values'].findAll { !description.contains(it) }]
+        } == [IBuildSearch: [], IBuildTemplate: []]
+    }
+
     private static Map contract() {
         new Yaml().load(contractText()) as Map
     }

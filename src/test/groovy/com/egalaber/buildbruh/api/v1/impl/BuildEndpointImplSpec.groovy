@@ -161,8 +161,8 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         merged.body.id == 1
     }
 
-    // TC6 (task data-contract)
-    def "Search ignores a data filter and returns the usual page, builds with data {}"() {
+    // TC6 (task data-contract), updated by task filter-builds-by-data: the data filter is applied now
+    def "Search with a data filter that no build contains returns an empty page"() {
         given:
         String searchUrl = "${baseUrl()}/builds/search"
 
@@ -176,11 +176,8 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         filtered.statusCode == HttpStatus.OK
         !usual.body.data.isEmpty()
 
-        and: 'the same page as without the filter'
-        filtered.body.totalElements == usual.body.totalElements
-        filtered.body.data*.id == usual.body.data*.id
-
-        and: 'each build comes with data {}'
-        filtered.body.data.every { it.data == [:] }
+        and: 'no build of the test data has data that contains the filter, so the page is empty'
+        filtered.body.totalElements == 0
+        filtered.body.data == []
     }
 }

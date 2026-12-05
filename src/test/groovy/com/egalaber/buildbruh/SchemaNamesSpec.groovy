@@ -28,7 +28,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
     private static final Map<String, List<String>> INDEXES = [
             app_user                      : ['unq_app_user_provider_user'],
             branch                        : ['fk_branch_team', 'fk_project_id'],
-            build                         : ['fk_build_team', 'idx_build_project_branch_number'],
+            build                         : ['fk_build_team', 'idx_build_data', 'idx_build_project_branch_number'],
             build_number                  : ['fk_build_number_team', 'idx_project_branch'],
             build_set_template            : ['fk_build_set_template_team', 'unq_env_name'],
             build_template                : ['fk_build_set_template', 'fk_build_template_team'],
@@ -127,7 +127,20 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
         dataColumns == ['build', 'build_template', 'deployment']
     }
 
-    // TC4
+    // TC7 (task filter-builds-by-data)
+    def "build has a GIN index on data with jsonb_path_ops"() {
+        when:
+        List<String> definitions = jdbcTemplate.queryForList('''
+                select indexdef
+                from pg_indexes
+                where schemaname = current_schema() and tablename = 'build'
+                ''', String)
+
+        then:
+        definitions.any { it.toLowerCase().contains('using gin (data jsonb_path_ops)') }
+    }
+
+    // TC4 (updated by task filter-builds-by-data: the index on build.data)
     def "The application tables, their columns and indexes are named as the schema says"() {
         when:
         List<Map<String, Object>> columnRows = jdbcTemplate.queryForList("""

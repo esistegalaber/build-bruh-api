@@ -140,8 +140,8 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
         responseEntity.getBody().size() > 0
     }
 
-    // TC6 (task data-contract)
-    def "A build set whose templates have data resolves by branch and pin alone, to builds with data {}"() {
+    // TC6 (task data-contract), updated by task filter-builds-by-data: a template's data selects the build now
+    def "A build set whose templates have data that no build contains resolves to no builds"() {
         given:
         Map buildSet = [name: 'with-data', buildTemplates: [
                 [project: 'backend', branch: 'main', buildNumber: 7, data: [qa: 'passed']],
@@ -155,13 +155,7 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
         created.statusCode == HttpStatus.OK
         resolved.statusCode == HttpStatus.OK
 
-        and: 'the pinned build, and the latest build of the other project, whatever their data (builds are keyed by project)'
-        resolved.body.builds.values().collect { [it.project, it.branch, it.buildNumber] } as Set == [
-                ['backend', 'main', 7],
-                ['frontend', 'main', 10]] as Set
-        resolved.body.builds.keySet() == ['backend', 'frontend'] as Set
-
-        and: 'each build comes with data {}'
-        resolved.body.builds.values().every { it.data == [:] }
+        and: 'no build of the test data has data that contains the template data, also not the pinned one: no project has a build'
+        resolved.body.builds == [:]
     }
 }
