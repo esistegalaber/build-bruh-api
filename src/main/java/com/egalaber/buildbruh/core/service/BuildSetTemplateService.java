@@ -2,7 +2,6 @@ package com.egalaber.buildbruh.core.service;
 
 import com.egalaber.buildbruh.api.fault.InvalidRequestException;
 import com.egalaber.buildbruh.api.model.IBuildSetTemplate;
-import com.egalaber.buildbruh.api.model.LabelTarget;
 import com.egalaber.buildbruh.core.domain.BuildSetTemplate;
 import com.egalaber.buildbruh.core.domain.BuildTemplate;
 import com.egalaber.buildbruh.core.mapping.BuildSetTemplateMapper;
@@ -22,13 +21,9 @@ import org.springframework.util.ObjectUtils;
 public class BuildSetTemplateService {
     private final BuildSetTemplateRepository buildSetTemplateRepository;
     private final BuildTemplateRepository buildTemplateRepository;
-    private final LabelValidator labelValidator;
 
     public BuildSetTemplateService(
-            BuildSetTemplateRepository buildSetTemplateRepository,
-            BuildTemplateRepository buildTemplateRepository,
-            LabelValidator labelValidator) {
-        this.labelValidator = labelValidator;
+            BuildSetTemplateRepository buildSetTemplateRepository, BuildTemplateRepository buildTemplateRepository) {
         this.buildSetTemplateRepository = buildSetTemplateRepository;
         this.buildTemplateRepository = buildTemplateRepository;
     }
@@ -46,9 +41,6 @@ public class BuildSetTemplateService {
     }
 
     public IBuildSetTemplate save(IBuildSetTemplate template) {
-        // a template matches build labels, so its labels must be valid build labels
-        template.buildTemplates()
-                .forEach(buildTemplate -> labelValidator.check(LabelTarget.BUILD, buildTemplate.labels()));
         BuildSetTemplate theTemplate;
         if (ObjectUtils.isEmpty(template.id())) {
             // new template case

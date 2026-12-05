@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.core.mapping;
 
 import com.egalaber.buildbruh.api.model.IDeployment;
 import com.egalaber.buildbruh.core.domain.Deployment;
+import java.util.Map;
 
 public class DeploymentMapper {
     private DeploymentMapper() {}
@@ -12,8 +13,6 @@ public class DeploymentMapper {
                 deployment.getServer().getName(),
                 deployment.getDeployedAt(),
                 deployment.getBuilds().stream().map(BuildMapper::toApi).toList(),
-                deployment.getLabels().stream()
-                        .map(DeploymentLabelMapper::toApi)
-                        .toList());
+                Map.of()); // interim: data is not stored yet
     }
 }
