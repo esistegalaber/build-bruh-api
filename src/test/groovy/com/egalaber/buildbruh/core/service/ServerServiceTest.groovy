@@ -14,6 +14,15 @@ class ServerServiceTest extends BaseBuildBruhSpec {
     @Autowired
     ServerService serverService
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            server 'testserver'
+            server 'staging'
+            server 'prod-1'
+        })
+    }
+
     def "all"() {
         expect:
         serverService.all().size() == 3
@@ -21,7 +30,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
 
     def "ByName"() {
         expect:
-        serverService.byName("prod-1").get().id == 3
+        serverService.byName("prod-1").get().id == written.server('test-team', 'prod-1').id
     }
 
     def "ByName not found"() {
@@ -34,7 +43,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
         Server existing = serverService.findOrCreate("prod-1")
 
         then:
-        existing.id == 3
+        existing.id == written.server('test-team', 'prod-1').id
     }
 
     def "FindOrCreate with new"() {
@@ -49,7 +58,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
         given:
         String newNick = 'Glorious Test-machine'
         String newDescription = 'My private Server'
-        IServer server = aServer(id: 1L, nickName: newNick, description: newDescription)
+        IServer server = aServer(id: written.server('test-team', 'testserver').id, nickName: newNick, description: newDescription)
 
         when:
         IServer updated = serverService.updateServerDetails(server)

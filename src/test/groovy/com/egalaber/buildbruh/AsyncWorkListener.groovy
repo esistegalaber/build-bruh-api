@@ -11,8 +11,8 @@ import org.springframework.test.context.support.AbstractTestExecutionListener
  * <p>
  * Creating a build publishes an event whose listener creates the project and branch rows asynchronously
  * ({@code BuildCreatedEventListener}). Without the wait, those inserts can land in the middle of the next test's
- * {@code testdata.sql} (between {@code delete from branch} and {@code delete from project}), which fails with a
- * foreign-key violation. It showed up on PostgreSQL, where the next test starts a few milliseconds after the insert.
+ * {@code StateListener} (between its truncate and its inserts), which fails with a
+ * foreign-key violation or leaves a row the test's declared state doesn't hold. It showed up on PostgreSQL, where the next test starts a few milliseconds after the insert.
  * Merged into both base specs with {@code @TestExecutionListeners}.
  */
 class AsyncWorkListener extends AbstractTestExecutionListener {

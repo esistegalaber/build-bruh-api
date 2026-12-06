@@ -8,6 +8,15 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildNumberEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            buildNumber('backend', 'main', 10)
+            buildNumber('backend', 'feature/feature-backend', 10)
+        })
+    }
+
     def "Current() for existing project"() {
         given:
         String project = 'backend'

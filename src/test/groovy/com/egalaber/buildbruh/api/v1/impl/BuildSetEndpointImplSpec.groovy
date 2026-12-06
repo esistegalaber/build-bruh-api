@@ -11,6 +11,22 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildSetEndpointImplSpec extends BaseRestSpec {
+
+    /** The build set main takes backend 9 and frontend 1, both of the branch main. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..9).each { n ->
+                build('backend', 'main', n)
+            }
+            build('frontend', 'main', 1)
+            buildSet('main') {
+                template('backend', 'main', 9)
+                template('frontend', 'main', 1)
+            }
+        })
+    }
+
     def "Create new, update and delete it"() {
         given:
         String newEnvName = 'new-crazy-env'

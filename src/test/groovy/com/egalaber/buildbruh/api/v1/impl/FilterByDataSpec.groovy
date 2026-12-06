@@ -9,6 +9,16 @@ import org.springframework.http.ResponseEntity
  */
 class FilterByDataSpec extends BaseRestSpec {
 
+    /** Three builds without data on a branch of their own. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..3).each { n ->
+                build('backend', 'base', n)
+            }
+        })
+    }
+
     // TC1
     def "A search with data {qa: passed} returns only the build whose data contains it"() {
         given: 'three builds: one with the data (and more), one with other data, one without'
@@ -64,7 +74,7 @@ class FilterByDataSpec extends BaseRestSpec {
 
     // TC4 (guard)
     def "A search with no data, data null or data {} filters nothing: #label"() {
-        given: 'builds with and without data, besides the ones of the test data'
+        given: 'builds with and without data, besides the declared ones'
         createBuild('backend', 'data-none', 1, [qa: 'passed'])
         createBuild('backend', 'data-none', 2, [:])
         Map all = [pageSize: 200]
@@ -75,7 +85,7 @@ class FilterByDataSpec extends BaseRestSpec {
 
         then:
         everything.statusCode == HttpStatus.OK
-        everything.body.totalElements == 92
+        everything.body.totalElements == 5
 
         and:
         found.statusCode == HttpStatus.OK

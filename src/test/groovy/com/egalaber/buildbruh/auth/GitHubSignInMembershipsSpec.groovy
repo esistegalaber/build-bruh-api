@@ -11,8 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate
 
 /**
  * What a GitHub sign-in does to the user's Team memberships, against the mock GitHub: memberships of organisations
- * that GitHub no longer lists are dropped, unless GitHub's organisations call failed. It relies on testdata.sql
- * emptying team_member, team and app_user before every test.
+ * that GitHub no longer lists are dropped, unless GitHub's organisations call failed. It relies on the empty state
+ * of BaseGitHubSignInSpec: no team_member, team or app_user row exists before a test.
  */
 class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
 

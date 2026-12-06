@@ -11,6 +11,13 @@ class BuildNumberServiceTest extends BaseBuildBruhSpec {
     @Autowired
     BuildNumberService buildCountService
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            buildNumber('backend', 'main', 10)
+        })
+    }
+
     @Unroll("#message")
     def "Next"() {
         when:

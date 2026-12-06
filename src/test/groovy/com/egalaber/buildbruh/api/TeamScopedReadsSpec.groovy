@@ -17,10 +17,34 @@ import com.egalaber.buildbruh.api.model.ISearchData
 
 /**
  * What every Team sees of /api/v1: lists, searches, stats, search data and build numbers count only the rows of the
- * request's Team. test-team has the data of testdata.sql, other-team a project backend, a branch main and a server
- * other-server.
+ * request's Team. test-team has the projects backend, backoffice, frontend and abandoned (inactive), three servers and
+ * three deployments, other-team a project backend, a branch main and a server other-server.
  */
 class TeamScopedReadsSpec extends BaseTeamScopedSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+            build('backoffice', 'main', 1)
+            build('frontend', 'main', 1)
+            project('abandoned') {
+                active false
+            }
+            buildNumber('backend', 'main', 10)
+            server 'testserver'
+            server 'staging'
+            server 'prod-1'
+            3.times {
+                deployment('testserver') {
+                    builds 'backend/main#1'
+                }
+            }
+        }, {
+            branch('backend', 'main')
+            server 'other-server'
+        })
+    }
 
     /** What other-team registers for the reads: two builds of the project scoped. */
     private List<IBuild> otherTeamRegistersBuilds() {
@@ -38,12 +62,12 @@ class TeamScopedReadsSpec extends BaseTeamScopedSpec {
 
         then: 'other-team sees its backend and nothing else'
         others*.name == ['backend']
-        others*.id == [5L]
+        others*.id == [written.project('other-team', 'backend').id]
         others[0].branches*.name == ['main']
 
         and: 'test-team sees its own projects, with its own backend'
         mine*.name.sort() == ['abandoned', 'backend', 'backoffice', 'frontend']
-        mine.find { it.name == 'backend' }.id == 1L
+        mine.find { it.name == 'backend' }.id == written.project('test-team', 'backend').id
     }
 
     // TC4
@@ -152,8 +176,8 @@ class TeamScopedReadsSpec extends BaseTeamScopedSpec {
         others.totalElements == 1
         othersOnTestserver.totalElements == 0
 
-        and: 'test-team has its 11 deployments of testdata.sql'
-        mine.totalElements == 11
+        and: 'test-team has its 3 declared deployments'
+        mine.totalElements == 3
         mineOnOtherServer.totalElements == 0
     }
 }

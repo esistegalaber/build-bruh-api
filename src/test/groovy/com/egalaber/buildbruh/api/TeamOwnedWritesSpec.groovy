@@ -22,6 +22,18 @@ import org.springframework.http.ResponseEntity
  */
 class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
 
+    /** The servers testserver, staging and prod-1 of test-team, and other-server of other-team. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            server 'testserver'
+            server 'staging'
+            server 'prod-1'
+        }, {
+            server 'other-server'
+        })
+    }
+
     // TC2
     def "A build other-team registers, and the project and branch created for it, belong to other-team; test-team sees none of them"() {
         when:
@@ -29,11 +41,11 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
         awaitTracked('newproj', 'main')
 
         then: 'the build, the project and the branch are other-team\'s'
-        jdbc.queryForObject('select team_id from build where id = ?', Long, created.id) == OTHER_TEAM_ID
-        jdbc.queryForList('select team_id from project where name = ?', Long, 'newproj') == [OTHER_TEAM_ID]
+        jdbc.queryForObject('select team_id from build where id = ?', Long, created.id) == otherTeamId()
+        jdbc.queryForList('select team_id from project where name = ?', Long, 'newproj') == [otherTeamId()]
         jdbc.queryForList('''
                 select b.team_id from branch b join project p on p.id = b.project_id
-                where p.name = ? and b.name = ?''', Long, 'newproj', 'main') == [OTHER_TEAM_ID]
+                where p.name = ? and b.name = ?''', Long, 'newproj', 'main') == [otherTeamId()]
 
         and: 'other-team sees them'
         other.getForEntity("${baseUrl()}/builds/${created.id}", IBuild).statusCode == HttpStatus.OK
@@ -108,10 +120,10 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
     // TC3 (guard)
     def "A second #what with the name of one the Team has is refused by the database"() {
         given: 'test-team has the first one'
-        jdbc.update(firstInsert, TEST_TEAM_ID)
+        jdbc.update(firstInsert, testTeamId())
 
         when:
-        jdbc.update(firstInsert, TEST_TEAM_ID)
+        jdbc.update(firstInsert, testTeamId())
 
         then:
         thrown(DataIntegrityViolationException)

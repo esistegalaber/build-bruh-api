@@ -8,6 +8,14 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class ServerEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            server 'testserver'
+            server 'staging'
+        })
+    }
     def "AllServers"() {
         given:
         String ALL_SERVERS_URL = "${baseUrl()}/servers"
@@ -27,7 +35,7 @@ class ServerEndpointImplSpec extends BaseRestSpec {
         given:
         String newNick = 'Glorious Test-machine'
         String newDescription = 'My private Server'
-        IServer server = aServer(id: 1L, nickName: newNick, description: newDescription)
+        IServer server = aServer(id: written.server('test-team', 'testserver').id, nickName: newNick, description: newDescription)
         String UPDATE_SERVERS_URL = "${baseUrl()}/servers"
 
         when:

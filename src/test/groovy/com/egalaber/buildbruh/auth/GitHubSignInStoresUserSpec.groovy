@@ -13,8 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
 /**
- * A successful GitHub sign-in leaves the user in app_user, against the mock GitHub. It relies on testdata.sql
- * emptying app_user before every test. The timestamps are read as epoch seconds, so the specs don't depend on the
+ * A successful GitHub sign-in leaves the user in app_user, against the mock GitHub. It relies on the empty state of
+ * BaseGitHubSignInSpec: no app_user row exists before a test. The timestamps are read as epoch seconds, so the specs don't depend on the
  * column type.
  */
 class GitHubSignInStoresUserSpec extends BaseGitHubSignInSpec {

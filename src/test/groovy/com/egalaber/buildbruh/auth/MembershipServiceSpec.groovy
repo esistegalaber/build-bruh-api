@@ -35,6 +35,14 @@ class MembershipServiceSpec extends BaseBuildBruhSpec {
 
     private User user
 
+    /** These tests count the memberships they make: test-team has none. */
+    @Override
+    Closure dbState() {
+        return {
+            team('test-team') { }
+        }
+    }
+
     def setup() {
         user = users.signedIn('github', 100L, 'octocat', 'Octo Cat', null)
     }

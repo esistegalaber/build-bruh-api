@@ -24,6 +24,13 @@ class TeamGuardSpec extends BaseBuildBruhSpec {
     @Autowired
     ServerService serverService
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            server 'testserver'
+        })
+    }
+
     // TC7
     def "A core repository call without a Team in the context throws IllegalStateException"() {
         given:

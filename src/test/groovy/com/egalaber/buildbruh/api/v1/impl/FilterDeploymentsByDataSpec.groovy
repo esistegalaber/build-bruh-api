@@ -9,6 +9,20 @@ import org.springframework.http.ResponseEntity
  */
 class FilterDeploymentsByDataSpec extends BaseRestSpec {
 
+    /** A build, and two deployments of it without data. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'base', 1)
+            server 'base-server'
+            2.times {
+                deployment('base-server') {
+                    builds 'backend/base#1'
+                }
+            }
+        })
+    }
+
     // TC1
     def "A search with data {triggered-by: release} returns only the deployment whose data contains it"() {
         given: 'three deployments: one with the data (and more), one with other data, one without'
@@ -64,7 +78,7 @@ class FilterDeploymentsByDataSpec extends BaseRestSpec {
 
     // TC4 (guard)
     def "A search with no data, data null or data {} filters nothing: #label"() {
-        given: 'deployments with and without data, besides the ones of the test data'
+        given: 'deployments with and without data, besides the declared ones'
         deploy('data-a', ['triggered-by': 'release'])
         deploy('data-a', [:])
         ResponseEntity<Map> everything = restTemplate.postForEntity("${baseUrl()}/deployments/search", [pageSize: 200], Map)
@@ -72,9 +86,9 @@ class FilterDeploymentsByDataSpec extends BaseRestSpec {
         when:
         ResponseEntity<Map> found = search(extra)
 
-        then: 'the 11 deployments of the test data and the 2 created ones'
+        then: 'the 2 declared deployments and the 2 created ones'
         everything.statusCode == HttpStatus.OK
-        everything.body.totalElements == 13
+        everything.body.totalElements == 4
 
         and:
         found.statusCode == HttpStatus.OK
@@ -124,7 +138,7 @@ class FilterDeploymentsByDataSpec extends BaseRestSpec {
     /** Records a deployment of build 1 on the server (created on the fly) with {@code data}, and returns its id. */
     private long deploy(String serverName, Map data) {
         ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments",
-                [serverName: serverName, builds: [[id: 1]], data: data], Map)
+                [serverName: serverName, builds: [[id: written.build('test-team', 'backend', 'base', 1).id]], data: data], Map)
         assert created.statusCode == HttpStatus.OK
         (created.body.id as Number).longValue()
     }

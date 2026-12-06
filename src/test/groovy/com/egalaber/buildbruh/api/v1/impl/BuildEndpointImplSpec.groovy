@@ -10,6 +10,19 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..3).each { n ->
+                build('backend', 'main', n)
+            }
+        })
+    }
+
+    private Long firstBuildId() {
+        written.build('test-team', 'backend', 'main', 1).id
+    }
     def "Search"() {
         given:
         String SEARCH_URL = "${baseUrl()}/builds/search"
@@ -78,7 +91,7 @@ class BuildEndpointImplSpec extends BaseRestSpec {
 
     def "Get"() {
         given:
-        Long buildId = 1
+        Long buildId = firstBuildId()
         String GET_URL = "${baseUrl()}/builds/${buildId}"
 
         when:
@@ -148,8 +161,8 @@ class BuildEndpointImplSpec extends BaseRestSpec {
 
         when:
         ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
-        ResponseEntity<Map> ofAnotherTeam = otherTeam().postForEntity("${url}/1", data, Map)
-        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/1", Map)
+        ResponseEntity<Map> ofAnotherTeam = otherTeam().postForEntity("${url}/${firstBuildId()}", data, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${firstBuildId()}", Map)
 
         then:
         unknown.statusCode == HttpStatus.NOT_FOUND
@@ -240,7 +253,7 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         filtered.statusCode == HttpStatus.OK
         !usual.body.data.isEmpty()
 
-        and: 'no build of the test data has data that contains the filter, so the page is empty'
+        and: 'no declared build has data that contains the filter, so the page is empty'
         filtered.body.totalElements == 0
         filtered.body.data == []
     }

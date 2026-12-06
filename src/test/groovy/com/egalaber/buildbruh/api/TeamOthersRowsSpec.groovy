@@ -7,9 +7,24 @@ import org.springframework.http.ResponseEntity
 /**
  * A row of another Team does not exist for a Team: every by-id and by-name endpoint answers 404 for it (a DELETE
  * does nothing and answers 200, as for an unknown name), and the row stays as it was.
- * Here other-team asks for rows of test-team, whose ids and names are those of testdata.sql.
+ * Here other-team asks for rows of test-team: a build, a project and a branch, the build set main, and a server with a
+ * deployment.
  */
 class TeamOthersRowsSpec extends BaseTeamScopedSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+            buildSet('main') {
+                template('backend', 'main', 1)
+            }
+            server 'testserver'
+            deployment('testserver') {
+                builds 'backend/main#1'
+            }
+        })
+    }
 
     /** Every table a request here could change, in a form that can be compared. */
     private static final List<String> TABLES = ['project', 'branch', 'build', 'build_set_template', 'build_template', 'server',
@@ -25,7 +40,7 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
         Map<String, List<Map<String, Object>>> before = snapshot()
 
         when:
-        ResponseEntity<Map> response = other.exchange("${baseUrl()}${path}", method, body == null ? null : new HttpEntity<>(body), Map)
+        ResponseEntity<Map> response = other.exchange("${baseUrl()}${path(written)}", method, body == null ? null : new HttpEntity<>(body), Map)
 
         then:
         response.statusCode.value() == status
@@ -36,14 +51,14 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
 
         where:
         endpoint                                    | method            | path                                    | body                                    | status
-        'GET builds/{id}'                           | HttpMethod.GET    | '/builds/1'                             | null                                    | 404
-        'POST projects/active/{id}'                 | HttpMethod.POST   | '/projects/active/1'                    | null                                    | 404
-        'POST projects/inactive/{id}'               | HttpMethod.POST   | '/projects/inactive/1'                  | null                                    | 404
-        'POST projects/branch-active/{id}'          | HttpMethod.POST   | '/projects/branch-active/1'             | null                                    | 404
-        'POST projects/branch-inactive/{id}'        | HttpMethod.POST   | '/projects/branch-inactive/1'           | null                                    | 404
-        'GET build-sets/{name}'                     | HttpMethod.GET    | '/build-sets/main'                      | null                                    | 404
-        'GET build-sets/of/{name}'                  | HttpMethod.GET    | '/build-sets/of/main'                   | null                                    | 404
-        'GET deployments/{serverName}'              | HttpMethod.GET    | '/deployments/testserver'               | null                                    | 404
-        'DELETE build-sets/{name}'                  | HttpMethod.DELETE | '/build-sets/main'                      | null                                    | 200
+        'GET builds/{id}'                           | HttpMethod.GET    | { w -> "/builds/${w.build('test-team', 'backend', 'main', 1).id}" }                  | null                                    | 404
+        'POST projects/active/{id}'                 | HttpMethod.POST   | { w -> "/projects/active/${w.project('test-team', 'backend').id}" }                  | null                                    | 404
+        'POST projects/inactive/{id}'               | HttpMethod.POST   | { w -> "/projects/inactive/${w.project('test-team', 'backend').id}" }                | null                                    | 404
+        'POST projects/branch-active/{id}'          | HttpMethod.POST   | { w -> "/projects/branch-active/${w.branch('test-team', 'backend', 'main').id}" }    | null                                    | 404
+        'POST projects/branch-inactive/{id}'        | HttpMethod.POST   | { w -> "/projects/branch-inactive/${w.branch('test-team', 'backend', 'main').id}" }  | null                                    | 404
+        'GET build-sets/{name}'                     | HttpMethod.GET    | { w -> '/build-sets/main' }                                                           | null                                    | 404
+        'GET build-sets/of/{name}'                  | HttpMethod.GET    | { w -> '/build-sets/of/main' }                                                        | null                                    | 404
+        'GET deployments/{serverName}'              | HttpMethod.GET    | { w -> '/deployments/testserver' }                                                    | null                                    | 404
+        'DELETE build-sets/{name}'                  | HttpMethod.DELETE | { w -> '/build-sets/main' }                                                           | null                                    | 200
     }
 }

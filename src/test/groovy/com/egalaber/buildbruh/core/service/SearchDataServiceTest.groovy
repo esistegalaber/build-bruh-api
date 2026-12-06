@@ -10,6 +10,13 @@ class SearchDataServiceTest extends BaseBuildBruhSpec {
     @Autowired
     SearchDataService service
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "SearchData"() {
         when:
         ISearchData searchData = service.searchData()

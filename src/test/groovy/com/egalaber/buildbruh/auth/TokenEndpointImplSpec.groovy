@@ -20,7 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate
 /**
  * POST, GET and DELETE /api/auth/token: signed-in members create, list and revoke their Team's tokens (the user
  * contract), against the mock GitHub, which lists the organisations acme (id 10) and beta (id 20) unless a feature
- * says otherwise. It relies on testdata.sql emptying token, team_member, team and app_user before every test.
+ * says otherwise. It relies on the empty state of BaseGitHubSignInSpec: no token, team_member, team or app_user row exists
+ * before a test.
  */
 class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
 

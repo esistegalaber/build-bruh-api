@@ -112,11 +112,36 @@ Tests are Spock specifications that run against a PostgreSQL 18 started by Testc
 
 ## Build
 
-Requires JDK 25 or newer, and a running Docker daemon for the tests.
+Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs also need build-bruh-dsl in your local Maven repository: see [Specs and their database state](#specs-and-their-database-state).
 
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
 ```
+
+## Specs and their database state
+
+Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, `com.egalaber.buildbruh:build-bruh-dsl:0.1.0-SNAPSHOT`, resolved from `~/.m2`: run `./mvnw install` in the build-bruh-dsl checkout once, and again after it changes. (CI can't resolve it until the DSL is published.)
+
+`StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
+
+A spec overrides `dbState()`. `credentials(testTeamBlock, otherTeamBlock)` declares the Teams `test-team` (first, so its id is `TEST_TEAM_ID`) and `other-team`, with the tokens `TEST_TOKEN_SECRET` and `OTHER_TEAM_TOKEN_SECRET`, and runs the blocks inside them; the default `dbState()` is just that. `BaseGitHubSignInSpec` declares nothing (an empty database).
+
+```groovy
+@Override
+Closure dbState() {
+    return credentials({                       // inside team('test-team')
+        build('backend', 'main', 1) { data qa: 'passed' }
+        server 'staging'
+    })
+}
+
+def "reads a build"() {
+    expect:
+    restTemplate.getForEntity("${baseUrl()}/builds/${written.build('test-team', 'backend', 'main', 1).id}", Map)
+}
+```
+
+Refer to rows through the handles in `written` (`written.build(team, project, branch, number).id`, `written.server(team, name).id`, `written.team('other-team').id`, …), never through hard-coded ids. Write the closure as `return { … }` or `credentials({ … })`, without a parameter list, and give `team('x')` a block. See the build-bruh-dsl README for everything a declaration offers.
 
 ## Formatting
 

@@ -23,15 +23,10 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
     @Autowired
     EntityManager entityManager
 
-    def setup() {
-        // testdata.sql holds the Team test-team of the REST specs' token; these tests count the Teams they make
-        // the core rows go first: they belong to the Teams
-        ['deployed_builds', 'deployment', 'server', 'build_template', 'build_set_template', 'build_number', 'build',
-         'branch', 'project'].each { jdbcTemplate.update("delete from ${it}".toString()) }
-        jdbcTemplate.update('delete from token')
-        jdbcTemplate.update('delete from team_member')
-        jdbcTemplate.update('delete from team')
-        jdbcTemplate.update('delete from app_user')
+    /** These tests count the Teams they make: no row exists before them. */
+    @Override
+    Closure dbState() {
+        return { }
     }
 
     /** The rows of team as the database holds them: pending changes are flushed first. */

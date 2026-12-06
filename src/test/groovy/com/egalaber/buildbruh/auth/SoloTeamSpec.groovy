@@ -16,7 +16,8 @@ import org.springframework.jdbc.core.JdbcTemplate
 /**
  * The Solo-Team: the signed-in user's own GitHub account is an organisation of theirs, listed first and usable like
  * any organisation, and only theirs. Against the mock GitHub: the user is octocat (id 1), the other one hubot
- * (id 2). It relies on testdata.sql emptying token, team_member, team and app_user before every test.
+ * (id 2). It relies on the empty state of BaseGitHubSignInSpec: no token, team_member, team or app_user row exists
+ * before a test.
  */
 class SoloTeamSpec extends BaseGitHubSignInSpec {
 

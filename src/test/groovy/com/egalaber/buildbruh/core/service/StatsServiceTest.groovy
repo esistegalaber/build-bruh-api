@@ -15,6 +15,13 @@ class StatsServiceTest extends BaseBuildBruhSpec {
     @Autowired
     StatsService statesService
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "Stats"() {
         when:
         IBuildBruhStats stats = statesService.stats()

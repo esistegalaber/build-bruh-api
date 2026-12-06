@@ -8,6 +8,13 @@ import org.springframework.http.ResponseEntity
 
 class ProjectEndpointImplSpec extends BaseRestSpec {
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "GetProjectData"() {
         given:
         String VERIFY_URL = "${baseUrl()}/projects"
@@ -23,7 +30,7 @@ class ProjectEndpointImplSpec extends BaseRestSpec {
 
     def "Toggle Project active"() {
         given:
-        Long projectId = 1L
+        Long projectId = written.project('test-team', 'backend').id
         String ACTIVATE_URL = "${baseUrl()}/projects/active/${projectId}"
         String DE_ACTIVATE_URL = "${baseUrl()}/projects/inactive/${projectId}"
         String WRONG_ID_URL = "${baseUrl()}/projects/inactive/-1"
@@ -46,7 +53,7 @@ class ProjectEndpointImplSpec extends BaseRestSpec {
 
     def "Toggle Branch active"() {
         given:
-        String branchId = 1L
+        Long branchId = written.branch('test-team', 'backend', 'main').id
         String ACTIVATE_URL = "${baseUrl()}/projects/branch-active/${branchId}"
         String DE_ACTIVATE_URL = "${baseUrl()}/projects/branch-inactive/${branchId}"
         String WRONG_ID_URL = "${baseUrl()}/projects/branch-inactive/-1"

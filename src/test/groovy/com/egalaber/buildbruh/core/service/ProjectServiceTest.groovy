@@ -10,6 +10,16 @@ class ProjectServiceTest extends BaseBuildBruhSpec {
     @Autowired
     ProjectService projectService
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+            project('abandoned') {
+                active false
+            }
+        })
+    }
+
     def "ProjectData with only active projects"() {
         when: 'get project data'
         List<IProject> data = projectService.projectData(false)

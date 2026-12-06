@@ -6,6 +6,14 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class SearchDataEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "SearchData()"() {
         given:
         String GET_CURRENT_URL = "${baseUrl()}/search-data"

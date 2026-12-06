@@ -10,6 +10,17 @@ import org.springframework.http.ResponseEntity
  */
 class StoredDataSpec extends BaseRestSpec {
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
+    private Long declaredBuildId() {
+        written.build('test-team', 'backend', 'main', 1).id
+    }
+
     /** The limit of the serialized JSON of one {@code data}: 64 KiB. */
     private static final int LIMIT = 64 * 1024
 
@@ -51,7 +62,7 @@ class StoredDataSpec extends BaseRestSpec {
     def "A deployment recorded with nested data reads back with the same data"() {
         given:
         Map data = [triggeredBy: 'ci', git: [sha: '3f2c1ab', branch: 'main'], qa: [passed: true, runs: [1, 2, 3]], ratio: 0.5]
-        Map deployment = [serverName: 'data-server', builds: [[id: 1]], data: data]
+        Map deployment = [serverName: 'data-server', builds: [[id: declaredBuildId()]], data: data]
 
         when:
         ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments", deployment, Map)
@@ -187,7 +198,7 @@ class StoredDataSpec extends BaseRestSpec {
                         [project: 'backend', branch: 'data-store', buildNumber: 1, data: data], Map)
             case 'deployment':
                 return restTemplate.postForEntity("${baseUrl()}/deployments",
-                        [serverName: 'data-server', builds: [[id: 1]], data: data], Map)
+                        [serverName: 'data-server', builds: [[id: declaredBuildId()]], data: data], Map)
             case 'build set':
                 return restTemplate.postForEntity("${baseUrl()}/build-sets",
                         [name: 'big-data', buildTemplates: [[project: 'backend', branch: 'main', data: data]]], Map)

@@ -20,7 +20,8 @@ import org.springframework.security.oauth2.core.user.DefaultOAuth2User
 
 /**
  * Which Team the /api/v1 filter makes the request's: what {@link CurrentTeam} returns while the rest of the chain runs.
- * It runs against the test database, whose testdata.sql holds the Team test-team besides the ones made here.
+ * It runs against the test database, which holds the default credentials (the Teams test-team and other-team) besides
+ * the ones made here.
  */
 class TeamCredentialFilterSpec extends BaseBuildBruhSpec {
 

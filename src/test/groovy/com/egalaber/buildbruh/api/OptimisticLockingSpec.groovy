@@ -22,6 +22,19 @@ class OptimisticLockingSpec extends BaseRestSpec {
 
     ExecutorService executor
 
+    /** The counter of backend/main at 10, a build, and a deployment of it on testserver. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+            buildNumber('backend', 'main', 10)
+            server 'testserver'
+            deployment('testserver') {
+                builds 'backend/main#1'
+            }
+        })
+    }
+
     def setup() {
         executor = Executors.newFixedThreadPool(2)
     }
@@ -77,12 +90,12 @@ class OptimisticLockingSpec extends BaseRestSpec {
     // TC4 (guard)
     def "A build, a deployment and a build number read through the API have no version field"() {
         when:
-        String build = restTemplate.getForEntity("${baseUrl()}/builds/1", String).body
+        String build = restTemplate.getForEntity("${baseUrl()}/builds/${written.build('test-team', 'backend', 'main', 1).id}", String).body
         String deployment = restTemplate.getForEntity("${baseUrl()}/deployments/testserver", String).body
         String buildNumber = restTemplate.getForEntity("${baseUrl()}/build-numbers/current/backend/main", String).body
 
         then: 'the responses are the data asked for'
-        new JsonSlurper().parseText(build).id == 1
+        new JsonSlurper().parseText(build).id == written.build('test-team', 'backend', 'main', 1).id
         !new JsonSlurper().parseText(deployment).builds.isEmpty()
         new JsonSlurper().parseText(buildNumber).number == 10
 

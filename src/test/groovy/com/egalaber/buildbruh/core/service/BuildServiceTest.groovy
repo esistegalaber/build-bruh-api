@@ -22,19 +22,39 @@ class BuildServiceTest extends BaseBuildBruhSpec {
     @Autowired
     BuildService service
 
-    @Unroll("#message")
-    def "ById"() {
+    /** backend: builds 1-10 of main and next; frontend: builds 1-3 of main; the build set main takes backend 9 and frontend 1. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..10).each { n ->
+                build('backend', 'main', n)
+                build('backend', 'next', n)
+            }
+            (1..3).each { n ->
+                build('frontend', 'main', n)
+            }
+            buildSet('main') {
+                template('backend', 'main', 9)
+                template('frontend', 'main', 1)
+            }
+            buildSet('feature-test-stage-1')
+        })
+    }
+
+    def "ById finds existing Build"() {
         when:
-        Optional<IBuild> build = service.byId(id)
+        Optional<IBuild> build = service.byId(written.build('test-team', 'backend', 'main', 1).id)
 
         then:
-        build.isPresent() == expected
+        build.isPresent()
+    }
 
-        where:
-        id  | expected | message
-        1L  | true     | 'ById finds existing Build'
-        -1L | false    | 'ById is empty for missing Build'
+    def "ById is empty for missing Build"() {
+        when:
+        Optional<IBuild> build = service.byId(-1L)
 
+        then:
+        !build.isPresent()
     }
 
     def "Create"() {
@@ -94,9 +114,9 @@ class BuildServiceTest extends BaseBuildBruhSpec {
 
         where:
         theProject | theBranch | expected | theMinBuildNumber | theMaxBuildNumber | message
-        null       | null      | 90       | null              | null              | "Search(): finds all builds for empty search"
-        null       | null      | 9        | 1                 | 3                 | "Search(): finds all builds with build number = 2"
-        'backend'  | null      | 30       | null              | null              | "Search(): finds all builds of project 'backend'"
+        null       | null      | 23       | null              | null              | "Search(): finds all builds for empty search"
+        null       | null      | 3        | 1                 | 3                 | "Search(): finds all builds with build number = 2"
+        'backend'  | null      | 20       | null              | null              | "Search(): finds all builds of project 'backend'"
         'backend'  | 'main'    | 10       | null              | null              | "Search(): finds all builds of project 'backend' of branch 'master"
     }
 
