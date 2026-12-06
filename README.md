@@ -112,7 +112,7 @@ Tests are Spock specifications that run against a PostgreSQL 18 started by Testc
 
 ## Build
 
-Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs also need build-bruh-dsl in your local Maven repository: see [Specs and their database state](#specs-and-their-database-state).
+Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs also need build-bruh-dsl, which Maven fetches from GitHub Packages: see [Specs and their database state](#specs-and-their-database-state) for the credentials.
 
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
@@ -120,7 +120,25 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs a
 
 ## Specs and their database state
 
-Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, `com.egalaber.buildbruh:build-bruh-dsl:0.1.0-SNAPSHOT`, resolved from `~/.m2`: run `./mvnw install` in the build-bruh-dsl checkout once, and again after it changes. (CI can't resolve it until the DSL is published.)
+Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`). GitHub Packages needs a token even to read, so set it up once, either way:
+
+- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml`:
+
+  ```xml
+  <settings>
+    <servers>
+      <server>
+        <id>github</id>
+        <username>YOUR_GITHUB_LOGIN</username>
+        <password>THE_TOKEN</password>
+      </server>
+    </servers>
+  </settings>
+  ```
+
+- **A local install:** `git checkout v<version>` in the build-bruh-dsl checkout (the version the pom names), then `./mvnw install` there. Maven finds it in `~/.m2` and never asks GitHub for it.
+
+CI builds with `GITHUB_TOKEN` (`packages: read`; the DSL package grants this repo Actions access). The dependency and its repository sit in the pom's profile `dsl`, on by default: the Dockerfile skips the specs and turns it off with `-P!dsl`, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
 
 `StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 

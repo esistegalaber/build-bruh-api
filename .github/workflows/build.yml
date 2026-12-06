@@ -33,6 +33,11 @@ jobs:
   # public, #78) and the API docs come from this job too. Pushes to main and PRs run only this job.
   build:
     runs-on: ubuntu-latest
+    # build-bruh-dsl (a test dependency) comes from GitHub Packages, which needs a token even to read; the package
+    # grants this repo Actions access
+    permissions:
+      contents: read
+      packages: read
     steps:
       # Tests start their own database via Testcontainers (Docker is preinstalled on ubuntu-latest)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,16 +47,20 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+          # Writes ~/.m2/settings.xml with the server id github (the pom's repository), whose password is $GITHUB_TOKEN
+          server-id: github
       # Without Sonar: Dependabot runs get no Actions secrets (SONAR_TOKEN would be empty), release tags
       # would show up in Sonar as a branch each, and SonarCloud's free plan covers public repos only, so a
       # private repo skips it (#78)
       - name: Build (Dependabot, release tags and private repo, without Sonar)
         if: github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v') || github.event.repository.private
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Resolves build-bruh-dsl from GitHub Packages
         run: ./mvnw -B verify
       - name: Build and SonarLyze
         if: github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Resolves build-bruh-dsl from GitHub Packages, and gets PR information for Sonar
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
       # Node is preinstalled on ubuntu-latest; the script pins the Redocly CLI version

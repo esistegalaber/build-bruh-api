@@ -2,7 +2,9 @@
 
 # Build stage: compiles the API from source (the endpoint interfaces are generated from the OpenAPI contract),
 # so the image needs no prior ./mvnw package on the host. Temurin 25, like CI's setup-java and .sdkmanrc.
-# Tests are skipped: CI's build job runs them, and here they would need Docker-in-Docker for Testcontainers.
+# Tests are skipped, and not even compiled (-Dmaven.test.skip=true): CI's build job runs them, and here they would need
+# Docker-in-Docker for Testcontainers. -P!dsl drops the specs' build-bruh-dsl dependency, which GitHub Packages serves
+# only with a token, so the image builds without credentials.
 FROM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS build
 WORKDIR /build
 COPY .mvn/ .mvn/
@@ -12,7 +14,7 @@ COPY src/ src/
 ARG VERSION
 # The cache mount keeps Maven's repository (and the wrapper's Maven) between builds without putting it in a layer
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B -ntp package -DskipTests ${VERSION:+-Drevision=$VERSION} \
+    ./mvnw -B -ntp package -P!dsl -Dmaven.test.skip=true ${VERSION:+-Drevision=$VERSION} \
  && cp target/build-bruh-api-*.jar application.jar \
  && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
