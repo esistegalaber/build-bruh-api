@@ -138,7 +138,7 @@ Every spec declares the database state it needs with build-bruh-dsl (a Groovy DS
 
 - **A local install:** `git checkout v<version>` in the build-bruh-dsl checkout (the version the pom names), then `./mvnw install` there. Maven finds it in `~/.m2` and never asks GitHub for it.
 
-CI builds with `GITHUB_TOKEN` (`packages: read`; the DSL package grants this repo Actions access). The dependency and its repository sit in the pom's profile `dsl`, on by default: the Dockerfile skips the specs and turns it off with `-P!dsl`, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
+CI builds with the repo secret `DSL_PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read the DSL. The dependency and its repository sit in the pom's profile `dsl`, on by default: the Dockerfile skips the specs and turns it off with `-P!dsl`, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
 
 `StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 
