@@ -178,11 +178,6 @@ docker run --name build_bruh_db -d -p 5432:5432 -e POSTGRES_DB=build_bruh -e POS
 **A managed PostgreSQL** needs an ICU-enabled build and the right to `CREATE COLLATION`: the schema creates the
 collation `case_accent_insensitive`.
 
-**Upgrading from an earlier version:** the schema was reset once (the migrations `V1_1` to `V1_3` became one
-`V1__Schema.sql`), and the API refuses to start on a database created by an earlier version, without changing it.
-Recreate the database empty, for example `docker rm -f build_bruh_db` and start it again. Data is not carried over.
-From this schema on, every change is a new migration and upgrades keep working.
-
 ## Run locally
 
 Start a database as above (the dev default is PostgreSQL on `localhost:5432`; for another one, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`), then:
