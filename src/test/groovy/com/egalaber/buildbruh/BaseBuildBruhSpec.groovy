@@ -1,5 +1,6 @@
 package com.egalaber.buildbruh
 
+import com.egalaber.buildbruh.dsl.WrittenState
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.testcontainers.context.ImportTestcontainers
 import org.springframework.test.context.ContextConfiguration
@@ -24,4 +25,12 @@ abstract class BaseBuildBruhSpec extends Specification {
      * into the security context before the test's transaction begins, as core code needs one.
      */
     public static final long TEST_TEAM_ID = 1L
+
+    /** The handles of the rows the spec's {@link #dbState()} wrote before the test (stub: nothing sets it yet). */
+    WrittenState written
+
+    /** The state the spec declares with build-bruh-dsl (stub: declares nothing yet). */
+    Closure dbState() {
+        return { }
+    }
 }

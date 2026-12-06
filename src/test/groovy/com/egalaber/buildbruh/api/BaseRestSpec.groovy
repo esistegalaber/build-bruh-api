@@ -4,6 +4,7 @@ package com.egalaber.buildbruh.api
 import com.egalaber.buildbruh.AsyncWorkListener
 import com.egalaber.buildbruh.SequenceResetListener
 import com.egalaber.buildbruh.TestDatabase
+import com.egalaber.buildbruh.dsl.WrittenState
 import org.springframework.boot.restclient.RestTemplateBuilder
 import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
@@ -41,6 +42,14 @@ class BaseRestSpec extends Specification {
     /** A client that sends no credential on its own. */
     protected static TestRestTemplate anonymous() {
         new TestRestTemplate()
+    }
+
+    /** The handles of the rows the spec's {@link #dbState()} wrote before the test (stub: nothing sets it yet). */
+    WrittenState written
+
+    /** The state the spec declares with build-bruh-dsl (stub: declares nothing yet). */
+    Closure dbState() {
+        return { }
     }
 
     protected String baseUrl() {

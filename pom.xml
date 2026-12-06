@@ -170,6 +170,13 @@
             <version>${wiremock.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Declares the database state of each spec (BuildBruhState); from ~/.m2: run ./mvnw install in build-bruh-dsl first -->
+        <dependency>
+            <groupId>com.egalaber.buildbruh</groupId>
+            <artifactId>build-bruh-dsl</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
