@@ -26,20 +26,18 @@ server X right now?* Build Bruh answers them by acting as a central record that 
 - **Hands out build numbers.** Each project/branch pair has its own counter. A pipeline asks for the next number
   instead of relying on the CI server's job number, so numbering survives job re-creation or switching CI systems.
 - **Records builds.** After a successful build, the pipeline registers it (project, branch, build number) and can
-  attach free-form **labels** (key/value pairs such as `git-sha`, `docker-image` or `qa=passed`). Labels can be added
-  later, e.g. once a build has passed further testing.
-- **Optionally describes labels.** A *label definition* gives a label key a type (boolean, integer, URL, enum,
-  regular expression), the values it allows and a display style (info, success, warning, error). Definitions can
-  be added at any time: a conformance report shows which stored labels don't fit, and switching label validation to
-  `STRICT` then rejects labels that don't fit. Keys without a definition stay free-form.
+  attach free-form JSON **data** (e.g. the git commit, the Docker image or `qa: passed`). Data can be merged in
+  later, e.g. once a build has passed further testing. The API stores `data`, and searching builds and resolving
+  build sets filter by it: a build matches when its `data` contains the filter, at any depth, with exact values.
+  Searching deployments filters by their own `data` the same way.
 - **Keeps track of projects and branches** automatically. They are created the first time a build for them arrives,
   and can be marked active or inactive to hide old branches.
 - **Describes environments as build sets.** A *build-set template* is a named list of entries like
-  "project `backend`, branch `main`, labelled `qa=passed`", optionally pinned to a specific build number. Resolving
+  "project `backend`, branch `main`, with the data `qa: passed`", optionally pinned to a specific build number. Resolving
   the template returns the concrete builds that currently match, i.e. *the exact set of artifacts to deploy*.
 - **Records deployments.** A deployment ties a set of builds to a **server** at a point in time, so you can ask
   what is currently deployed where and search the deployment history.
-- **Search and stats** over builds and deployments by project, branch, label and server, plus simple counts for
+- **Search and stats** over builds and deployments by project, branch, data and server, plus simple counts for
   dashboards.
 
 ## A typical pipeline flow
@@ -55,10 +53,10 @@ curl -s -H "$AUTH" -X POST $API/build-numbers/next -H 'Content-Type: application
      -d '{"project":"backend","branch":"main"}'
 # -> {"project":"backend","branch":"main","number":42}
 
-# 2. Build, then register the build with some labels
+# 2. Build, then register the build with some data
 curl -s -H "$AUTH" -X POST $API/builds/create -H 'Content-Type: application/json' \
      -d '{"project":"backend","branch":"main","buildNumber":42,
-          "labels":[{"key":"git-sha","value":"3f2c1ab"}]}'
+          "data":{"git":{"sha":"3f2c1ab"}}}'
 
 # 3. Later: resolve an environment template into the concrete builds to deploy
 curl -s -H "$AUTH" $API/build-sets/of/staging
@@ -100,13 +98,12 @@ CI publishes both as the `api-docs` build artifact.
 | Area          | Endpoints                                                                                              |
 |---------------|--------------------------------------------------------------------------------------------------------|
 | Build numbers | `POST /build-numbers/next`, `GET /build-numbers/current/{project}/{branch}`, `POST /build-numbers/set`  |
-| Builds        | `POST /builds/create`, `GET /builds/{id}`, `POST /builds/search`, `POST /builds/add-labels/{id}`        |
+| Builds        | `POST /builds/create`, `GET /builds/{id}`, `POST /builds/search`, `POST /builds/merge-data/{id}`        |
 | Build sets    | `GET/POST /build-sets`, `GET/DELETE /build-sets/{name}`, `GET /build-sets/of/{name}`, `POST /build-sets/verify` |
-| Deployments   | `POST /deployments`, `GET /deployments/{serverName}`, `POST /deployments/search`, `POST /deployments/add-labels-to-builds/{id}` |
+| Deployments   | `POST /deployments`, `GET /deployments/{serverName}`, `POST /deployments/search`, `POST /deployments/merge-data-to-builds/{id}` |
 | Servers       | `GET /servers`, `POST /servers`                                                                        |
 | Projects      | `GET /projects`, `POST /projects/{active,inactive}/{projectId}`, `POST /projects/{branch-active,branch-inactive}/{branchId}` |
-| Labels        | `GET /label-definitions`, `GET/PUT/DELETE /label-definitions/{key}`, `GET /label-violations`, `GET/PUT /label-settings` |
-| Misc          | `GET /search-data` (known projects, branches, label keys, label definitions), `GET /stats`             |
+| Misc          | `GET /search-data` (known projects and branches), `GET /stats`             |
 
 ## Tech stack
 
@@ -115,11 +112,54 @@ Tests are Spock specifications that run against a PostgreSQL 18 started by Testc
 
 ## Build
 
-Requires JDK 25 or newer, and a running Docker daemon for the tests.
+Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs also need build-bruh-dsl, which Maven fetches from GitHub Packages: see [Specs and their database state](#specs-and-their-database-state) for the credentials.
 
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
 ```
+
+## Specs and their database state
+
+Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`). GitHub Packages needs a token even to read, so set it up once, either way:
+
+- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml`:
+
+  ```xml
+  <settings>
+    <servers>
+      <server>
+        <id>github</id>
+        <username>YOUR_GITHUB_LOGIN</username>
+        <password>THE_TOKEN</password>
+      </server>
+    </servers>
+  </settings>
+  ```
+
+- **A local install:** `git checkout v<version>` in the build-bruh-dsl checkout (the version the pom names), then `./mvnw install` there. Maven finds it in `~/.m2` and never asks GitHub for it.
+
+CI builds with the repo secret `DSL_PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read the DSL. The dependency and its repository sit in the pom's profile `dsl`, on by default: the Dockerfile skips the specs and turns it off with `-P!dsl`, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
+
+`StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
+
+A spec overrides `dbState()`. `credentials(testTeamBlock, otherTeamBlock)` declares the Teams `test-team` (first, so its id is `TEST_TEAM_ID`) and `other-team`, with the tokens `TEST_TOKEN_SECRET` and `OTHER_TEAM_TOKEN_SECRET`, and runs the blocks inside them; the default `dbState()` is just that. `BaseGitHubSignInSpec` declares nothing (an empty database).
+
+```groovy
+@Override
+Closure dbState() {
+    return credentials({                       // inside team('test-team')
+        build('backend', 'main', 1) { data qa: 'passed' }
+        server 'staging'
+    })
+}
+
+def "reads a build"() {
+    expect:
+    restTemplate.getForEntity("${baseUrl()}/builds/${written.build('test-team', 'backend', 'main', 1).id}", Map)
+}
+```
+
+Refer to rows through the handles in `written` (`written.build(team, project, branch, number).id`, `written.server(team, name).id`, `written.team('other-team').id`, …), never through hard-coded ids. Write the closure as `return { … }` or `credentials({ … })`, without a parameter list, and give `team('x')` a block. See the build-bruh-dsl README for everything a declaration offers.
 
 ## Formatting
 
@@ -138,7 +178,7 @@ In IntelliJ IDEA, the [Spotless Applier](https://plugins.jetbrains.com/plugin/22
 
 Build Bruh runs on **PostgreSQL 18** only: MariaDB and MySQL are no longer supported from v0.7.0 on, and an installation
 on either starts over on an empty PostgreSQL 18 (no data is carried over). Every text column uses an ICU collation
-(`und-u-ks-level1`), so project, branch and label values match without regard to case and accents.
+(`und-u-ks-level1`), so project and branch values match without regard to case and accents.
 
 Start one, and point the API at it with `SPRING_DATASOURCE_URL` (the dev default is the same database on
 `localhost:5432`):
@@ -155,11 +195,6 @@ docker run --name build_bruh_db -d -p 5432:5432 -e POSTGRES_DB=build_bruh -e POS
 
 **A managed PostgreSQL** needs an ICU-enabled build and the right to `CREATE COLLATION`: the schema creates the
 collation `case_accent_insensitive`.
-
-**Upgrading from an earlier version:** the schema was reset once (the migrations `V1_1` to `V1_3` became one
-`V1__Schema.sql`), and the API refuses to start on a database created by an earlier version, without changing it.
-Recreate the database empty, for example `docker rm -f build_bruh_db` and start it again. Data is not carried over.
-From this schema on, every change is a new migration and upgrades keep working.
 
 ## Run locally
 

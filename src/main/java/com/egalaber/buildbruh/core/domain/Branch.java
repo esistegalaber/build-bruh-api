@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.io.Serializable;
 import java.util.Objects;
 import lombok.Getter;
@@ -24,6 +25,11 @@ public class Branch extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Optimistic lock: a write based on a stale read fails. Internal, not in the API models. */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @Basic(optional = false)
     @Column(name = "name", nullable = false)

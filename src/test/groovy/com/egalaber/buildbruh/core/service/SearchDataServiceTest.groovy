@@ -10,6 +10,13 @@ class SearchDataServiceTest extends BaseBuildBruhSpec {
     @Autowired
     SearchDataService service
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "SearchData"() {
         when:
         ISearchData searchData = service.searchData()
@@ -18,11 +25,6 @@ class SearchDataServiceTest extends BaseBuildBruhSpec {
         !searchData.projectNames.isEmpty()
         and:
         !searchData.projectBranches.isEmpty()
-        and:
-        !searchData.labelKeys.isEmpty()
-        and:
-        searchData.labelDefinitions*.key == ['integration-test', 'jenkins-build', 'revision']
-
     }
 
 }

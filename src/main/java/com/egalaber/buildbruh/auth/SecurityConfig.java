@@ -105,7 +105,7 @@ public class SecurityConfig {
 
     /**
      * Spring Security's default firewall answers 400 to paths with an encoded %, ; or ., a backslash or a double slash.
-     * Branch, project, build set, server and label names are free text and sit in paths, so such names would become
+     * Branch, project, build set, server names are free text and sit in paths, so such names would become
      * unreadable. The firewall accepts what reached the controllers before Spring Security came in.
      */
     @Bean

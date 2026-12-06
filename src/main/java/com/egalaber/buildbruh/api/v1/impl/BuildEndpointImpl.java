@@ -51,7 +51,7 @@ public class BuildEndpointImpl implements BuildsApi {
     }
 
     @Override
-    public IBuild addBuildLabels(Long buildId, Map<String, String> buildLabels) {
-        return buildService.addLabels(buildId, buildLabels);
+    public IBuild mergeBuildData(Long buildId, Map<String, Object> data) {
+        return buildService.mergeData(buildId, data);
     }
 }

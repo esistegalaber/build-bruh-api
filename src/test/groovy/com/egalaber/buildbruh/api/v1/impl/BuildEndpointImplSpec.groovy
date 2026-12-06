@@ -10,31 +10,24 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..3).each { n ->
+                build('backend', 'main', n)
+            }
+        })
+    }
+
+    private Long firstBuildId() {
+        written.build('test-team', 'backend', 'main', 1).id
+    }
     def "Search"() {
         given:
         String SEARCH_URL = "${baseUrl()}/builds/search"
         IBuildSearch search = aBuildSearch(
                 project: 'backend'
-        )
-
-        when:
-        ResponseEntity<IBuildSearchResult> responseEntity = restTemplate.postForEntity(SEARCH_URL, search, IBuildSearchResult)
-
-        then:
-        responseEntity.statusCode == HttpStatus.OK
-
-        and:
-        !responseEntity.getBody().data.isEmpty()
-    }
-
-    def "Search with Labels"() {
-        given:
-        String SEARCH_URL = "${baseUrl()}/builds/search"
-        IBuildSearch search = aBuildSearch(
-                project: 'backend',
-                labels: [
-                        'integration-test': 'broken'
-                ]
         )
 
         when:
@@ -96,30 +89,9 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         upper.data*.id == lower.data*.id
     }
 
-    // TC4 (guard)
-    def "Search matches a label value regardless of accents and case"() {
-        given: 'a build labelled owner = René'
-        IBuild created = restTemplate.postForEntity("${baseUrl()}/builds/create", aBuild(
-                project: 'backend',
-                branch: 'main',
-                buildNumber: 99,
-                labels: [aBuildLabel(key: 'owner', value: 'Ren\u00e9')]
-        ), IBuild).body
-
-        when:
-        IBuildSearchResult result = restTemplate.postForEntity("${baseUrl()}/builds/search", aBuildSearch(
-                project: 'backend',
-                labels: [owner: 'rene']
-        ), IBuildSearchResult).body
-
-        then:
-        created.id
-        result.data*.id == [created.id]
-    }
-
     def "Get"() {
         given:
-        Long buildId = 1
+        Long buildId = firstBuildId()
         String GET_URL = "${baseUrl()}/builds/${buildId}"
 
         when:
@@ -163,21 +135,126 @@ class BuildEndpointImplSpec extends BaseRestSpec {
         responseEntity.getBody().id
     }
 
-    def "AddLabels"() {
+    // TC4 (task data-contract), updated by task store-data: the data is stored now
+    def "A build created with data reads back with that data"() {
         given:
-        Long buildId = 1
-        String ADD_LABEL_URL = "${baseUrl()}/builds/add-labels/${buildId}"
-        Map<String, String> newLabels = [
-                'crazy-key': 'crazy-value'
-        ]
+        Map build = [project: 'backend', branch: 'next', buildNumber: 4001, data: [a: 1]]
 
         when:
-        ResponseEntity<IBuild> responseEntity = restTemplate.postForEntity(ADD_LABEL_URL, newLabels, IBuild)
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/builds/create", build, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${created.body.id}", Map)
 
         then:
-        responseEntity.statusCode == HttpStatus.OK
+        created.statusCode == HttpStatus.OK
+        read.statusCode == HttpStatus.OK
+        read.body.id == created.body.id
+
+        and: 'the data sent is stored and returned'
+        read.body.data == [a: 1]
+    }
+
+    // TC4 (task merge-data), replaces TC5 of task data-contract
+    def "merge-data answers 404 not-found for an unknown build and for a build of another Team, and changes nothing"() {
+        given:
+        String url = "${baseUrl()}/builds/merge-data"
+        Map data = [a: 1]
+
+        when:
+        ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
+        ResponseEntity<Map> ofAnotherTeam = otherTeam().postForEntity("${url}/${firstBuildId()}", data, Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${firstBuildId()}", Map)
+
+        then:
+        unknown.statusCode == HttpStatus.NOT_FOUND
+        unknown.body.key == 'not-found'
 
         and:
-        responseEntity.getBody().labels.collect { it.key }.contains('crazy-key')
+        ofAnotherTeam.statusCode == HttpStatus.NOT_FOUND
+        ofAnotherTeam.body.key == 'not-found'
+
+        and: 'the build of test-team has no data of the merge'
+        read.body.data == [:]
+    }
+
+    // TC1 (task merge-data)
+    def "merge-data merges nested objects, overwrites keys sent and keeps the others, in the answer and when read again"() {
+        given:
+        Map build = [project: 'backend', branch: 'merge-data', buildNumber: 1, data: [qa: 'pending', git: [sha: 'a1'], keep: 1]]
+        Map created = restTemplate.postForEntity("${baseUrl()}/builds/create", build, Map).body
+        Map expected = [qa: 'passed', git: [sha: 'a1', branch: 'main'], keep: 1]
+
+        when:
+        ResponseEntity<Map> merged = restTemplate.postForEntity("${baseUrl()}/builds/merge-data/${created.id}",
+                [qa: 'passed', git: [branch: 'main']], Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${created.id}", Map)
+
+        then:
+        merged.statusCode == HttpStatus.OK
+        merged.body.id == created.id
+        merged.body.data == expected
+
+        and:
+        read.statusCode == HttpStatus.OK
+        read.body.data == expected
+    }
+
+    // TC3 (task merge-data)
+    def "merge-data with {} answers 200 and leaves the data as it was"() {
+        given:
+        Map data = [qa: 'pending', git: [sha: 'a1'], tags: ['a', 'b']]
+        Map created = restTemplate.postForEntity("${baseUrl()}/builds/create",
+                [project: 'backend', branch: 'merge-data', buildNumber: 2, data: data], Map).body
+
+        when:
+        ResponseEntity<Map> merged = restTemplate.postForEntity("${baseUrl()}/builds/merge-data/${created.id}", [:], Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${created.id}", Map)
+
+        then:
+        merged.statusCode == HttpStatus.OK
+        merged.body.data == data
+        read.body.data == data
+    }
+
+    // TC5 (task merge-data)
+    def "merge-data that would take the data of a build over 64 KiB answers 400 invalid-request and changes nothing"() {
+        given: 'a build whose data is 10 bytes under the limit'
+        Map data = [pad: 'x' * (64 * 1024 - 20)]
+        Map created = restTemplate.postForEntity("${baseUrl()}/builds/create",
+                [project: 'backend', branch: 'merge-data', buildNumber: 3, data: data], Map).body
+        assert created.id
+
+        when:
+        ResponseEntity<Map> merged = restTemplate.postForEntity("${baseUrl()}/builds/merge-data/${created.id}",
+                [more: 'y' * 100], Map)
+        ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${created.id}", Map)
+
+        then:
+        merged.statusCode == HttpStatus.BAD_REQUEST
+        merged.body.key == 'invalid-request'
+        merged.body.message.contains('64 KiB')
+
+        and: 'the data is as it was (a summary, not the 64 KiB, goes into a failure message)'
+        String comparison = read.body.data == data ? 'same' : "differs: ${read.body.data.keySet()}"
+        comparison == 'same'
+    }
+
+    // TC6 (task data-contract), updated by task filter-builds-by-data: the data filter is applied now
+    def "Search with a data filter that no build contains returns an empty page"() {
+        given:
+        String searchUrl = "${baseUrl()}/builds/search"
+
+        when:
+        ResponseEntity<Map> usual = restTemplate.postForEntity(searchUrl, [project: 'backend', pageSize: 100], Map)
+        ResponseEntity<Map> filtered = restTemplate.postForEntity(searchUrl,
+                [project: 'backend', pageSize: 100, data: [qa: 'passed', git: [branch: 'main']]], Map)
+
+        then:
+        usual.statusCode == HttpStatus.OK
+        filtered.statusCode == HttpStatus.OK
+        !usual.body.data.isEmpty()
+
+        and: 'no declared build has data that contains the filter, so the page is empty'
+        filtered.body.totalElements == 0
+        filtered.body.data == []
     }
 }

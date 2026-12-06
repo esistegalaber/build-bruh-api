@@ -6,6 +6,14 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class StatsEndpointImplSpec extends BaseRestSpec {
+
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     def "Stats"() {
         given:
         String STATS_URL = "${baseUrl()}/stats"

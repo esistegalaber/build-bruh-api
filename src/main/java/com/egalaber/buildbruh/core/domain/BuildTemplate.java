@@ -1,22 +1,21 @@
 package com.egalaber.buildbruh.core.domain;
 
 import jakarta.persistence.Basic;
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "build_template")
@@ -26,6 +25,11 @@ public class BuildTemplate extends TeamOwned implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Optimistic lock: a write based on a stale read fails. Internal, not in the API models. */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @Basic(optional = false)
     @Column(name = "project")
@@ -39,9 +43,10 @@ public class BuildTemplate extends TeamOwned implements Serializable {
     @Column(name = "build_number")
     private Long buildNumber;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "build_template_labels", joinColumns = @JoinColumn(name = "build_template_id"))
-    private Map<String, String> labels = new TreeMap<>();
+    /** The data the selected build has to contain. Part of {@link #equals(Object)}: it is what the template selects by. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "data", nullable = false)
+    private Map<String, Object> data = new HashMap<>();
 
     @Override
     public boolean equals(Object o) {
@@ -51,11 +56,11 @@ public class BuildTemplate extends TeamOwned implements Serializable {
         return Objects.equals(getProject(), that.getProject())
                 && Objects.equals(getBranch(), that.getBranch())
                 && Objects.equals(getBuildNumber(), that.getBuildNumber())
-                && Objects.equals(getLabels(), that.getLabels());
+                && Objects.equals(getData(), that.getData());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getProject(), getBranch(), getBuildNumber(), getLabels());
+        return Objects.hash(getProject(), getBranch(), getBuildNumber(), getData());
     }
 }

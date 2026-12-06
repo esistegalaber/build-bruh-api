@@ -39,6 +39,8 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
+        <!-- The released build-bruh-dsl the specs run against; a bump is deliberate (Dependabot ignores it) -->
+        <build-bruh-dsl.version>0.1.0</build-bruh-dsl.version>
 
         <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
@@ -477,6 +479,42 @@
     </build>
 
     <profiles>
+        <!-- The specs' database state: build-bruh-dsl (a test dependency) and the GitHub Packages repository it comes
+             from, which needs a token even to read (server id github in ~/.m2/settings.xml locally, see the README;
+             setup-java and GITHUB_TOKEN in CI). The Dockerfile skips the specs and turns this profile off with -P!dsl,
+             so the image builds without credentials. -->
+        <profile>
+            <id>dsl</id>
+            <activation>
+                <!-- On unless disabled, also when another profile is switched on (activeByDefault would turn off then) -->
+                <property>
+                    <name>!dsl.off</name>
+                </property>
+            </activation>
+            <repositories>
+                <repository>
+                    <id>github</id>
+                    <url>https://maven.pkg.github.com/esistegalaber/build-bruh-dsl</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>false</enabled>
+                    </snapshots>
+                </repository>
+            </repositories>
+            <dependencies>
+                <!-- Declares the database state of each spec (BuildBruhState); from GitHub Packages, or from ~/.m2 after
+                     ./mvnw install in the build-bruh-dsl checkout at the same version -->
+                <dependency>
+                    <groupId>com.egalaber.buildbruh</groupId>
+                    <artifactId>build-bruh-dsl</artifactId>
+                    <version>${build-bruh-dsl.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+
         <!--
           Local dev only: after packaging, build a Docker image from the jar just built (local.Dockerfile), tagged
           ghcr.io/esistegalaber/build-bruh-api:local for the workspace's compose.local.yaml. Not used by CI or releases.

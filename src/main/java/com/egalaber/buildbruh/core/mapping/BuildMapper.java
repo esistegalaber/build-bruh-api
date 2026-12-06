@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.core.mapping;
 
 import com.egalaber.buildbruh.api.model.IBuild;
 import com.egalaber.buildbruh.core.domain.Build;
+import java.util.HashMap;
 
 public class BuildMapper {
     private BuildMapper() {}
@@ -12,6 +13,6 @@ public class BuildMapper {
                 build.getProject(),
                 build.getBranch(),
                 build.getBuildNumber(),
-                build.getLabels().stream().map(BuildLabelMapper::forApi).toList());
+                new HashMap<>(build.getData()));
     }
 }

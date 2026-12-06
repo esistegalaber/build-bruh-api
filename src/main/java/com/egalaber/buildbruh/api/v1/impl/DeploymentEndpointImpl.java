@@ -1,13 +1,12 @@
 package com.egalaber.buildbruh.api.v1.impl;
 
-import com.egalaber.buildbruh.api.model.IBuildLabel;
 import com.egalaber.buildbruh.api.model.IDeployment;
 import com.egalaber.buildbruh.api.model.IDeploymentSearch;
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult;
 import com.egalaber.buildbruh.api.v1.DeploymentsApi;
 import com.egalaber.buildbruh.core.service.DeploymentService;
 import jakarta.transaction.Transactional;
-import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -38,7 +37,7 @@ public class DeploymentEndpointImpl implements DeploymentsApi {
     }
 
     @Override
-    public IDeployment addLabelsToDeployedBuilds(Long deploymentId, List<IBuildLabel> labels) {
-        return deploymentService.addLabelsToBuilds(deploymentId, labels);
+    public IDeployment mergeDataToDeployedBuilds(Long deploymentId, Map<String, Object> data) {
+        return deploymentService.mergeDataToBuilds(deploymentId, data);
     }
 }

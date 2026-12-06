@@ -10,6 +10,13 @@ import org.springframework.http.ResponseEntity
 /** Without a GitHub client ID the API starts and works as before; only GitHub sign-in is unavailable (#68). */
 class GitHubNotConfiguredSpec extends BaseRestSpec {
 
+    @Override
+    Closure dbState() {
+        return credentials({
+            build('backend', 'main', 1)
+        })
+    }
+
     // TC7 (guard)
     def "Without a GitHub client ID /api/v1 works and the sign-in start URL answers 404"() {
         when:

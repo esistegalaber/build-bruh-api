@@ -25,6 +25,14 @@ class MembershipServiceKeepOnlySpec extends BaseBuildBruhSpec {
     @Autowired
     EntityManager entityManager
 
+    /** test-team has no members. */
+    @Override
+    Closure dbState() {
+        return {
+            team('test-team') { }
+        }
+    }
+
     def "keepOnly with no ids removes every membership of the provider's Teams, and none of another provider's"() {
         given:
         User user = users.signedIn('github', 100L, 'octocat', null, null)

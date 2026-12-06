@@ -11,6 +11,22 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildSetEndpointImplSpec extends BaseRestSpec {
+
+    /** The build set main takes backend 9 and frontend 1, both of the branch main. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..9).each { n ->
+                build('backend', 'main', n)
+            }
+            build('frontend', 'main', 1)
+            buildSet('main') {
+                template('backend', 'main', 9)
+                template('frontend', 'main', 1)
+            }
+        })
+    }
+
     def "Create new, update and delete it"() {
         given:
         String newEnvName = 'new-crazy-env'
@@ -33,8 +49,7 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
                 name: created.body.name,
                 buildTemplates: created.body.buildTemplates + aBuildTemplate(
                         project: 'frontend',
-                        branch: 'main',
-                        labels: ['integration-test': 'ok']
+                        branch: 'main'
                 )
         )
         ResponseEntity<IBuildSetTemplate> updated = restTemplate.postForEntity(SAVE_URL, toUpdate, IBuildSetTemplate)
@@ -101,8 +116,7 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
         String VERIFY_URL = "${baseUrl()}/build-sets/verify"
         IBuildTemplate artifact = aBuildTemplate(
                 project: 'backend',
-                branch: 'main',
-                labels: ['integration-test': 'ok']
+                branch: 'main'
         )
         when:
         ResponseEntity<IBuildSet> responseEntity = restTemplate.postForEntity(VERIFY_URL, [artifact], IBuildSet)
@@ -140,5 +154,24 @@ class BuildSetEndpointImplSpec extends BaseRestSpec {
 
         and:
         responseEntity.getBody().size() > 0
+    }
+
+    // TC6 (task data-contract), updated by task filter-builds-by-data: a template's data selects the build now
+    def "A build set whose templates have data that no build contains resolves to no builds"() {
+        given:
+        Map buildSet = [name: 'with-data', buildTemplates: [
+                [project: 'backend', branch: 'main', buildNumber: 7, data: [qa: 'passed']],
+                [project: 'frontend', branch: 'main', data: [git: [branch: 'main']]]]]
+
+        when:
+        ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/build-sets", buildSet, Map)
+        ResponseEntity<Map> resolved = restTemplate.getForEntity("${baseUrl()}/build-sets/of/with-data", Map)
+
+        then:
+        created.statusCode == HttpStatus.OK
+        resolved.statusCode == HttpStatus.OK
+
+        and: 'no build of the test data has data that contains the template data, also not the pinned one: no project has a build'
+        resolved.body.builds == [:]
     }
 }

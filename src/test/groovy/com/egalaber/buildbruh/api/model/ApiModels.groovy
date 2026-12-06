@@ -18,8 +18,6 @@ final class ApiModels {
 
     static IBuild aBuild(Map args = [:]) { create(IBuild, args) }
 
-    static IBuildLabel aBuildLabel(Map args = [:]) { create(IBuildLabel, args) }
-
     static IBuildNumber aBuildNumber(Map args = [:]) { create(IBuildNumber, args) }
 
     static IBuildTemplate aBuildTemplate(Map args = [:]) { create(IBuildTemplate, args) }
@@ -30,15 +28,9 @@ final class ApiModels {
 
     static IDeployment aDeployment(Map args = [:]) { create(IDeployment, args) }
 
-    static IDeploymentLabel aDeploymentLabel(Map args = [:]) { create(IDeploymentLabel, args) }
-
     static IDeploymentSearch aDeploymentSearch(Map args = [:]) { create(IDeploymentSearch, args) }
 
     static IServer aServer(Map args = [:]) { create(IServer, args) }
-
-    static ILabelDefinition aLabelDefinition(Map args = [:]) { create(ILabelDefinition, args) }
-
-    static ILabelSettings aLabelSettings(Map args = [:]) { create(ILabelSettings, args) }
 
     /** Calls the canonical constructor of {@code type}, taking each component from {@code args} by name. */
     static <T extends Record> T create(Class<T> type, Map args) {

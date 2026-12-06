@@ -33,17 +33,13 @@ abstract class BaseGitHubSignInSpec extends BaseRestSpec {
         MockGitHub.configure(registry)
     }
 
+    /** The sign-in specs work with the tables empty, and sign in with sessions, not with the test token. */
+    @Override
+    Closure dbState() {
+        return { }
+    }
+
     def setup() {
-        // testdata.sql holds the test token, Team and user of the REST specs: the sign-in specs work with the tables
-        // empty, and sign in with sessions, not with that token
-        // the core rows go first: they belong to the Teams
-        ['label_definition_value_style', 'label_definition_allowed_value', 'label_definition', 'setting', 'deployed_builds',
-         'deployment_label', 'deployment', 'server', 'build_template_labels', 'build_template', 'build_set_template',
-         'build_number', 'build_label', 'build', 'branch', 'project'].each { baseJdbc.update("delete from ${it}".toString()) }
-        baseJdbc.update('delete from token')
-        baseJdbc.update('delete from team_member')
-        baseJdbc.update('delete from team')
-        baseJdbc.update('delete from app_user')
         MockGitHub.reset()
         log = CapturedLog.attach()
     }

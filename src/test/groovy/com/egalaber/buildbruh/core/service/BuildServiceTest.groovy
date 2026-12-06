@@ -1,7 +1,6 @@
 package com.egalaber.buildbruh.core.service
 
 import static com.egalaber.buildbruh.api.model.ApiModels.aBuild
-import static com.egalaber.buildbruh.api.model.ApiModels.aBuildLabel
 import static com.egalaber.buildbruh.api.model.ApiModels.aBuildSearch
 import static com.egalaber.buildbruh.api.model.ApiModels.aBuildTemplate
 
@@ -23,19 +22,39 @@ class BuildServiceTest extends BaseBuildBruhSpec {
     @Autowired
     BuildService service
 
-    @Unroll("#message")
-    def "ById"() {
+    /** backend: builds 1-10 of main and next; frontend: builds 1-3 of main; the build set main takes backend 9 and frontend 1. */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..10).each { n ->
+                build('backend', 'main', n)
+                build('backend', 'next', n)
+            }
+            (1..3).each { n ->
+                build('frontend', 'main', n)
+            }
+            buildSet('main') {
+                template('backend', 'main', 9)
+                template('frontend', 'main', 1)
+            }
+            buildSet('feature-test-stage-1')
+        })
+    }
+
+    def "ById finds existing Build"() {
         when:
-        Optional<IBuild> build = service.byId(id)
+        Optional<IBuild> build = service.byId(written.build('test-team', 'backend', 'main', 1).id)
 
         then:
-        build.isPresent() == expected
+        build.isPresent()
+    }
 
-        where:
-        id  | expected | message
-        1L  | true     | 'ById finds existing Build'
-        -1L | false    | 'ById is empty for missing Build'
+    def "ById is empty for missing Build"() {
+        when:
+        Optional<IBuild> build = service.byId(-1L)
 
+        then:
+        !build.isPresent()
     }
 
     def "Create"() {
@@ -61,49 +80,6 @@ class BuildServiceTest extends BaseBuildBruhSpec {
     }
 
 
-    def "Create with labels"() {
-        given:
-        IBuild newBuild = aBuild(
-                project: 'backend',
-                branch: 'next',
-                buildNumber: 100,
-                labels: [aBuildLabel(key: 'some', value: 'value')]
-        )
-        when:
-        IBuild created = service.create(newBuild)
-
-        then:
-        created.id
-
-        and:
-        created.labels.size() == 1
-    }
-
-    def "AddLabels"() {
-        given:
-        Map<String, String> labels = [:]
-        labels.put('newKey', 'newValue')
-
-        when:
-        IBuild theBuild = service.addLabels(1L, labels)
-
-        then:
-        theBuild.labels.size() == 4
-
-    }
-
-    def "AddLabels with wrong build id"() {
-        given:
-        Map<String, String> labels = [:]
-        labels.put('newKey', 'newValue')
-
-        when:
-        service.addLabels(-1L, labels)
-
-        then:
-        thrown(DataNotFoundException)
-    }
-
     @Unroll("#message")
     def "Search"() {
         given:
@@ -113,8 +89,7 @@ class BuildServiceTest extends BaseBuildBruhSpec {
                 minBuildNumber: theMinBuildNumber,
                 maxBuildNumber: theMaxBuildNumber,
                 pageSize: 100,
-                page: 0,
-                labels: theLabelKey && theLabelValue ? [(theLabelKey): theLabelValue] : [:]
+                page: 0
         )
         when:
         Page<Build> result = service.search(buildSearch)
@@ -138,21 +113,18 @@ class BuildServiceTest extends BaseBuildBruhSpec {
 
 
         where:
-        theProject | theBranch | theLabelKey        | theLabelValue  | expected | theMinBuildNumber | theMaxBuildNumber | message
-        null       | null      | null               | null           | 90       | null              | null              | "Search(): finds all builds for empty search"
-        null       | null      | null               | null           | 9        | 1                 | 3                 | "Search(): finds all builds with build number = 2"
-        'backend'  | null      | null               | null           | 30       | null              | null              | "Search(): finds all builds of project 'backend'"
-        'backend'  | 'main'    | null               | null           | 10       | null              | null              | "Search(): finds all builds of project 'backend' of branch 'master"
-        'backend'  | 'main'    | 'integration-test' | 'ok'           | 5        | null              | null              | "Search(): finds all builds of projects with label technical_branch=feature/some-other-feature"
-        null       | null      | 'technical_branch' | 'noSuchBranch' | 0        | null              | null              | "Search(): is empty for empty label sub-search"
+        theProject | theBranch | expected | theMinBuildNumber | theMaxBuildNumber | message
+        null       | null      | 23       | null              | null              | "Search(): finds all builds for empty search"
+        null       | null      | 3        | 1                 | 3                 | "Search(): finds all builds with build number = 2"
+        'backend'  | null      | 20       | null              | null              | "Search(): finds all builds of project 'backend'"
+        'backend'  | 'main'    | 10       | null              | null              | "Search(): finds all builds of project 'backend' of branch 'master"
     }
 
     @Unroll("#message")
     def "Latest()"() {
         IBuildTemplate buildTemplate = aBuildTemplate(
                 project: theProject,
-                branch: theBranch,
-                labels: theLabelKey && theLabelValue ? [(theLabelKey): theLabelValue] : [:]
+                branch: theBranch
         )
         when:
         Optional<IBuild> latest = service.withBuildNumberOrLatest(buildTemplate)
@@ -166,11 +138,9 @@ class BuildServiceTest extends BaseBuildBruhSpec {
         }
 
         where:
-        theProject | theBranch        | theLabelKey        | theLabelValue | expectedBuildNumber | message
-        'backend'  | 'main'           | null               | null          | 10L                 | "withBuildNumberOrLatest(): finds latest build of branch master"
-        'backend'  | 'main'           | 'integration-test' | 'ok'          | 9L                  | "withBuildNumberOrLatest(): finds latest build for a specific label"
-        'backend'  | null             | 'doesnot'          | 'exist'       | null                | "withBuildNumberOrLatest(): is empty for missing labels"
-        'backend'  | 'deleted-branch' | null               | null          | null                | "withBuildNumberOrLatest(): is empty for missing project/branch combo"
+        theProject | theBranch        | expectedBuildNumber | message
+        'backend'  | 'main'           | 10L                 | "withBuildNumberOrLatest(): finds latest build of branch master"
+        'backend'  | 'deleted-branch' | null                | "withBuildNumberOrLatest(): is empty for missing project/branch combo"
     }
 
     @Unroll("#message")

@@ -2,7 +2,7 @@ package com.egalaber.buildbruh.core.mapping;
 
 import com.egalaber.buildbruh.api.model.IBuildTemplate;
 import com.egalaber.buildbruh.core.domain.BuildTemplate;
-import java.util.TreeMap;
+import java.util.HashMap;
 
 public class BuildTemplateMapper {
     private BuildTemplateMapper() {}
@@ -13,8 +13,7 @@ public class BuildTemplateMapper {
                 template.getProject(),
                 template.getBranch(),
                 template.getBuildNumber(),
-                new TreeMap<>(template.getLabels()) // a sorted copy, not the persistent collection
-                );
+                new HashMap<>(template.getData()));
     }
 
     public static BuildTemplate toDomain(IBuildTemplate template) {
@@ -22,7 +21,7 @@ public class BuildTemplateMapper {
         toReturn.setProject(template.project());
         toReturn.setBranch(template.branch());
         toReturn.setBuildNumber(template.buildNumber());
-        toReturn.getLabels().putAll(template.labels());
+        toReturn.setData(new HashMap<>(template.data()));
         return toReturn;
     }
 }

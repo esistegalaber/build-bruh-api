@@ -15,6 +15,10 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # build-bruh-dsl comes from GitHub Packages, which Dependabot can't read without a token. Its bumps are
+    # deliberate anyway: a change that needs a new DSL (a migration) bumps the DSL first, then the pom.
+    ignore:
+      - dependency-name: com.egalaber.buildbruh:build-bruh-dsl
     groups:
       maven-minor-and-patch:
         update-types:

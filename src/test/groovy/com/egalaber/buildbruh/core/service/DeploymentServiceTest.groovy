@@ -30,6 +30,36 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
     @Autowired
     JdbcTemplate jdbcTemplate
 
+    /**
+     * backend/main builds 1-3; the servers testserver (three deployments, the newest first), staging (one) and prod-1
+     * (none).
+     */
+    @Override
+    Closure dbState() {
+        return credentials({
+            (1..3).each { n ->
+                build('backend', 'main', n)
+            }
+            server 'testserver'
+            server 'staging'
+            server 'prod-1'
+            (1..3).each { days ->
+                deployment('testserver') {
+                    builds 'backend/main#' + days
+                    deployedAt Instant.now().minus(days, ChronoUnit.DAYS)
+                }
+            }
+            deployment('staging') {
+                builds 'backend/main#1'
+                deployedAt Instant.now().minus(5, ChronoUnit.DAYS)
+            }
+        })
+    }
+
+    private Long buildId(long number) {
+        written.build('test-team', 'backend', 'main', number).id
+    }
+
     def "deployedAt is stored in UTC, whatever the JVM's time zone"() {
         given: 'a JVM far from UTC'
         TimeZone original = TimeZone.getDefault()
@@ -37,7 +67,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS)
 
         when:
-        IDeployment created = deploymentService.create(aDeployment(serverName: 'prod-1', builds: [aBuild(id: 1)]))
+        IDeployment created = deploymentService.create(aDeployment(serverName: 'prod-1', builds: [aBuild(id: buildId(1))]))
         entityManager.flush()
         // The column is a timestamptz, which the driver would hand over in the JVM's zone: ask for the UTC wall-clock time
         LocalDateTime column = jdbcTemplate.queryForObject(
@@ -58,7 +88,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         String serverName = "prod-1"
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: 1), aBuild(id: 2), aBuild(id: 3)]
+                builds: [aBuild(id: buildId(1)), aBuild(id: buildId(2)), aBuild(id: buildId(3))]
         )
         when:
         IDeployment created = deploymentService.create(newDeployment)
@@ -76,7 +106,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         String serverName = "new-prod-3"
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: 1), aBuild(id: 2), aBuild(id: 3)]
+                builds: [aBuild(id: buildId(1)), aBuild(id: buildId(2)), aBuild(id: buildId(3))]
         )
         when:
         IDeployment created = deploymentService.create(newDeployment)
@@ -104,7 +134,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
 
         where:
         serverName     | extecedResultSize | message
-        null           | 10                | 'Empty search working'
+        null           | 4                 | 'Empty search working'
         'staging'      | 1                 | 'Search by serverName'
         'noSuchServer' | 0                 | 'Search by non-existing serverName'
     }
@@ -117,7 +147,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         IDeployment deployment = deploymentService.current(serverName)
 
         then: 'the right one should be found'
-        deployment.id == 1
+        deployment.id == written.deployments('test-team', 'testserver')[0].id
     }
 
     def "Current not finding data"() {
