@@ -5,7 +5,7 @@
 # Tests are skipped, and not even compiled (-Dmaven.test.skip=true): CI's build job runs them, and here they would need
 # Docker-in-Docker for Testcontainers. -P!dsl drops the specs' build-bruh-dsl dependency, which GitHub Packages serves
 # only with a token, so the image builds without credentials.
-FROM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS build
+FROM eclipse-temurin:25-jdk@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec AS build
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
