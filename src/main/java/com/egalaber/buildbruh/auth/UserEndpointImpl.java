@@ -36,6 +36,15 @@ class UserEndpointImpl implements UserApi {
                 .orElseThrow(() -> new NotSignedInException("The signed-in user is not stored any more"));
     }
 
+    /**
+     * Never reached: the generated {@link UserApi} demands it, but Spring Security's logout (see {@link SecurityConfig})
+     * answers {@code POST /api/auth/logout} first, in the filter chain.
+     */
+    @Override
+    public void signOut() {
+        throw new UnsupportedOperationException("POST /api/auth/logout is answered by the security filter chain");
+    }
+
     /** The organisations read at sign-in, kept in the session's principal; none if the principal holds none. */
     private static List<Map<String, String>> organisations(OAuth2AuthenticationToken token) {
         List<Map<String, String>> organisations = new ArrayList<>();

@@ -65,6 +65,7 @@ class ContractSpec extends BaseRestSpec {
         expect: 'the UI-only user contract is implemented, but is not part of the public one'
         inUserContract == [
                 'GET /api/auth/user',
+                'POST /api/auth/logout',
                 'POST /api/auth/token',
                 'GET /api/auth/token',
                 'DELETE /api/auth/token/{id}'

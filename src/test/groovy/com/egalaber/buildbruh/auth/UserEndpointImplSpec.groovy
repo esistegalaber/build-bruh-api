@@ -72,4 +72,12 @@ class UserEndpointImplSpec extends Specification {
         thrown(NotSignedInException)
         0 * users._
     }
+
+    def "signOut is never reached: Spring Security's logout answers POST /api/auth/logout first"() {
+        when:
+        endpoint.signOut()
+
+        then:
+        thrown(UnsupportedOperationException)
+    }
 }

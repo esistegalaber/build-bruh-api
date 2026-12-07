@@ -8,6 +8,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,6 +23,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
@@ -30,8 +32,10 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 /**
  * Sign in with GitHub (#68), and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
  * session with {@code X-Build-Bruh-Team} ({@link TeamCredentialFilter}). {@code /api/auth/user} and
- * {@code /api/auth/token} (with what is below it) require sign-in; every other request is permitted. The rest of what
- * Spring Security does here is run the OAuth2 login flow, and only when a GitHub client registration is configured.
+ * {@code /api/auth/token} (with what is below it) require sign-in; every other request is permitted. {@code POST
+ * /api/auth/logout} ends the session with an empty {@code 204}, signed in or not; it replaces Spring Security's default
+ * {@code /logout}. The rest of what Spring Security does here is run the OAuth2 login flow, and only when a GitHub
+ * client registration is configured.
  */
 @Configuration
 @EnableWebSecurity
@@ -43,6 +47,7 @@ public class SecurityConfig {
     static final String TOKEN_PATHS = "/api/auth/token/**";
     static final String API_PATHS = "/api/v1/**";
     static final String CALLBACK_URI = "/api/auth/login/oauth2/code/*";
+    static final String LOGOUT_PATH = "/api/auth/logout";
 
     /** Spring's default callback address, which doesn't fit our paths under /api/auth. */
     private static final String SPRING_DEFAULT_REDIRECT_URI = "{baseUrl}/{action}/oauth2/code/{registrationId}";
@@ -58,7 +63,8 @@ public class SecurityConfig {
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl,
-            @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri) {
+            @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri,
+            @Value("${server.servlet.session.cookie.name:JSESSIONID}") String sessionCookieName) {
         // The paths that need a session are the signed-in user and the tokens (user contract); they answer 401, never
         // a redirect to sign in, with or without GitHub configured. /api/v1 needs a Team: the filter resolves the
         // credential into the Team's authentication, and answers 401 with an IExceptionInfo itself when there is none,
@@ -88,6 +94,14 @@ public class SecurityConfig {
         // script can send them only after a CORS preflight, which the API doesn't allow. The OAuth2 flow itself is
         // protected by its state parameter.
         http.csrf(AbstractHttpConfigurer::disable);
+        // Signing out is POST only: with CSRF off, a GET would let a cross-site <img> sign people out, and the
+        // SameSite=Lax cookie stays off cross-site POSTs. It answers 204 with no redirect (the UI decides where to go),
+        // also without a session. Setting a logout matcher replaces Spring Security's default /logout.
+        http.logout(logout -> logout.logoutRequestMatcher(
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH))
+                .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))
+                .invalidateHttpSession(true)
+                .deleteCookies(sessionCookieName));
 
         ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());
         if (github != null) {
