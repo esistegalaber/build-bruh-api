@@ -127,7 +127,7 @@ class GitHubSignInStoresUserSpec extends BaseGitHubSignInSpec {
     // TC6
     def "A sign-in whose user can't be stored fails like any failed sign-in, without a row or secrets"() {
         given:
-        ReadOnlyDatabase.on(dataSource)
+        UnwritableUsers.on(dataSource)
         Started started = startSignIn()
 
         when:
@@ -149,7 +149,7 @@ class GitHubSignInStoresUserSpec extends BaseGitHubSignInSpec {
         storedUsers().isEmpty()
 
         cleanup:
-        ReadOnlyDatabase.off(dataSource)
+        UnwritableUsers.off(dataSource)
     }
 
     private HttpResponse<String> signIn() {
