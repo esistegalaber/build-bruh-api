@@ -5,7 +5,7 @@
 # This workflow will build a Java project with Maven and cache/restore any dependencies to improve the workflow execution time
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-maven
 
-name: Build 'n Sonar
+name: Build
 
 on:
   push:
@@ -29,8 +29,8 @@ concurrency:
 
 jobs:
   # The specs and the build on PostgreSQL 18 (#74): the Testcontainers database, its image named by the pom property
-  # test.postgresql.image. A failure fails the run and the image isn't published. Sonar (only while the repo is
-  # public, #78) and the API docs come from this job too. Pushes to main and PRs run only this job.
+  # test.postgresql.image. A failure fails the run and the image isn't published. The API docs come from this job
+  # too. Pushes to main and PRs run this job and the security job.
   build:
     runs-on: ubuntu-latest
     # build-bruh-dsl (a test dependency) comes from GitHub Packages, which needs a token even to read. Maven packages
@@ -50,21 +50,10 @@ jobs:
           # Writes ~/.m2/settings.xml with the server id github (the pom's repository), whose password is $DSL_PACKAGES_TOKEN
           server-id: github
           server-password: DSL_PACKAGES_TOKEN
-      # Without Sonar: Dependabot runs get no Actions secrets (SONAR_TOKEN would be empty), release tags
-      # would show up in Sonar as a branch each, and SonarCloud's free plan covers public repos only, so a
-      # private repo skips it (#78)
-      - name: Build (Dependabot, release tags and private repo, without Sonar)
-        if: github.actor == 'dependabot[bot]' || startsWith(github.ref, 'refs/tags/v') || github.event.repository.private
+      - name: Build
         env:
           DSL_PACKAGES_TOKEN: ${{ secrets.DSL_PACKAGES_TOKEN }}  # Resolves build-bruh-dsl from GitHub Packages
         run: ./mvnw -B verify
-      - name: Build and SonarLyze
-        if: github.actor != 'dependabot[bot]' && !startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
-        env:
-          DSL_PACKAGES_TOKEN: ${{ secrets.DSL_PACKAGES_TOKEN }}  # Resolves build-bruh-dsl from GitHub Packages
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Gets PR information for Sonar
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
       # Node is preinstalled on ubuntu-latest; the script pins the Redocly CLI version
       - name: Render API docs with Redocly
         run: ./redoc-docs.sh
@@ -73,6 +62,77 @@ jobs:
         with:
           name: api-docs
           path: target/openapi/
+
+  # Code, dependencies and history checked for security problems, on every trigger. Each step runs even when an
+  # earlier one failed, so a run shows every finding. A suppression goes only into the tool's ignore file
+  # (.semgrepignore, .gitleaksignore, .trivyignore), each entry with a comment that says why. Needs no secrets,
+  # so Dependabot runs get it too.
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The whole history: gitleaks scans a range of commits
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Semgrep CE with the free registry rules for Java and the defaults, on the production code only. Fails on
+      # any ERROR (high severity) finding. Pinned by digest; Dependabot doesn't update this, so bump it by hand.
+      - name: Scan the code with Semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 \
+            semgrep scan --metrics=off --config p/default --config p/java --error --severity ERROR src/main
+      # The range the run covers: a push's before..after, origin/main on a new branch or when before is all zeros (or
+      # unknown), a PR's base..head. Tag and hand-started runs scan the checkout. Any secret fails the run.
+      # The binary is pinned by version and checksum; Dependabot doesn't update this, so bump both by hand.
+      - name: Scan for secrets with gitleaks
+        if: ${{ !cancelled() }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          version=8.30.1
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          if [ "$EVENT_NAME" = pull_request ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT_NAME" = push ] && [[ "$REF" == refs/heads/* ]]; then
+            if [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              range="origin/main..$AFTER"
+            else
+              range="$BEFORE..$AFTER"
+            fi
+          else
+            range=""
+          fi
+          if [ -n "$range" ]; then
+            echo "Scanning the commits $range"
+            "$RUNNER_TEMP/gitleaks" git --no-banner --redact --verbose --log-opts="$range" .
+          else
+            echo "Scanning the checkout"
+            "$RUNNER_TEMP/gitleaks" dir --no-banner --redact --verbose .
+          fi
+      # The Maven dependencies (pom.xml). Fails on a HIGH or CRITICAL finding that has a fix. The image scan in the
+      # image job covers the base image's OS packages.
+      - name: Scan the dependencies with Trivy
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          # The same version as the image scan; Dependabot doesn't update this, so bump both by hand
+          version: v0.76.2
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
   # Builds and scans the Docker image (#23) once, after the build job, and saves it as a workflow artifact:
   # the smoke job tests, and publish pushes, exactly this image (#28). Only on a release tag (X.Y.Z, X.Y and

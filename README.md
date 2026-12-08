@@ -1,19 +1,6 @@
 # Build Bruh
 
-[![Build 'n Sonar](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml)
-
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=coverage)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=bugs)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Build](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml)
 
 Build Bruh is a small REST service that keeps track of **what your CI has built and where it has been deployed**.
 
@@ -117,6 +104,20 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs a
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
 ```
+
+## Security checks
+
+Every push and PR runs three checks in CI (the `security` job in `build.yml`), next to the build:
+
+| Check | What | Fails the run on |
+|---|---|---|
+| Semgrep CE | the code in `src/main` (free rules `p/default` and `p/java`) | a finding of severity ERROR |
+| gitleaks | the commits of the run: a push's `before..after`, a PR's base to head, `origin/main` on a new branch; the checkout on tag and hand-started runs | any secret |
+| Trivy `fs` | the Maven dependencies in `pom.xml` | a HIGH or CRITICAL finding that has a fix |
+
+The image job's Trivy scan (release tags and hand-started runs on `main`) covers the base image's OS packages. Dependabot proposes updates for GitHub Actions, Maven dependencies and the Docker base images.
+
+A false positive is suppressed only through the tool's ignore file in the repo root (`.semgrepignore`, `.gitleaksignore`, `.trivyignore`), and every entry carries a comment that says why. Run a check locally with its Docker image, for example `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo`.
 
 ## Specs and their database state
 

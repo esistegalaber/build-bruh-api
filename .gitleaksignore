@@ -1,0 +1,8 @@
+# Suppressions for gitleaks: one fingerprint per entry, each with a comment that says why.
+
+# TeamCredentialSpec: 'bruh_unknownsecret...' is a made-up token the specs send to prove that a refusal never echoes
+# the secret. It was never valid (the first entry for a checkout scan, the second for the history).
+src/test/groovy/com/egalaber/buildbruh/auth/TeamCredentialSpec.groovy:generic-api-key:69
+src/test/groovy/com/egalaber/buildbruh/auth/TeamCredentialSpec.groovy:generic-api-key:109
+5e9e6392d02b8fb3240ed3006be5ed5da6fe3a72:src/test/groovy/com/egalaber/buildbruh/auth/TeamCredentialSpec.groovy:generic-api-key:69
+5e9e6392d02b8fb3240ed3006be5ed5da6fe3a72:src/test/groovy/com/egalaber/buildbruh/auth/TeamCredentialSpec.groovy:generic-api-key:109
