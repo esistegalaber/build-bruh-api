@@ -30,7 +30,8 @@ concurrency:
 jobs:
   # The specs and the build on PostgreSQL 18 (#74): the Testcontainers database, its image named by the pom property
   # test.postgresql.image. A failure fails the run and the image isn't published. The API docs come from this job
-  # too. Pushes to main and PRs run this job and the security job.
+  # too, and so does the dependency scan (Trivy), which runs last, after a successful build. Pushes to main and PRs
+  # run this job and the security job.
   build:
     runs-on: ubuntu-latest
     # build-bruh-dsl (a test dependency) comes from GitHub Packages, which needs a token even to read. Maven packages
@@ -62,11 +63,27 @@ jobs:
         with:
           name: api-docs
           path: target/openapi/
+      # The Maven dependencies (pom.xml), scanned after a successful build so that Trivy reads the parents, BOMs and
+      # dependencies from ~/.m2, which the build filled, and doesn't ask Maven Central (it answered 429). Fails on a
+      # HIGH or CRITICAL finding that has a fix. target/ is skipped. The image scan in the image job covers the base
+      # image's OS packages.
+      - name: Scan the dependencies with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          skip-dirs: target
+          # The same version as the image scan; Dependabot doesn't update this, so bump both by hand
+          version: v0.76.2
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
-  # Code, dependencies and history checked for security problems, on every trigger. Each step runs even when an
-  # earlier one failed, so a run shows every finding. A suppression goes only into the tool's ignore file
-  # (.semgrepignore, .gitleaksignore, .trivyignore), each entry with a comment that says why. Needs no secrets,
-  # so Dependabot runs get it too.
+  # Code and history checked for security problems, on every trigger (the dependencies are scanned in the build job).
+  # Each step runs even when an earlier one failed, so a run shows every finding. A suppression goes only into the
+  # tool's ignore file (.semgrepignore, .gitleaksignore, .trivyignore), each entry with a comment that says why.
+  # Needs no secrets, so Dependabot runs get it too.
   security:
     runs-on: ubuntu-latest
     permissions:
@@ -119,20 +136,6 @@ jobs:
             echo "Scanning the checkout"
             "$RUNNER_TEMP/gitleaks" dir --no-banner --redact --verbose .
           fi
-      # The Maven dependencies (pom.xml). Fails on a HIGH or CRITICAL finding that has a fix. The image scan in the
-      # image job covers the base image's OS packages.
-      - name: Scan the dependencies with Trivy
-        if: ${{ !cancelled() }}
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln
-          # The same version as the image scan; Dependabot doesn't update this, so bump both by hand
-          version: v0.76.2
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
 
   # Builds and scans the Docker image (#23) once, after the build job, and saves it as a workflow artifact:
   # the smoke job tests, and publish pushes, exactly this image (#28). Only on a release tag (X.Y.Z, X.Y and

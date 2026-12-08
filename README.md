@@ -107,7 +107,7 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs a
 
 ## Security checks
 
-Every push and PR runs three checks in CI (the `security` job in `build.yml`), next to the build:
+Every push and PR runs three checks in CI. Semgrep and gitleaks run in the `security` job of `build.yml`; Trivy `fs` runs in the `build` job, after a successful `./mvnw -B verify`, so it resolves the pom's parents, BOMs and dependencies from the local Maven repository (`~/.m2`) that the build filled and doesn't ask Maven Central (which rate-limits with a 429):
 
 | Check | What | Fails the run on |
 |---|---|---|
