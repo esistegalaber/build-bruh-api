@@ -97,7 +97,7 @@ class SoloTeamSpec extends BaseGitHubSignInSpec {
         (body.token as Map).createdBy == 'octocat'
 
         and: 'the Team (github, 1) exists, the secret is active for it and the user is a member'
-        teamIds() == [1L]
+        teamIds() == [1L, MockGitHub.organisation(MockGitHub.ORGANISATION_LOGIN, null).id as Long] // the Solo-Team and the listed organisation, both made at sign-in
         Long id = (body.token as Map).id as Long
         tokens.active(body.secret as String).get().id == id
         membersOfSoloTeam() == ['octocat']

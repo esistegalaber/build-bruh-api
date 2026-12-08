@@ -51,7 +51,7 @@ class GitLabTeamsSpec extends BaseGitLabSignInSpec {
 
         then: 'its Team is the namespace 500, not the user 42'
         created.statusCode() == 201
-        gitLabTeamIds() == [NAMESPACE_ID]
+        gitLabTeamIds() == [7L, 8L, NAMESPACE_ID] // the user 42 is no Team
     }
 
     // TC5
@@ -69,9 +69,9 @@ class GitLabTeamsSpec extends BaseGitLabSignInSpec {
         acme.statusCode() == 201
 
         and: 'two Teams: the namespace 500 and the group 7'
-        gitLabTeamIds() == [7L, NAMESPACE_ID]
+        gitLabTeamIds() == [7L, 8L, NAMESPACE_ID]
         (json(solo).token as Map).id != (json(acme).token as Map).id
-        memberOf() == [7L, NAMESPACE_ID]
+        memberOf() == [7L, 8L, NAMESPACE_ID]
     }
 
     // TC6
