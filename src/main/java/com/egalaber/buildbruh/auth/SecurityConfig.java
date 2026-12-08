@@ -4,6 +4,8 @@ import com.egalaber.buildbruh.auth.api.UserApi;
 import com.egalaber.buildbruh.auth.service.MembershipService;
 import com.egalaber.buildbruh.auth.service.TokenService;
 import com.egalaber.buildbruh.auth.service.UserService;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -30,18 +32,17 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
- * Sign in with GitHub (#68), and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
+ * Sign in with GitHub (#68) and GitLab.com, and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
  * session with {@code X-Build-Bruh-Team} ({@link TeamCredentialFilter}). {@code /api/auth/user} and
  * {@code /api/auth/token} (with what is below it) require sign-in; every other request is permitted. {@code POST
  * /api/auth/logout} ends the session with an empty {@code 204}, signed in or not; it replaces Spring Security's default
- * {@code /logout}. The rest of what Spring Security does here is run the OAuth2 login flow, and only when a GitHub
- * client registration is configured.
+ * {@code /logout}. The rest of what Spring Security does here is run the OAuth2 login flow, and only for the providers whose
+ * client registration is configured (GitHub, GitLab).
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    static final String REGISTRATION_ID = "github";
     static final String AUTHORIZATION_BASE_URI = "/api/auth/oauth2/authorization";
     static final String SIGNED_IN_USER_PATH = UserApi.PATH_GET_SIGNED_IN_USER;
     static final String TOKEN_PATHS = "/api/auth/token/**";
@@ -64,6 +65,7 @@ public class SecurityConfig {
             @Value("${buildbruh.auth.success-url}") String successUrl,
             @Value("${buildbruh.auth.failure-url}") String failureUrl,
             @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri,
+            @Value("${buildbruh.auth.gitlab.groups-uri}") String groupsUri,
             @Value("${server.servlet.session.cookie.name:JSESSIONID}") String sessionCookieName) {
         // The paths that need a session are the signed-in user and the tokens (user contract); they answer 401, never
         // a redirect to sign in, with or without GitHub configured. /api/v1 needs a Team: the filter resolves the
@@ -103,14 +105,27 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies(sessionCookieName));
 
-        ClientRegistration github = gitHubRegistration(clientRegistrations.getIfAvailable());
+        // Every provider with a configured registration signs in; without any there is no OAuth2 login at all
+        ClientRegistrationRepository repository = clientRegistrations.getIfAvailable();
+        List<ClientRegistration> registrations = new ArrayList<>();
+        List<SignInProvider> providers = new ArrayList<>();
+        ClientRegistration github = gitHubRegistration(repository);
         if (github != null) {
+            registrations.add(github);
+            providers.add(new GitHubSignInProvider(organisationsUri));
+        }
+        ClientRegistration gitlab = gitLabRegistration(repository);
+        if (gitlab != null) {
+            registrations.add(gitlab);
+            providers.add(new GitLabSignInProvider(groupsUri));
+        }
+        if (!registrations.isEmpty()) {
             http.oauth2Login(
-                    login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(github))
+                    login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(registrations))
                             .authorizationEndpoint(endpoint -> endpoint.baseUri(AUTHORIZATION_BASE_URI))
                             .loginProcessingUrl(CALLBACK_URI)
-                            .userInfoEndpoint(endpoint -> endpoint.userService(
-                                    new StoringOAuth2UserService(users, memberships, organisationsUri)))
+                            .userInfoEndpoint(endpoint ->
+                                    endpoint.userService(new StoringOAuth2UserService(users, memberships, providers)))
                             .successHandler(new SignInSuccessHandler(successUrl))
                             .failureHandler(new SignInFailureHandler(failureUrl)));
         }
@@ -144,7 +159,16 @@ public class SecurityConfig {
 
     /** The GitHub registration, with the callback address on our paths unless the operator set one; null if none. */
     static ClientRegistration gitHubRegistration(ClientRegistrationRepository repository) {
-        ClientRegistration registration = repository == null ? null : repository.findByRegistrationId(REGISTRATION_ID);
+        return registration(repository, GitHubSignInProvider.REGISTRATION_ID);
+    }
+
+    /** The GitLab registration, likewise. */
+    static ClientRegistration gitLabRegistration(ClientRegistrationRepository repository) {
+        return registration(repository, GitLabSignInProvider.REGISTRATION_ID);
+    }
+
+    private static ClientRegistration registration(ClientRegistrationRepository repository, String registrationId) {
+        ClientRegistration registration = repository == null ? null : repository.findByRegistrationId(registrationId);
         if (registration == null || !SPRING_DEFAULT_REDIRECT_URI.equals(registration.getRedirectUri())) {
             return registration;
         }

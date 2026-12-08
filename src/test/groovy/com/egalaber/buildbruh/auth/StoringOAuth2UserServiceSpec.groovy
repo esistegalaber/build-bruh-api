@@ -23,7 +23,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
     OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
     /** GitHub's organisations address, where nothing answers: these specs are about storing the user. */
     static final String NO_ORGANISATIONS_ADDRESS = 'http://localhost:1/user/orgs'
-    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users, memberships, NO_ORGANISATIONS_ADDRESS)
+    StoringOAuth2UserService service = new StoringOAuth2UserService(delegate, users, memberships, [new GitHubSignInProvider(NO_ORGANISATIONS_ADDRESS)])
 
     private static OAuth2UserRequest request() {
         def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
@@ -105,7 +105,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
         delegate.loadUser(_) >> githubUser([id: 1, login: 'ada'])
         users.signedIn(*_) >> new User(id: 1L, provider: 'github', providerUserId: 1L, login: 'ada')
         StoringOAuth2UserService withOrganisations = new StoringOAuth2UserService(
-                delegate, users, memberships, MockGitHub.url('/user/orgs'))
+                delegate, users, memberships, [new GitHubSignInProvider(MockGitHub.url('/user/orgs'))])
 
         when:
         OAuth2User loaded = withOrganisations.loadUser(request())

@@ -14,7 +14,10 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 
-/** A group of people, one per GitHub organisation, identified by the provider and the organisation's id there. */
+/**
+ * A group of people, one per GitHub organisation or GitLab group, identified by the provider and the organisation's or
+ * group's id there.
+ */
 @Entity
 @Table(
         name = "team",

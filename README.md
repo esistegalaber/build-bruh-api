@@ -328,6 +328,52 @@ OAuth app access stay hidden until an owner approves the app.
 The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
 lost on restart and not shared between API replicas: after a restart, users sign in again.
 
+## Sign in with GitLab.com
+
+The same sign-in works with GitLab.com: a browser that opens `/api/auth/oauth2/authorization/gitlab` is sent to
+GitLab and back, and `GET /api/auth/user` answers `provider: "gitlab"` with the GitLab username as login. The
+user's Solo-Team is their personal namespace, and their other Teams are the top-level groups they are a member of
+(any access level, at most 30, read once at sign-in; one request, `GET /api/v4/groups`). A group's login is its
+path. GitLab user ids and group ids are separate id spaces, so the Solo-Team takes the id of the user's namespace
+(`GET /api/v4/namespaces/<username>`), which shares the groups' id space. Only GitLab.com is supported: the API
+reads the namespace on the same host as the groups address.
+
+Sign-in is on only when a GitLab client ID is set. Without it the API starts, GitHub sign-in is unaffected, and
+`/api/auth/oauth2/authorization/gitlab` answers `404`. GitHub and GitLab can both be on.
+
+**Register your own GitLab application** (GitLab: User settings, Applications, Add new application) as a
+confidential application with the scope **`read_api`** (reading the groups needs it; `read_user` doesn't list
+them), and set its **Redirect URI** to the address your browser sees, plus the callback path
+`/api/auth/login/oauth2/code/gitlab` (the same table as for GitHub, with `gitlab` at the end).
+
+GitLab is no built-in provider of Spring Boot, so the registration needs the grant type and the scope as well as
+the client:
+
+| Environment variable | Meaning | Default |
+|---|---|---|
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_CLIENT_ID` | The application's ID. Setting it turns GitLab sign-in on | unset: sign-in off |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_CLIENT_SECRET` | The application's secret | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_AUTHORIZATION_GRANT_TYPE` | Set it to `authorization_code` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_SCOPE` | Set it to `read_api` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_REDIRECT_URI` | The Redirect URI registered at GitLab, e.g. `https://bruh.example.com/api/auth/login/oauth2/code/gitlab` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GITLAB_AUTHORIZATION_URI`, `..._TOKEN_URI`, `..._USER_INFO_URI` | GitLab's addresses, to point the API at a mock identity provider | GitLab.com's |
+| `BUILDBRUH_AUTH_GITLAB_GROUPS_URI` | GitLab's address for the user's groups, likewise (the namespace is asked on the same host) | `https://gitlab.com/api/v4/groups` |
+
+```shell
+docker run -d -p 8080:8080 ... \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_CLIENT_ID=<application id> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_CLIENT_SECRET=<secret> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_AUTHORIZATION_GRANT_TYPE=authorization_code \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_SCOPE=read_api \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITLAB_REDIRECT_URI=https://bruh.example.com/api/auth/login/oauth2/code/gitlab \
+  ghcr.io/esistegalaber/build-bruh-api:latest
+```
+
+If GitLab's groups answer can't be read, the sign-in still succeeds with the Solo-Team only, no membership is
+removed, and the API logs a warning (`GitLab groups not read: <HTTP status or exception class>`). If the namespace
+can't be read, the sign-in fails and the browser goes to the failure address. A group the user left is dropped at
+their next sign-in.
+
 ## Releases
 
 Create a GitHub release with a new tag `vX.Y.Z` on a commit of `main`. CI builds, tests and checks that commit and
