@@ -29,7 +29,8 @@ import org.springframework.transaction.TransactionException;
  * organisations (login, avatar URL and the provider's id of the provider's first page, at most 30; one without a
  * numeric id is left out), read once here. If that call fails, only the Solo-Team is listed and the sign-in goes on. If
  * it succeeds, the user's memberships of that provider's Teams that neither the list nor the Solo-Team holds are
- * removed; if it fails, none is. A Solo-Team that can't be told fails the sign-in (see {@link SignInProvider}).
+ * removed; if it fails, none is. The user is joined to every listed entry (see {@link MembershipService#join}), so the
+ * session's Teams exist before its first request. A Solo-Team that can't be told fails the sign-in (see {@link SignInProvider}).
  */
 class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
@@ -74,6 +75,7 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
         List<Map<String, Object>> entries = new ArrayList<>();
         entries.add(soloTeam);
         entries.addAll(organisations.entries());
+        join(stored, registrationId, entries);
         if (organisations.read()) {
             keepOnly(stored, registrationId, entries);
         }
@@ -87,6 +89,25 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
                 .getUserInfoEndpoint()
                 .getUserNameAttributeName();
         return key == null ? "id" : key;
+    }
+
+    /**
+     * Records the Team and the user's membership of every entry, the Solo-Team first, so that a session's first
+     * requests find them. A database error fails the sign-in.
+     */
+    private void join(User stored, String provider, List<Map<String, Object>> entries) {
+        try {
+            for (Map<String, Object> entry : entries) {
+                memberships.join(
+                        stored,
+                        provider,
+                        (Long) entry.get("id"),
+                        (String) entry.get("login"),
+                        SignInProvider.text(entry.get("avatarUrl")));
+            }
+        } catch (DataAccessException | TransactionException e) {
+            throw notStored(e);
+        }
     }
 
     /** Removes the user's memberships of organisations the provider didn't list, the Solo-Team apart. A database error fails the sign-in. */

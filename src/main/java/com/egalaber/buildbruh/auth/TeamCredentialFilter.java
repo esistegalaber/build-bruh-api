@@ -33,7 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>With an {@code Authorization} header, it alone decides: a Bearer token that is active means its Team, anything
  *       else is refused, whatever the session and {@code X-Build-Bruh-Team} say.
  *   <li>Without one, a session needs {@code X-Build-Bruh-Team} naming (ignoring case) one of its organisations; the
- *       user then becomes a member of that organisation's Team, which is created if missing.
+ *       user then becomes a member of that organisation's Team, which is created if missing. Sign-in normally did
+ *       both already ({@link StoringOAuth2UserService}), so this is the fallback for a session from before that.
  * </ul>
  *
  * A refusal answers {@code 401} with an {@link IExceptionInfo} (key {@code unauthorized}) and logs one DEBUG line with
