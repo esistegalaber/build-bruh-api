@@ -7,6 +7,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new release waits a week before it is proposed (zizmor's dependabot-cooldown)
+    cooldown:
+      default-days: 7
 
   # Maven dependencies and plugins in pom.xml (versions set directly or via <properties>).
   # Monthly, with minor and patch updates grouped into one PR; major updates come one PR each.
@@ -14,6 +17,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # A new release waits a week before it is proposed (zizmor's dependabot-cooldown)
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     # build-bruh-dsl comes from GitHub Packages, which Dependabot can't read without a token. Its bumps are
     # deliberate anyway: a change that needs a new DSL (a migration) bumps the DSL first, then the pom.
@@ -26,11 +32,14 @@ updates:
           - patch
 
   # The base images in the Dockerfile, pinned by digest: Dependabot updates the tag and the digest.
-  # The docker job in build.yml builds, scans and smoke-tests every such PR.
+  # A bump is built and scanned at the next release run (release.yml), not in its PR.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    # A new release waits a week before it is proposed (zizmor's dependabot-cooldown)
+    cooldown:
+      default-days: 7
     groups:
       docker-minor-and-patch:
         update-types:

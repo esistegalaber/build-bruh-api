@@ -1,6 +1,6 @@
 # Build Bruh
 
-[![Build](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/build.yml)
+[![Check](https://github.com/esistegalaber/build-bruh-api/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/check.yml)
 
 Build Bruh is a small REST service that keeps track of **what your CI has built and where it has been deployed**.
 
@@ -105,9 +105,34 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs a
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
 ```
 
+## CI
+
+CI is built from the shared stages of [build-bruh-workflows](https://github.com/esistegalaber/build-bruh-workflows) (its README lists each stage and its inputs), plus the API docs, the one step only this repo needs. Every stage only calls this repo's own commands, so each build, test and check also runs locally without that repo. The stages are pinned to a release by its full commit SHA (`# vX.Y.Z` names the version); Dependabot's `github-actions` updates bump the pin. If it can't read the private repo, bump it by hand as that README's "Moving to a new version" says. Tool versions (Trivy, gitleaks, Semgrep, actionlint, zizmor, diff-cover) are set only there.
+
+| Workflow | Runs on | What |
+|---|---|---|
+| `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate, the API docs (`./redoc-docs.sh`, artifact `api-docs`); `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
+| `release.yml` | `vX.Y.Z` tags, hand-started runs on `main` | `check.yml`, then the Image stage with `publish: true`, which packs the jar that run tested (see [Run as Docker service](#run-as-docker-service)) |
+| `ghcr-cleanup.yml` | weekly, by hand | the Image cleanup stage |
+
+A new push to a PR cancels its running `check.yml`. The checks are the same as before, except that there is no image smoke test in CI. Only `release.yml` holds `packages: write`.
+
+## Coverage gate
+
+`./mvnw verify` writes the JaCoCo report to `target/site/jacoco/` (`jacoco.xml` and HTML). On every push and PR, the `build` job then runs the Coverage gate stage, [diff-cover](https://github.com/Bachmann1234/diff_cover) on it, and fails when **less than 80% of the changed lines** in `src/main/java` are covered. Only lines JaCoCo measures count: specs, resources, YAML, the pom and generated sources don't, and a change without such lines passes. The changed lines are those of the range the run covers: a push's `before..after`, `origin/main` on a new branch or when `before` is all zeros, a PR's base to head. Tag and hand-started runs skip the gate. The figure and each file's uncovered lines are on the run's summary page, pass or fail.
+
+Run it locally after `./mvnw verify`, with your changes committed (it compares the commits against the ref):
+
+```shell
+pipx run --spec diff-cover==12.0.0 diff-cover target/site/jacoco/jacoco.xml \
+  --src-roots src/main/java --compare-branch origin/main --fail-under 80
+```
+
+The stage sets the diff-cover version, which Dependabot doesn't update; use the same version here (the stage's README names it).
+
 ## Security checks
 
-Every push and PR runs three checks in CI. Semgrep and gitleaks run in the `security` job of `build.yml`; Trivy `fs` runs in the `build` job, after a successful `./mvnw -B verify`, so it resolves the pom's parents, BOMs and dependencies from the local Maven repository (`~/.m2`) that the build filled and doesn't ask Maven Central (which rate-limits with a 429):
+Every push and PR runs three checks in CI. Semgrep and gitleaks run in the `security` job of `check.yml` (the Security stage); Trivy `fs` runs in its `build` job (the Dependency scan stage), after a successful `./mvnw -B verify`, so it resolves the pom's parents, BOMs and dependencies from the local Maven repository (`~/.m2`) that the build filled and doesn't ask Maven Central (which rate-limits with a 429):
 
 | Check | What | Fails the run on |
 |---|---|---|
@@ -115,7 +140,7 @@ Every push and PR runs three checks in CI. Semgrep and gitleaks run in the `secu
 | gitleaks | the commits of the run: a push's `before..after`, a PR's base to head, `origin/main` on a new branch; the checkout on tag and hand-started runs | any secret |
 | Trivy `fs` | the Maven dependencies in `pom.xml` | a HIGH or CRITICAL finding that has a fix |
 
-The image job's Trivy scan (release tags and hand-started runs on `main`) covers the base image's OS packages. Dependabot proposes updates for GitHub Actions, Maven dependencies and the Docker base images.
+The Image stage's Trivy scan (`release.yml`: release tags and hand-started runs on `main`) covers the base image's OS packages. Dependabot proposes updates for GitHub Actions, Maven dependencies and the Docker base images.
 
 A false positive is suppressed only through the tool's ignore file in the repo root (`.semgrepignore`, `.gitleaksignore`, `.trivyignore`), and every entry carries a comment that says why. Run a check locally with its Docker image, for example `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo`.
 
@@ -139,7 +164,7 @@ Every spec declares the database state it needs with build-bruh-dsl (a Groovy DS
 
 - **A local install:** `git checkout v<version>` in the build-bruh-dsl checkout (the version the pom names), then `./mvnw install` there. Maven finds it in `~/.m2` and never asks GitHub for it.
 
-CI builds with the repo secret `DSL_PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read the DSL. The dependency and its repository sit in the pom's profile `dsl`, on by default: the Dockerfile skips the specs and turns it off with `-P!dsl`, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
+CI builds with the repo secret `DSL_PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read the DSL. The dependency and its repository sit in the pom's profile `dsl`, on by default. The Dockerfile only packs a built jar, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
 
 `StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 
@@ -233,15 +258,16 @@ docker pull ghcr.io/esistegalaber/build-bruh-api:latest   # the newest release (
 docker pull ghcr.io/esistegalaber/build-bruh-api:main     # the last hand-started run on main (also sha-<7>)
 ```
 
-Images are published for release tags (`X.Y.Z`, `X.Y` and `latest`) and by a run started by hand on `main`
-(`gh workflow run build.yml`: `main` and `sha-<7>`). Pushes to `main` and PRs run the tests and the build only, and
-publish nothing. Only images whose CI passed (tests, Trivy scan, smoke test, on PostgreSQL 18) are published. The
-images are amd64 only.
+Images are published by `release.yml` for release tags (`X.Y.Z`, `X.Y` and `latest`) and by a run started by hand
+on `main` (`gh workflow run release.yml -R esistegalaber/build-bruh-api`: `main` and `sha-<7>`). Pushes to `main` and
+PRs run the checks only and publish nothing. An image is built only after every check of the run passed (tests, the
+security scan, on PostgreSQL 18) and its Trivy scan passed, and it packs the jar that run tested; a tag's jar carries
+`X.Y.Z`. There is no smoke test of the image in CI. The images are amd64 only.
 
-To build it yourself: the image builds from a clean checkout; it compiles the API itself, so no `./mvnw package`
-is needed first.
+To build it yourself, build the jar first: the one Dockerfile packs `target/build-bruh-api-*.jar` and compiles nothing.
 
 ```shell
+./mvnw package -DskipTests
 docker build -t build-bruh-api .
 docker run -d --read-only --tmpfs /tmp -p 8080:8080 \
   -e SPRING_DATASOURCE_URL=jdbc:postgresql://<db-host>:5432/build_bruh \
@@ -257,18 +283,12 @@ override it with `-e JAVA_TOOL_OPTIONS=...`.
 
 ### Local image from your own build
 
-For local development only: `local.Dockerfile` packs the jar you built instead of compiling from source, for your
-machine's architecture, on a plain JRE base (with a shell, running as root). The `local-image` profile builds the jar
-and then the image, tagged `ghcr.io/esistegalaber/build-bruh-api:local`:
+The same Dockerfile, for your machine's architecture (`.dockerignore` lets only the jar into the build context). Tagged
+`ghcr.io/esistegalaber/build-bruh-api:local`, which the workspace's `compose.local.yaml` runs:
 
 ```shell
-./mvnw package -Plocal-image -DskipTests
-# or, from a jar already in target/:
-docker build -f local.Dockerfile -t ghcr.io/esistegalaber/build-bruh-api:local .
+./mvnw package -DskipTests && docker build -t ghcr.io/esistegalaber/build-bruh-api:local .
 ```
-
-`local.Dockerfile.dockerignore` lets only the jar into its build context (the normal `.dockerignore` leaves out
-`target/`).
 
 ## Sign in with GitHub
 
