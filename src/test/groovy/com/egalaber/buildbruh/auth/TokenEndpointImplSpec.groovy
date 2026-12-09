@@ -92,12 +92,12 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
         Map body = json(response)
         (body.secret as String) ==~ /bruh_[A-Za-z0-9_-]{43}/
         providerIdOfTeamOfToken(tokens.active(body.secret as String).get().id) == 10L
-        countOf('team') == 1
+        countOf('team') == 3 // the Solo-Team, acme and beta, made at sign-in
         membersOfOrganisation(10L) == ['octocat']
     }
 
     // TC3
-    def "Creating a token for an organisation that is not in the session answers 403 and creates no Team and no token"() {
+    def "Creating a token for an organisation that is not in the session answers 403 and creates no further Team and no token"() {
         given:
         String cookie = signIn()
 
@@ -107,7 +107,7 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
         then:
         response.statusCode() == 403
         isExceptionInfo(json(response))
-        countOf('team') == 0
+        countOf('team') == 3 // the Solo-Team, acme and beta, made at sign-in; zeta is none
         countOf('token') == 0
     }
 

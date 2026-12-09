@@ -62,7 +62,10 @@ record SignedInSession(String provider, User user, List<Organisation> organisati
                 .findFirst();
     }
 
-    /** Records the Team of the organisation and the user's membership of it. */
+    /**
+     * Records the Team of the organisation and the user's membership of it. Sign-in already did this for every
+     * listed organisation ({@link StoringOAuth2UserService}); this is the fallback for a session that lacks them.
+     */
     Team join(MembershipService memberships, Organisation organisation) {
         return memberships.join(user, provider, organisation.id(), organisation.login(), organisation.avatarUrl());
     }

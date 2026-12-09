@@ -33,7 +33,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
     private StoringOAuth2UserService serviceFor(String organisationsUri) {
         delegate.loadUser(_) >> new DefaultOAuth2User([], [id: 1, login: 'ada'], 'id')
         users.signedIn(*_) >> stored
-        new StoringOAuth2UserService(delegate, users, memberships, organisationsUri)
+        new StoringOAuth2UserService(delegate, users, memberships, [new GitHubSignInProvider(organisationsUri)])
     }
 
     def setup() {

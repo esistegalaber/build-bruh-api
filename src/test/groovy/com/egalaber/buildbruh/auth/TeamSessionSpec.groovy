@@ -22,10 +22,10 @@ class TeamSessionSpec extends BaseGitHubSignInSpec {
     }
 
     // TC4
-    def "A session with X-Build-Bruh-Team ACME answers 200, and the user becomes a member of acme's Team"() {
+    def "A session with X-Build-Bruh-Team ACME answers 200, and the user is a member of acme's Team, made at sign-in"() {
         given:
         String cookie = signIn()
-        assert teamsOf(10L) == 0
+        assert teamsOf(10L) == 1
 
         when:
         HttpResponse<String> response = get('/api/v1/projects', cookie, ['X-Build-Bruh-Team': 'ACME'])

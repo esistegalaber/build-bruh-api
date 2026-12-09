@@ -33,7 +33,7 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
     }
 
     // TC6
-    def "Signing in when GitHub lists only organisation 10 leaves the user a member of 10 only"() {
+    def "Signing in when GitHub lists only organisation 10 leaves the user a member of 10 and of the Solo-Team only"() {
         given:
         MockGitHub.organisationsAre([organisation('acme', 10L, null)])
 
@@ -42,11 +42,11 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
 
         then:
         redirectedTo(response) == apiUrl('/home')
-        memberOf() == [10L]
+        memberOf() == [1L, 10L]
     }
 
     // TC7
-    def "Signing in when GitHub's organisations call fails removes no membership"() {
+    def "Signing in when GitHub's organisations call fails removes no membership, and joins the Solo-Team"() {
         given:
         MockGitHub.organisationsFailWith(500)
 
@@ -55,11 +55,11 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
 
         then:
         redirectedTo(response) == apiUrl('/home')
-        memberOf() == [10L, 20L]
+        memberOf() == [1L, 10L, 20L]
     }
 
     // TC8
-    def "Signing in when GitHub lists no organisation leaves the user a member of no GitHub Team"() {
+    def "Signing in when GitHub lists no organisation leaves the user a member of the Solo-Team only"() {
         given:
         MockGitHub.organisationsAre([])
 
@@ -68,7 +68,7 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
 
         then:
         redirectedTo(response) == apiUrl('/home')
-        memberOf() == []
+        memberOf() == [1L]
     }
 
     /** The GitHub organisation ids of the Teams the user octocat is a member of. */

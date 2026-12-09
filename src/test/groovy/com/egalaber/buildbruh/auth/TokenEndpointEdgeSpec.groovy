@@ -17,7 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 
 /**
  * The corners of POST, GET and DELETE /api/auth/token that TokenEndpointImplSpec's cases don't reach: malformed
- * requests, the organisation matched ignoring case when listing, revoking as a member the Team doesn't know yet, a
+ * requests, the organisation matched ignoring case when listing, revoking as a member since sign-in, a
  * session whose user is gone, and the log of a repeated revocation.
  */
 class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
@@ -92,7 +92,7 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
         (new JsonSlurper().parseText(response.body()) as List<Map>)*.id == [created.token().id]
     }
 
-    def "A member the Team does not know yet becomes one by revoking one of its tokens"() {
+    def "A member of the Team since sign-in revokes one of its tokens, and no second membership is added"() {
         given:
         User creator = users.signedIn('github', 2L, 'hubot', 'Hubot', AVATAR_URL)
         CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
@@ -103,7 +103,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
 
         then:
         response.statusCode() == 204
-        jdbc.queryForList('select u.login from team_member m join app_user u on u.id = m.user_id', String) == ['octocat']
+        // The memberships of the Solo-Team and of acme, both made at sign-in
+        jdbc.queryForList('select u.login from team_member m join app_user u on u.id = m.user_id', String) == ['octocat', 'octocat']
     }
 
     def "A session that holds no organisation, because GitHub's answer could not be read, gets 404 on revoke and 403 on list"() {
@@ -126,6 +127,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
     def "A session whose user is no longer stored gets an empty 401"() {
         given:
         String cookie = signIn()
+        // Signing in joined the user to their Teams: no membership may reference the user any more
+        jdbc.update('delete from team_member')
         jdbc.update('delete from app_user')
 
         when:

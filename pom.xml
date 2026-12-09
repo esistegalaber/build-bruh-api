@@ -35,7 +35,6 @@
         <!-- default for Surefire -->
         <skipTests>false</skipTests>
         <openapi-generator.version>7.28.0</openapi-generator.version>
-        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
@@ -44,11 +43,6 @@
 
         <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
-
-        <sonar.projectKey>esistegalaber_build-bruh-api</sonar.projectKey>
-        <sonar.organization>esistegalaber</sonar.organization>
-        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
-        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencies>
@@ -455,12 +449,6 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
-
-            <plugin>
-                <groupId>org.sonarsource.scanner.maven</groupId>
-                <artifactId>sonar-maven-plugin</artifactId>
-                <version>${sonar-maven-plugin.version}</version>
             </plugin>
 
             <plugin>

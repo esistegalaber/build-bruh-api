@@ -88,6 +88,8 @@ class SignedInUserSpec extends BaseGitHubSignInSpec {
         given:
         MockGitHub.userIs(1, 'octocat', 'The Octocat', AVATAR_URL)
         String cookie = signIn()
+        // Signing in joined the user to their Teams: no membership may reference the user any more
+        jdbc.update('delete from team_member')
         jdbc.update('delete from app_user')
 
         when:
