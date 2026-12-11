@@ -346,8 +346,11 @@ show after the next sign-in. If GitHub's answer can't be read, the sign-in still
 API logs a warning (`GitHub organisations not read: <HTTP status or exception class>`). Organisations that restrict
 OAuth app access stay hidden until an owner approves the app.
 
-The sign-in state and the signed-in user live in the API's in-memory HTTP session (cookie `JSESSIONID`): they are
-lost on restart and not shared between API replicas: after a restart, users sign in again.
+The sign-in state and the signed-in user live in an HTTP session (cookie `JSESSIONID`) that Spring Session JDBC keeps in
+PostgreSQL (the tables `spring_session` and `spring_session_attributes`, created by Flyway): sessions survive a restart
+and any API instance on the same database accepts the cookie. A session expires after 30 minutes without a request;
+deleting its row signs the user out. Sessions are stored as serialized Java objects, so an upgrade that changes the
+stored classes can cost users one sign-in.
 
 ## Sign in with GitLab.com
 

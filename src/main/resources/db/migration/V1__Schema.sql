@@ -2,7 +2,7 @@
 --
 -- The collation makes matching case- and accent-insensitive: ICU's 'und-u-ks-level1' compares base letters only. It must
 -- be nondeterministic, which has a known difference: trailing spaces count on PostgreSQL. It is set on every text
--- column below.
+-- column of the application tables.
 create collation case_accent_insensitive (provider = icu, locale = 'und-u-ks-level1', deterministic = false);
 
 -- The users who signed in with an identity provider (GitHub, GitLab, Bitbucket). The provider's user id is text: Bitbucket's ids are UUIDs. "user" is a reserved word in PostgreSQL.
@@ -204,3 +204,31 @@ create table deployed_builds
 );
 create index fk_deployment_id on deployed_builds (deployment_id);
 create index fk_build_id on deployed_builds (build_id);
+
+-- Spring Session JDBC 4.2's tables: the HTTP sessions (the OAuth2 state during sign-in, the SecurityContext after it).
+-- Columns, types and nullability are Spring's own (schema-postgresql.sql); the names of the indexes and constraints follow
+-- this schema. They take no `version` or `team_id`: Spring Session manages the rows, not Hibernate, and a session
+-- belongs to no Team. Their text columns have no collation: Spring matches session ids and attribute names exactly.
+create table spring_session
+(
+    primary_id            char(36) not null,
+    session_id            char(36) not null,
+    creation_time         bigint   not null,
+    last_access_time      bigint   not null,
+    max_inactive_interval int      not null,
+    expiry_time           bigint   not null,
+    principal_name        varchar(100) null,
+    primary key (primary_id)
+);
+create unique index unq_spring_session_session_id on spring_session (session_id);
+create index idx_spring_session_expiry_time on spring_session (expiry_time);
+create index idx_spring_session_principal_name on spring_session (principal_name);
+
+create table spring_session_attributes
+(
+    session_primary_id char(36)     not null,
+    attribute_name     varchar(200) not null,
+    attribute_bytes    bytea        not null,
+    primary key (session_primary_id, attribute_name),
+    constraint fk_spring_session_attributes_session foreign key (session_primary_id) references spring_session (primary_id) on delete cascade
+);
