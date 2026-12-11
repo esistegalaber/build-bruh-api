@@ -38,7 +38,7 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <!-- The released build-bruh-dsl the specs run against; a bump is deliberate (Dependabot ignores it) -->
-        <build-bruh-dsl.version>0.2.1</build-bruh-dsl.version>
+        <build-bruh-dsl.version>0.3.0</build-bruh-dsl.version>
 
         <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
@@ -71,6 +71,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+        <!-- HTTP sessions in PostgreSQL (the schema is V1 of Flyway) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-session-jdbc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -8,7 +8,10 @@ class CleanSchemaSpec extends BaseBuildBruhSpec {
     @Autowired
     JdbcTemplate jdbcTemplate
 
-    // TC4 (guard): runs unconditionally, on PostgreSQL 18 only
+    /** Spring Session's tables: it matches session ids and attribute names exactly, so their text columns have no collation. */
+    private static final List<String> SPRING_SESSION_TABLES = ['spring_session', 'spring_session_attributes']
+
+    // TC4 (guard): runs unconditionally, on PostgreSQL 18 only (updated by task 02-spring-session-jdbc: not Spring Session's tables)
     def "Every text column of the application tables uses the collation case_accent_insensitive"() {
         when:
         List<Map<String, Object>> columns = jdbcTemplate.queryForList('''
@@ -19,6 +22,7 @@ class CleanSchemaSpec extends BaseBuildBruhSpec {
                 where c.table_schema = current_schema()
                   and t.table_type = 'BASE TABLE'
                   and c.table_name <> 'flyway_schema_history'
+                  and c.table_name not in ('spring_session', 'spring_session_attributes')
                   and c.data_type in ('character varying', 'character', 'text')
                 ''')
         List<String> deviating = columns
