@@ -27,11 +27,15 @@ class UserEndpointImpl implements UserApi {
     @Override
     public IUser getSignedInUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!(authentication instanceof OAuth2AuthenticationToken token)
-                || !(token.getPrincipal().getAttribute("id") instanceof Number id)) {
+        if (!(authentication instanceof OAuth2AuthenticationToken token)) {
             throw new NotSignedInException("The session is not a sign-in with an identity provider");
         }
-        return users.byProviderUserId(token.getAuthorizedClientRegistrationId(), id.longValue())
+        String provider = token.getAuthorizedClientRegistrationId();
+        String id = SignInProvider.userId(provider, token.getPrincipal().getAttributes());
+        if (id == null) {
+            throw new NotSignedInException("The session is not a sign-in with an identity provider");
+        }
+        return users.byProviderUserId(provider, id)
                 .map(user -> UserMapper.toApi(user, organisations(token)))
                 .orElseThrow(() -> new NotSignedInException("The signed-in user is not stored any more"));
     }

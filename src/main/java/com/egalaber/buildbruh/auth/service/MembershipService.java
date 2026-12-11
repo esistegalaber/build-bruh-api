@@ -27,7 +27,7 @@ public class MembershipService {
      * Records the organisation's Team (see {@link TeamService#seen}) and the user as its member. A user already a
      * member stays one, with the first join time.
      */
-    public Team join(User user, String provider, long organisationId, String login, String avatarUrl) {
+    public Team join(User user, String provider, String organisationId, String login, String avatarUrl) {
         Team team = teamService.seen(provider, organisationId, login, avatarUrl);
         if (!isMember(user, team)) {
             TeamMember member = new TeamMember();
@@ -40,11 +40,6 @@ public class MembershipService {
         return team;
     }
 
-    // Stub of the task: the provider ids become text; replaces the numeric signature
-    public Team join(User user, String provider, String organisationId, String login, String avatarUrl) {
-        throw new UnsupportedOperationException("not implemented");
-    }
-
     public boolean isMember(User user, Team team) {
         return teamMemberRepository.exists(TeamMemberSpecs.byUser(user).and(TeamMemberSpecs.byTeam(team)));
     }
@@ -53,7 +48,7 @@ public class MembershipService {
      * Removes the user's memberships of the provider's Teams whose organisation is not in the set. Other users'
      * memberships stay.
      */
-    public void keepOnly(User user, String provider, Set<Long> organisationIds) {
+    public void keepOnly(User user, String provider, Set<String> organisationIds) {
         List<TeamMember> left = teamMemberRepository.findAll(TeamMemberSpecs.byUser(user)
                 .and(TeamMemberSpecs.ofProvider(provider))
                 .and(TeamMemberSpecs.providerIdNotIn(organisationIds)));

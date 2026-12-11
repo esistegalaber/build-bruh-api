@@ -14,7 +14,7 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 
-/** A person who signed in with an identity provider, identified by the provider and their id there. */
+/** A person who signed in with an identity provider, identified by the provider and their id there, as text. */
 @Entity
 @Table(
         name = "app_user",
@@ -39,7 +39,7 @@ public class User implements Serializable {
 
     @Basic(optional = false)
     @Column(name = "provider_user_id", nullable = false)
-    private Long providerUserId;
+    private String providerUserId;
 
     @Basic(optional = false)
     @Column(name = "login", nullable = false)

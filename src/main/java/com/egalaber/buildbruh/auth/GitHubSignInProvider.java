@@ -34,25 +34,33 @@ class GitHubSignInProvider implements SignInProvider {
     }
 
     @Override
-    public String loginAttribute() {
-        return "login";
+    public Profile profile(Map<String, Object> userAttributes) {
+        String id = SignInProvider.numericUserId(userAttributes);
+        if (id == null || !(userAttributes.get("login") instanceof String login)) {
+            return null;
+        }
+        return new Profile(
+                id,
+                login,
+                SignInProvider.text(userAttributes.get("name")),
+                SignInProvider.text(userAttributes.get("avatar_url")));
     }
 
-    /** The attributes have been checked for an id and a login. */
     @Override
-    public Map<String, Object> soloTeam(Map<String, Object> userAttributes, String accessToken) {
-        return SignInProvider.entry(
-                userAttributes.get("login"),
-                SignInProvider.text(userAttributes.get("avatar_url")),
-                ((Number) userAttributes.get("id")).longValue());
+    public Reading read(Profile profile, Map<String, Object> userAttributes, String accessToken) {
+        return new Reading(soloTeam(profile), organisations(accessToken));
+    }
+
+    /** The Solo-Team is the user's own account. */
+    private static Map<String, Object> soloTeam(Profile profile) {
+        return SignInProvider.entry(profile.login(), profile.avatarUrl(), profile.id());
     }
 
     /**
      * One request, GitHub's first page: a {@code Link} to more is ignored. Any failure gives an empty list and a
      * warning that names only the status or the exception class: never the token, the secret or the body.
      */
-    @Override
-    public Organisations organisations(String accessToken) {
+    Organisations organisations(String accessToken) {
         try {
             List<Map<String, Object>> listed = github.get()
                     .uri(organisationsUri)
@@ -63,7 +71,7 @@ class GitHubSignInProvider implements SignInProvider {
             for (Map<String, Object> organisation : listed == null ? List.<Map<String, Object>>of() : listed) {
                 if (organisation != null
                         && organisation.get("login") instanceof String login
-                        && SignInProvider.wholeNumber(organisation.get("id")) instanceof Long id) {
+                        && SignInProvider.wholeNumber(organisation.get("id")) instanceof String id) {
                     organisations.add(
                             SignInProvider.entry(login, SignInProvider.text(organisation.get("avatar_url")), id));
                 }

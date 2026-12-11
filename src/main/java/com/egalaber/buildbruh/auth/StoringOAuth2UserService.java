@@ -22,12 +22,12 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.transaction.TransactionException;
 
 /**
- * Loads the user as Spring does, then stores it. Storing here, before the sign-in succeeds, lets a database error fail
- * the sign-in. The identity provider (GitHub or GitLab) is picked by the client registration's id: it names the login
- * attribute, the Solo-Team and the organisations (GitHub organisations, GitLab groups). The principal holds what the
+ * Loads the user as Spring does, then stores it, with the Solo-Team's login, once the provider has been read. Storing
+ * here, before the sign-in succeeds, lets a database error fail the sign-in. The identity provider (GitHub, GitLab or Bitbucket) is picked by the client registration's id: it reads the
+ * user, the Solo-Team and the organisations (GitHub organisations, GitLab groups, Bitbucket workspaces). The principal holds what the
  * provider returned plus {@code organisations}: first the user's own account, their Solo-Team, then the user's
- * organisations (login, avatar URL and the provider's id of the provider's first page, at most 30; one without a
- * numeric id is left out), read once here. If that call fails, only the Solo-Team is listed and the sign-in goes on. If
+ * organisations (login, avatar URL and the provider's id of the provider's first page, at most 30; one without an
+ * id is left out), read once here. If that call fails, only the Solo-Team is listed and the sign-in goes on. If
  * it succeeds, the user's memberships of that provider's Teams that neither the list nor the Solo-Team holds are
  * removed; if it fails, none is. The user is joined to every listed entry (see {@link MembershipService#join}), so the
  * session's Teams exist before its first request. A Solo-Team that can't be told fails the sign-in (see {@link SignInProvider}).
@@ -67,18 +67,23 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
             throw new OAuth2AuthenticationException(new OAuth2Error(UNKNOWN_PROVIDER));
         }
         OAuth2User user = delegate.loadUser(request);
-        String accessToken = request.getAccessToken().getTokenValue();
-        User stored = store(registrationId, provider.loginAttribute(), user.getAttributes());
-        Map<String, Object> attributes = new LinkedHashMap<>(user.getAttributes());
-        Map<String, Object> soloTeam = provider.soloTeam(user.getAttributes(), accessToken);
-        SignInProvider.Organisations organisations = provider.organisations(accessToken);
+        SignInProvider.Profile profile = provider.profile(user.getAttributes());
+        if (profile == null) {
+            throw notStored(null);
+        }
+        SignInProvider.Reading reading = provider.read(
+                profile, user.getAttributes(), request.getAccessToken().getTokenValue());
+        SignInProvider.Organisations organisations = reading.organisations();
         List<Map<String, Object>> entries = new ArrayList<>();
-        entries.add(soloTeam);
+        entries.add(reading.soloTeam());
         entries.addAll(organisations.entries());
+        // The Solo-Team's login is the user's: the provider may have told it from what it read
+        User stored = store(registrationId, profile, (String) reading.soloTeam().get("login"));
         join(stored, registrationId, entries);
         if (organisations.read()) {
             keepOnly(stored, registrationId, entries);
         }
+        Map<String, Object> attributes = new LinkedHashMap<>(user.getAttributes());
         attributes.put(ORGANISATIONS, entries);
         return new DefaultOAuth2User(user.getAuthorities(), attributes, nameAttributeKey(request));
     }
@@ -101,7 +106,7 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
                 memberships.join(
                         stored,
                         provider,
-                        (Long) entry.get("id"),
+                        (String) entry.get("id"),
                         (String) entry.get("login"),
                         SignInProvider.text(entry.get("avatarUrl")));
             }
@@ -112,9 +117,9 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
 
     /** Removes the user's memberships of organisations the provider didn't list, the Solo-Team apart. A database error fails the sign-in. */
     private void keepOnly(User stored, String provider, List<Map<String, Object>> organisations) {
-        Set<Long> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>();
         for (Map<String, Object> organisation : organisations) {
-            ids.add((Long) organisation.get("id"));
+            ids.add((String) organisation.get("id"));
         }
         try {
             memberships.keepOnly(stored, provider, ids);
@@ -123,17 +128,9 @@ class StoringOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
         }
     }
 
-    private User store(String provider, String loginAttribute, Map<String, Object> attributes) {
-        if (!(attributes.get("id") instanceof Number id) || !(attributes.get(loginAttribute) instanceof String login)) {
-            throw notStored(null);
-        }
+    private User store(String provider, SignInProvider.Profile profile, String login) {
         try {
-            return users.signedIn(
-                    provider,
-                    id.longValue(),
-                    login,
-                    SignInProvider.text(attributes.get("name")),
-                    SignInProvider.text(attributes.get("avatar_url")));
+            return users.signedIn(provider, profile.id(), login, profile.name(), profile.avatarUrl());
         } catch (DataAccessException | TransactionException e) {
             // Only the kind of failure travels on: its message may hold SQL and values
             throw notStored(e);

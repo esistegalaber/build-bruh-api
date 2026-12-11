@@ -85,6 +85,19 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
         columns == ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id', 'version']
     }
 
+    // task 02-bitbucket-sign-in: V2
+    def "The provider ids of users and Teams are text, as Bitbucket's are UUIDs"() {
+        expect:
+        jdbcTemplate.queryForObject('''
+                select data_type from information_schema.columns
+                where table_schema = current_schema() and table_name = 'app_user' and column_name = 'provider_user_id'
+                ''', String) == 'character varying'
+        jdbcTemplate.queryForObject('''
+                select data_type from information_schema.columns
+                where table_schema = current_schema() and table_name = 'team' and column_name = 'provider_id'
+                ''', String) == 'character varying'
+    }
+
     // TC5 (store-team-memberships, updated by task optimistic-locking: version)
     def "team_member has exactly the columns of a membership and nothing else"() {
         when:

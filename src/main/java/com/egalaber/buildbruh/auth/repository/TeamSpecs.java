@@ -10,7 +10,7 @@ public class TeamSpecs {
         return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("provider"), provider);
     }
 
-    public static Specification<Team> byProviderId(long providerId) {
+    public static Specification<Team> byProviderId(String providerId) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("providerId"), providerId);
     }
 }

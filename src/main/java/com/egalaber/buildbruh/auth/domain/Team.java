@@ -15,8 +15,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * A group of people, one per GitHub organisation or GitLab group, identified by the provider and the organisation's or
- * group's id there.
+ * A group of people, one per GitHub organisation, GitLab group or Bitbucket workspace, identified by the provider and
+ * the organisation's, group's or workspace's id there, as text (GitHub and GitLab: decimal, Bitbucket: the UUID with
+ * its braces).
  */
 @Entity
 @Table(
@@ -41,7 +42,7 @@ public class Team implements Serializable {
 
     @Basic(optional = false)
     @Column(name = "provider_id", nullable = false)
-    private Long providerId;
+    private String providerId;
 
     @Basic(optional = false)
     @Column(name = "login", nullable = false)
