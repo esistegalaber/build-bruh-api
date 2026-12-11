@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Implements {@link TokenApi}, which is generated from the user contract ({@code auth-openapi/build-bruh-user.yaml}).
+ * Implements {@link TokenApi}, which is generated from build-bruh-contract ({@code auth-openapi/build-bruh-user.yaml}).
  * {@link SecurityConfig} lets only signed-in sessions get here. A user acts on the Teams of the organisations in their
  * session: acting on one records them as its member (a member who never created a token still sees the Team's).
  * The methods are transactional because a token's Team and creator are loaded lazily.

@@ -10,7 +10,7 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Implements {@link DeploymentsApi}, which is generated from the contract ({@code openapi/build-bruh-api.yaml}).
+ * Implements {@link DeploymentsApi}, which is generated from build-bruh-contract ({@code openapi/build-bruh-api.yaml}).
  */
 @RestController
 @Transactional
