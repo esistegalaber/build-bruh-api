@@ -185,6 +185,19 @@
             </snapshots>
         </repository>
     </repositories>
+    <pluginRepositories>
+        <!-- the contract jar is a dependency of openapi-generator-maven-plugin: plugin dependencies resolve only from here -->
+        <pluginRepository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/esistegalaber/*</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
 
     <build>
         <plugins>

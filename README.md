@@ -119,7 +119,7 @@ The API holds no contract of its own. It generates its interfaces and models fro
 
 GitHub Packages needs a token even to read, so set it up once, either way (the same goes for build-bruh-dsl, see [Specs and their database state](#specs-and-their-database-state)):
 
-- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml` (the id of the one repository, `https://maven.pkg.github.com/esistegalaber/*`, that serves every package of the owner):
+- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml` (the id of the one repository, `https://maven.pkg.github.com/esistegalaber/*`, that serves every package of the owner; declared as a plugin repository too, for the generator's contract dependency):
 
   ```xml
   <settings>
