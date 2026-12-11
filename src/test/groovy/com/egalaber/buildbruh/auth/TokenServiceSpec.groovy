@@ -46,8 +46,8 @@ class TokenServiceSpec extends BaseBuildBruhSpec {
     }
 
     def setup() {
-        team = teams.seen('github', 10L, 'acme', null)
-        user = users.signedIn('github', 100L, 'octocat', 'Octo Cat', null)
+        team = teams.seen('github', '10', 'acme', null)
+        user = users.signedIn('github', '100', 'octocat', 'Octo Cat', null)
     }
 
     /** The rows of token as the database holds them: pending changes are flushed first. */
@@ -160,7 +160,7 @@ class TokenServiceSpec extends BaseBuildBruhSpec {
     // TC6
     def "byTeam lists the Team's tokens newest first, revoked ones included"() {
         given:
-        Team other = teams.seen('github', 11L, 'globex', null)
+        Team other = teams.seen('github', '11', 'globex', null)
         CreatedToken oldest = tokens.create(team, user, 'first')
         CreatedToken newest = tokens.create(team, user, 'second')
         tokens.create(other, user, 'elsewhere')

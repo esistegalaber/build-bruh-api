@@ -10,7 +10,7 @@ public class UserSpecs {
         return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("provider"), provider);
     }
 
-    public static Specification<User> byProviderUserId(long providerUserId) {
+    public static Specification<User> byProviderUserId(String providerUserId) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("providerUserId"), providerUserId);
     }
 }

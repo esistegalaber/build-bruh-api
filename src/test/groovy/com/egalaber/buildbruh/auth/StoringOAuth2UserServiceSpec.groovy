@@ -44,8 +44,8 @@ class StoringOAuth2UserServiceSpec extends Specification {
         OAuth2User loaded = service.loadUser(request())
 
         then:
-        loaded.attributes == github.attributes + [organisations: [[login: 'ada', avatarUrl: 'https://a/1', id: 5_000_000_000L]]]
-        1 * users.signedIn('github', 5_000_000_000L, 'ada', 'Ada', 'https://a/1')
+        loaded.attributes == github.attributes + [organisations: [[login: 'ada', avatarUrl: 'https://a/1', id: '5000000000']]]
+        1 * users.signedIn('github', '5000000000', 'ada', 'Ada', 'https://a/1')
     }
 
     def "A name or an avatar that isn't text is stored as null"() {
@@ -56,7 +56,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * users.signedIn('github', 1L, 'ada', null, null)
+        1 * users.signedIn('github', '1', 'ada', null, null)
     }
 
     def "A user without a numeric id or a login can't be stored"() {
@@ -103,7 +103,7 @@ class StoringOAuth2UserServiceSpec extends Specification {
                 [login: 'no-id', avatar_url: null],
                 [login: 'text-id', id: 'seven', avatar_url: null]])
         delegate.loadUser(_) >> githubUser([id: 1, login: 'ada'])
-        users.signedIn(*_) >> new User(id: 1L, provider: 'github', providerUserId: 1L, login: 'ada')
+        users.signedIn(*_) >> new User(id: 1L, provider: 'github', providerUserId: '1', login: 'ada')
         StoringOAuth2UserService withOrganisations = new StoringOAuth2UserService(
                 delegate, users, memberships, [new GitHubSignInProvider(MockGitHub.url('/user/orgs'))])
 
@@ -114,7 +114,6 @@ class StoringOAuth2UserServiceSpec extends Specification {
         List<Map> organisations = loaded.getAttribute('organisations')
         organisations*.login == ['ada', 'acme', 'big']
         organisations*.avatarUrl == [null, 'https://avatars.example/o/10', null]
-        organisations.every { it.id instanceof Number }
-        organisations*.id*.longValue() == [1L, 10L, 5_000_000_000L]
+        organisations*.id == ['1', '10', '5000000000']
     }
 }

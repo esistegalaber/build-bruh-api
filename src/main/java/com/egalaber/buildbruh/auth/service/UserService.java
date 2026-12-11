@@ -18,7 +18,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> byProviderUserId(String provider, long providerUserId) {
+    public Optional<User> byProviderUserId(String provider, String providerUserId) {
         return userRepository.findOne(UserSpecs.byProvider(provider).and(UserSpecs.byProviderUserId(providerUserId)));
     }
 
@@ -26,7 +26,7 @@ public class UserService {
      * Records a sign-in: creates the user at their first one, and at every one overwrites login, name and avatar and
      * moves the last sign-in. The first-seen time stays.
      */
-    public User signedIn(String provider, long providerUserId, String login, String name, String avatarUrl) {
+    public User signedIn(String provider, String providerUserId, String login, String name, String avatarUrl) {
         // The columns are timestamp(6): truncate to their precision so the value kept equals the value read back
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         User user = byProviderUserId(provider, providerUserId).orElseGet(() -> newUser(provider, providerUserId, now));
@@ -37,7 +37,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    private static User newUser(String provider, long providerUserId, Instant now) {
+    private static User newUser(String provider, String providerUserId, Instant now) {
         User user = new User();
         user.setProvider(provider);
         user.setProviderUserId(providerUserId);

@@ -22,7 +22,7 @@ class StoringOAuth2UserServiceJoinSpec extends Specification {
     UserService users = Mock()
     MembershipService memberships = Mock()
     OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
-    User stored = new User(id: 1L, provider: 'github', providerUserId: 1L, login: 'ada')
+    User stored = new User(id: 1L, provider: 'github', providerUserId: '1', login: 'ada')
 
     private static OAuth2UserRequest request() {
         def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
@@ -49,10 +49,10 @@ class StoringOAuth2UserServiceJoinSpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.join(stored, 'github', 1L, 'ada', 'https://avatars/ada')
+        1 * memberships.join(stored, 'github', '1', 'ada', 'https://avatars/ada')
 
         then:
-        1 * memberships.join(stored, 'github', 10L, 'acme', _)
+        1 * memberships.join(stored, 'github', '10', 'acme', _)
     }
 
     def "After a failed organisations call only the Solo-Team is joined"() {
@@ -64,7 +64,7 @@ class StoringOAuth2UserServiceJoinSpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.join(stored, 'github', 1L, 'ada', _)
+        1 * memberships.join(stored, 'github', '1', 'ada', _)
         0 * memberships.join(*_)
     }
 

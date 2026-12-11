@@ -122,8 +122,8 @@ class TeamCredentialSpec extends BaseRestSpec {
     }
 
     private CreatedToken tokenOf(String login, long organisationId) {
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', null)
-        Team team = teams.seen('github', organisationId, login, null)
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', null)
+        Team team = teams.seen('github', String.valueOf(organisationId), login, null)
         tokens.create(team, creator, 'CI')
     }
 

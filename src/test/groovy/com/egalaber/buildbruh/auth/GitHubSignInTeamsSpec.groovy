@@ -106,9 +106,9 @@ class GitHubSignInTeamsSpec extends BaseGitHubSignInSpec {
     def "Signing in when GitHub's organisations call fails keeps the existing memberships and joins only the Solo-Team anew"() {
         given: 'the user is a member of acme (10) and globex (20) from an earlier sign-in'
         MockGitHub.userIs(1, 'octocat', 'The Octocat', AVATAR_URL)
-        def user = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        memberships.join(user, 'github', 10L, 'acme', null)
-        memberships.join(user, 'github', 20L, 'globex', null)
+        def user = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        memberships.join(user, 'github', '10', 'acme', null)
+        memberships.join(user, 'github', '20', 'globex', null)
         MockGitHub.organisationsFailWith(500)
 
         when:
@@ -119,14 +119,14 @@ class GitHubSignInTeamsSpec extends BaseGitHubSignInSpec {
         redirectedTo(response) == apiUrl('/home')
 
         and: 'the Solo-Team (1) is joined, the memberships of 10 and 20 stay, and no other Team exists'
-        jdbc.queryForList("select provider_id from team where provider = 'github' order by provider_id", Long) == [1L, 10L, 20L]
+        jdbc.queryForList("select provider_id from team where provider = 'github' order by provider_id::bigint", Long) == [1L, 10L, 20L]
         jdbc.queryForList('''
                 select t.provider_id
                 from team_member m
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
-                where u.provider = 'github' and u.provider_user_id = 1
-                order by t.provider_id
+                where u.provider = 'github' and u.provider_user_id = '1'
+                order by t.provider_id::bigint
                 ''', Long) == [1L, 10L, 20L]
     }
 

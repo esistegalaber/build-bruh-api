@@ -23,7 +23,7 @@ public class TeamMemberSpecs {
     }
 
     /** The Team's provider id is none of these; an empty collection excludes nothing. */
-    public static Specification<TeamMember> providerIdNotIn(Collection<Long> providerIds) {
+    public static Specification<TeamMember> providerIdNotIn(Collection<String> providerIds) {
         return (root, query, criteriaBuilder) -> providerIds.isEmpty()
                 ? criteriaBuilder.conjunction()
                 : criteriaBuilder.not(root.get("team").get("providerId").in(providerIds));

@@ -27,9 +27,9 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
 
     def setup() {
         MockGitHub.userIs(1, 'octocat', 'The Octocat', AVATAR_URL)
-        def user = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        memberships.join(user, 'github', 10L, 'acme', null)
-        memberships.join(user, 'github', 20L, 'globex', null)
+        def user = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        memberships.join(user, 'github', '10', 'acme', null)
+        memberships.join(user, 'github', '20', 'globex', null)
     }
 
     // TC6
@@ -78,8 +78,8 @@ class GitHubSignInMembershipsSpec extends BaseGitHubSignInSpec {
                 from team_member m
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
-                where t.provider = 'github' and u.provider = 'github' and u.provider_user_id = 1
-                order by t.provider_id
+                where t.provider = 'github' and u.provider = 'github' and u.provider_user_id = '1'
+                order by t.provider_id::bigint
                 ''', Long)
     }
 

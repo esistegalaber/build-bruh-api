@@ -395,6 +395,51 @@ removed, and the API logs a warning (`GitLab groups not read: <HTTP status or ex
 can't be read, the sign-in fails and the browser goes to the failure address. A group the user left is dropped at
 their next sign-in.
 
+## Sign in with Bitbucket Cloud
+
+The same sign-in works with Bitbucket Cloud: a browser that opens `/api/auth/oauth2/authorization/bitbucket` is sent
+to Bitbucket and back, and `GET /api/auth/user` answers `provider: "bitbucket"` with the display name and the avatar
+of the Bitbucket user. Bitbucket's user and workspace ids are UUIDs (with their braces, as Bitbucket returns them), so
+the provider ids of users and Teams are text. The user's other Teams are the workspaces they can access (at most 30,
+read once at sign-in; one request, `GET /2.0/user/workspaces?pagelen=30`); a workspace's login is its slug. The
+user's Solo-Team is their personal workspace (`is_personal`) if the list has one, and is not listed twice; its login,
+and the user's, is the workspace's slug, else the Bitbucket nickname. The Solo-Team's id is the user's UUID. A workspace
+whose slug equals the Solo-Team's login ignoring case is left out of the Teams, and the API logs a warning that names
+it.
+
+Sign-in is on only when a Bitbucket client ID is set. Without it the API starts, GitHub and GitLab sign-in are
+unaffected, and `/api/auth/oauth2/authorization/bitbucket` answers `404`. All three can be on.
+
+**Register your own OAuth consumer** (Bitbucket: Workspace settings, OAuth consumers, Add consumer) with the
+permission **Account: Read** (the scope `account`; reading the workspaces needs it), and set its **Callback URL** to
+the address your browser sees, plus the callback path `/api/auth/login/oauth2/code/bitbucket` (the same table as for
+GitHub, with `bitbucket` at the end). Bitbucket is no built-in provider of Spring Boot, so the registration needs the
+grant type and the scope as well as the client:
+
+| Environment variable | Meaning | Default |
+|---|---|---|
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_CLIENT_ID` | The consumer's key. Setting it turns Bitbucket sign-in on | unset: sign-in off |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_CLIENT_SECRET` | The consumer's secret | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_AUTHORIZATION_GRANT_TYPE` | Set it to `authorization_code` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_SCOPE` | Set it to `account` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_REDIRECT_URI` | The Callback URL registered at Bitbucket, e.g. `https://bruh.example.com/api/auth/login/oauth2/code/bitbucket` | |
+| `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_BITBUCKET_AUTHORIZATION_URI`, `..._TOKEN_URI`, `..._USER_INFO_URI` | Bitbucket's addresses, to point the API at a mock identity provider | Bitbucket Cloud's |
+| `BUILDBRUH_AUTH_BITBUCKET_WORKSPACES_URI` | Bitbucket's address for the user's workspaces, likewise | `https://api.bitbucket.org/2.0/user/workspaces` |
+
+```shell
+docker run -d -p 8080:8080 ... \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_CLIENT_ID=<consumer key> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_CLIENT_SECRET=<secret> \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_AUTHORIZATION_GRANT_TYPE=authorization_code \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_SCOPE=account \
+  -e SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_BITBUCKET_REDIRECT_URI=https://bruh.example.com/api/auth/login/oauth2/code/bitbucket \
+  ghcr.io/esistegalaber/build-bruh-api:latest
+```
+
+If Bitbucket's workspaces answer can't be read, the sign-in still succeeds with the Solo-Team only (named by the
+nickname), no membership is removed, and the API logs a warning (`Bitbucket workspaces not read: <HTTP status or
+exception class>`). A workspace the user left is dropped at their next sign-in.
+
 ## Releases
 
 Create a GitHub release with a new tag `vX.Y.Z` on a commit of `main`. CI builds, tests and checks that commit and

@@ -18,16 +18,19 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 record SignedInSession(String provider, User user, List<Organisation> organisations) {
 
     /** An organisation of the session. */
-    record Organisation(String login, String avatarUrl, long id) {}
+    record Organisation(String login, String avatarUrl, String id) {}
 
     /** The session of this authentication, or a {@link NotSignedInException} if it is not a stored user's sign-in. */
     static SignedInSession of(Authentication authentication, UserService users) {
-        if (!(authentication instanceof OAuth2AuthenticationToken token)
-                || !(token.getPrincipal().getAttribute("id") instanceof Number id)) {
+        if (!(authentication instanceof OAuth2AuthenticationToken token)) {
             throw new NotSignedInException("The session is not a sign-in with an identity provider");
         }
         String provider = token.getAuthorizedClientRegistrationId();
-        User user = users.byProviderUserId(provider, id.longValue())
+        String id = SignInProvider.userId(provider, token.getPrincipal().getAttributes());
+        if (id == null) {
+            throw new NotSignedInException("The session is not a sign-in with an identity provider");
+        }
+        User user = users.byProviderUserId(provider, id)
                 .orElseThrow(() -> new NotSignedInException("The signed-in user is not stored any more"));
         return new SignedInSession(provider, user, organisations(token));
     }
@@ -38,7 +41,7 @@ record SignedInSession(String provider, User user, List<Organisation> organisati
             for (Object entry : listed) {
                 if (entry instanceof Map<?, ?> organisation
                         && organisation.get("login") instanceof String login
-                        && organisation.get("id") instanceof Long id) {
+                        && organisation.get("id") instanceof String id) {
                     String avatarUrl = organisation.get("avatarUrl") instanceof String url ? url : null;
                     organisations.add(new Organisation(login, avatarUrl, id));
                 }
@@ -58,7 +61,7 @@ record SignedInSession(String provider, User user, List<Organisation> organisati
     Optional<Organisation> organisation(Team team) {
         return organisations.stream()
                 .filter(organisation ->
-                        provider.equals(team.getProvider()) && organisation.id() == team.getProviderId())
+                        provider.equals(team.getProvider()) && organisation.id().equals(team.getProviderId()))
                 .findFirst();
     }
 

@@ -99,7 +99,7 @@ class GitLabTeamsSpec extends BaseGitLabSignInSpec {
     def "Signing in when GitLab lists only the group acme removes the membership of the left group old, not the Solo-Team's"() {
         given: 'the user is a member of her Solo-Team, of acme and of the group old'
         joinEarlier()
-        memberships.join(users.signedIn('gitlab', USER_ID, USERNAME, 'Tanuki Fox', AVATAR_URL), 'gitlab', 7L, 'acme', null)
+        memberships.join(users.signedIn('gitlab', String.valueOf(USER_ID), USERNAME, 'Tanuki Fox', AVATAR_URL), 'gitlab', '7', 'acme', null)
         MockGitLab.groupsAre([group('acme', 7L, null)])
 
         when:
@@ -150,14 +150,14 @@ class GitLabTeamsSpec extends BaseGitLabSignInSpec {
 
     /** The user as an earlier sign-in left her: a member of the Solo-Team (namespace 500) and of the group old (9). */
     private void joinEarlier() {
-        def user = users.signedIn('gitlab', USER_ID, USERNAME, 'Tanuki Fox', AVATAR_URL)
-        memberships.join(user, 'gitlab', NAMESPACE_ID, USERNAME, AVATAR_URL)
-        memberships.join(user, 'gitlab', 9L, 'old', null)
+        def user = users.signedIn('gitlab', String.valueOf(USER_ID), USERNAME, 'Tanuki Fox', AVATAR_URL)
+        memberships.join(user, 'gitlab', String.valueOf(NAMESPACE_ID), USERNAME, AVATAR_URL)
+        memberships.join(user, 'gitlab', '9', 'old', null)
     }
 
     /** The GitLab ids of the Teams that exist, sorted. */
     private List<Long> gitLabTeamIds() {
-        jdbc.queryForList("select provider_id from team where provider = 'gitlab' order by provider_id", Long)
+        jdbc.queryForList("select provider_id from team where provider = 'gitlab' order by provider_id::bigint", Long)
     }
 
     /** The GitLab ids of the Teams the user tanuki is a member of, sorted. */
@@ -168,7 +168,7 @@ class GitLabTeamsSpec extends BaseGitLabSignInSpec {
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
                 where t.provider = 'gitlab' and u.provider = 'gitlab' and u.login = ?
-                order by t.provider_id
+                order by t.provider_id::bigint
                 ''', Long, USERNAME)
     }
 }

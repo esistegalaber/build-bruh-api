@@ -36,7 +36,7 @@ class TeamSessionSpec extends BaseGitHubSignInSpec {
                 select u.login from team_member m
                 join app_user u on u.id = m.user_id
                 join team t on t.id = m.team_id
-                where t.provider = 'github' and t.provider_id = 10
+                where t.provider = 'github' and t.provider_id = '10'
                 ''', String) == ['octocat']
         teamsOf(10L) == 1
     }
@@ -87,7 +87,7 @@ class TeamSessionSpec extends BaseGitHubSignInSpec {
     }
 
     private int teamsOf(long organisationId) {
-        jdbc.queryForObject("select count(*) from team where provider = 'github' and provider_id = ?", Integer, organisationId)
+        jdbc.queryForObject("select count(*) from team where provider = 'github' and provider_id::text = ?", Integer, String.valueOf(organisationId))
     }
 
     /** Signs in against the mock GitHub and returns the session cookie. */

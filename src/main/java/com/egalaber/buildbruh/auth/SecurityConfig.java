@@ -32,12 +32,12 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
- * Sign in with GitHub (#68) and GitLab.com, and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
+ * Sign in with GitHub (#68), GitLab.com and Bitbucket Cloud, and the Team credential of the public API. {@code /api/v1/**} needs a Team: a token, or a
  * session with {@code X-Build-Bruh-Team} ({@link TeamCredentialFilter}). {@code /api/auth/user} and
  * {@code /api/auth/token} (with what is below it) require sign-in; every other request is permitted. {@code POST
  * /api/auth/logout} ends the session with an empty {@code 204}, signed in or not; it replaces Spring Security's default
  * {@code /logout}. The rest of what Spring Security does here is run the OAuth2 login flow, and only for the providers whose
- * client registration is configured (GitHub, GitLab).
+ * client registration is configured (GitHub, GitLab, Bitbucket).
  */
 @Configuration
 @EnableWebSecurity
@@ -66,6 +66,7 @@ public class SecurityConfig {
             @Value("${buildbruh.auth.failure-url}") String failureUrl,
             @Value("${buildbruh.auth.github.organisations-uri}") String organisationsUri,
             @Value("${buildbruh.auth.gitlab.groups-uri}") String groupsUri,
+            @Value("${buildbruh.auth.bitbucket.workspaces-uri}") String workspacesUri,
             @Value("${server.servlet.session.cookie.name:JSESSIONID}") String sessionCookieName) {
         // The paths that need a session are the signed-in user and the tokens (user contract); they answer 401, never
         // a redirect to sign in, with or without GitHub configured. /api/v1 needs a Team: the filter resolves the
@@ -119,6 +120,11 @@ public class SecurityConfig {
             registrations.add(gitlab);
             providers.add(new GitLabSignInProvider(groupsUri));
         }
+        ClientRegistration bitbucket = bitbucketRegistration(repository);
+        if (bitbucket != null) {
+            registrations.add(bitbucket);
+            providers.add(new BitbucketSignInProvider(workspacesUri));
+        }
         if (!registrations.isEmpty()) {
             http.oauth2Login(
                     login -> login.clientRegistrationRepository(new InMemoryClientRegistrationRepository(registrations))
@@ -165,6 +171,11 @@ public class SecurityConfig {
     /** The GitLab registration, likewise. */
     static ClientRegistration gitLabRegistration(ClientRegistrationRepository repository) {
         return registration(repository, GitLabSignInProvider.REGISTRATION_ID);
+    }
+
+    /** The Bitbucket registration, likewise. */
+    static ClientRegistration bitbucketRegistration(ClientRegistrationRepository repository) {
+        return registration(repository, BitbucketSignInProvider.REGISTRATION_ID);
     }
 
     private static ClientRegistration registration(ClientRegistrationRepository repository, String registrationId) {

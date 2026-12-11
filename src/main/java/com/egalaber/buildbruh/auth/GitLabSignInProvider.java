@@ -52,16 +52,28 @@ class GitLabSignInProvider implements SignInProvider {
     }
 
     @Override
-    public String loginAttribute() {
-        return "username";
+    public Profile profile(Map<String, Object> userAttributes) {
+        String id = SignInProvider.numericUserId(userAttributes);
+        if (id == null || !(userAttributes.get("username") instanceof String username)) {
+            return null;
+        }
+        return new Profile(
+                id,
+                username,
+                SignInProvider.text(userAttributes.get("name")),
+                SignInProvider.text(userAttributes.get("avatar_url")));
+    }
+
+    @Override
+    public Reading read(Profile profile, Map<String, Object> userAttributes, String accessToken) {
+        return new Reading(soloTeam(userAttributes, accessToken), organisations(accessToken));
     }
 
     /**
      * Asks GitLab for the namespace of the user's username. A failed call or an answer without a numeric id fails
      * the sign-in with {@link #NAMESPACE_NOT_READ}; the error names only the status or the exception class.
      */
-    @Override
-    public Map<String, Object> soloTeam(Map<String, Object> userAttributes, String accessToken) {
+    Map<String, Object> soloTeam(Map<String, Object> userAttributes, String accessToken) {
         String username = (String) userAttributes.get("username");
         try {
             URI uri = UriComponentsBuilder.fromUriString(namespacesBase)
@@ -73,7 +85,7 @@ class GitLabSignInProvider implements SignInProvider {
                     .headers(headers -> headers.setBearerAuth(accessToken))
                     .retrieve()
                     .body(NAMESPACE);
-            if (namespace != null && SignInProvider.wholeNumber(namespace.get("id")) instanceof Long id) {
+            if (namespace != null && SignInProvider.wholeNumber(namespace.get("id")) instanceof String id) {
                 return SignInProvider.entry(username, SignInProvider.text(userAttributes.get("avatar_url")), id);
             }
             throw namespaceNotRead("no id");
@@ -96,8 +108,7 @@ class GitLabSignInProvider implements SignInProvider {
      * One request, the first page of the top-level groups: the group's path is the login. Any failure gives an empty
      * list and a warning that names only the status or the exception class: never the token, the secret or the body.
      */
-    @Override
-    public Organisations organisations(String accessToken) {
+    Organisations organisations(String accessToken) {
         try {
             URI uri = UriComponentsBuilder.fromUriString(groupsUri)
                     .queryParam("top_level_only", "true")
@@ -114,7 +125,7 @@ class GitLabSignInProvider implements SignInProvider {
             for (Map<String, Object> group : listed == null ? List.<Map<String, Object>>of() : listed) {
                 if (group != null
                         && group.get("path") instanceof String path
-                        && SignInProvider.wholeNumber(group.get("id")) instanceof Long id) {
+                        && SignInProvider.wholeNumber(group.get("id")) instanceof String id) {
                     groups.add(SignInProvider.entry(path, SignInProvider.text(group.get("avatar_url")), id));
                 }
             }

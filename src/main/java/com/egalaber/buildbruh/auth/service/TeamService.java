@@ -22,7 +22,7 @@ public class TeamService {
         return teamRepository.findById(id);
     }
 
-    public Optional<Team> byProviderId(String provider, long providerId) {
+    public Optional<Team> byProviderId(String provider, String providerId) {
         return teamRepository.findOne(TeamSpecs.byProvider(provider).and(TeamSpecs.byProviderId(providerId)));
     }
 
@@ -30,7 +30,7 @@ public class TeamService {
      * Records an organisation: creates its Team the first time, and every time overwrites login and avatar. The id and
      * the first-seen time stay.
      */
-    public Team seen(String provider, long providerId, String login, String avatarUrl) {
+    public Team seen(String provider, String providerId, String login, String avatarUrl) {
         // The column is timestamp(6): truncate to its precision so the value kept equals the value read back
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Team team = byProviderId(provider, providerId).orElseGet(() -> newTeam(provider, providerId, now));
@@ -39,7 +39,7 @@ public class TeamService {
         return teamRepository.save(team);
     }
 
-    private static Team newTeam(String provider, long providerId, Instant now) {
+    private static Team newTeam(String provider, String providerId, Instant now) {
         Team team = new Team();
         team.setProvider(provider);
         team.setProviderId(providerId);
