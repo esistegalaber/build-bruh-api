@@ -101,15 +101,15 @@ class SignedInUserSpec extends BaseGitHubSignInSpec {
         response.headers().firstValue('Location').isEmpty()
     }
 
-    // TC7
-    def "The user contract is not served: not under /openapi, not under /auth-openapi, while the public one is"() {
-        expect: 'the user contract exists where the task puts it, so the 404s below are not just a missing file'
+    // TC7, updated by task api-on-released-contract: the public contract is not served any more either
+    def "Neither contract is served: the user contract not under /openapi or /auth-openapi, the public one not under /openapi"() {
+        expect: 'the user contract is on the classpath, so the 404s below are not just a missing file'
         getClass().getResource('/auth-openapi/build-bruh-user.yaml') != null
 
         and:
         get('/openapi/build-bruh-user.yaml').statusCode() == 404
         get('/auth-openapi/build-bruh-user.yaml').statusCode() == 404
-        get('/openapi/build-bruh-api.yaml').statusCode() == 200
+        get('/openapi/build-bruh-api.yaml').statusCode() != 200
     }
 
     /** Signs in against the mock GitHub and returns the session cookie the browser holds afterwards. */
