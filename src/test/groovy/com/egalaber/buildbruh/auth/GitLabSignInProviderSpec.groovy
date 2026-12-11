@@ -40,7 +40,7 @@ class GitLabSignInProviderSpec extends Specification {
         then:
         organisations.read()
         organisations.entries()*.login == ['acme', 'big', 'odd-avatar']
-        organisations.entries()*.id*.longValue() == [7L, 5_000_000_000L, 10L]
+        organisations.entries()*.id == ['7', '5000000000', '10']
         organisations.entries()*.avatarUrl == ['https://gitlab.example/g/acme.png', null, null]
     }
 
@@ -69,7 +69,7 @@ class GitLabSignInProviderSpec extends Specification {
         Map solo = provider.soloTeam([id: 42, username: 'tanuki', avatar_url: 'https://gitlab.example/a.png'], MockGitLab.ACCESS_TOKEN)
 
         then:
-        solo == [login: 'tanuki', avatarUrl: 'https://gitlab.example/a.png', id: 500L]
+        solo == [login: 'tanuki', avatarUrl: 'https://gitlab.example/a.png', id: '500']
     }
 
     def "A username is encoded in the namespace address"() {
@@ -81,7 +81,7 @@ class GitLabSignInProviderSpec extends Specification {
                         .withBody('{"id":77}')))
 
         expect:
-        provider.soloTeam([id: 1, username: 'a b'], MockGitLab.ACCESS_TOKEN).id == 77L
+        provider.soloTeam([id: 1, username: 'a b'], MockGitLab.ACCESS_TOKEN).id == '77'
     }
 
     def "A namespace that can't be read fails the sign-in with only its kind, never GitLab's body"() {
@@ -167,8 +167,8 @@ class GitLabSignInProviderSpec extends Specification {
         OAuth2User loaded = service.loadUser(new OAuth2UserRequest(registration, token))
 
         then:
-        1 * users.signedIn('gitlab', 42L, 'tanuki', 'Tanuki Fox', 'https://a/1') >> new User(id: 1L)
-        1 * memberships.keepOnly(_, 'gitlab', [500L, 7L, 8L] as Set)
+        1 * users.signedIn('gitlab', '42', 'tanuki', 'Tanuki Fox', 'https://a/1') >> new User(id: 1L)
+        1 * memberships.keepOnly(_, 'gitlab', ['500', '7', '8'] as Set)
         loaded.name == 'tanuki'
         loaded.<List<Map>>getAttribute('organisations')*.login == ['tanuki', 'acme', 'beta']
     }

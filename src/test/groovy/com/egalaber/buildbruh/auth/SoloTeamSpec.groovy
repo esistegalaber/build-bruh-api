@@ -121,8 +121,8 @@ class SoloTeamSpec extends BaseGitHubSignInSpec {
     // TC5
     def "Signing in again when GitHub lists no organisation keeps the user a member of the Solo-Team"() {
         given:
-        def user = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        memberships.join(user, 'github', 1L, 'octocat', AVATAR_URL)
+        def user = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        memberships.join(user, 'github', '1', 'octocat', AVATAR_URL)
         assert membersOfSoloTeam() == ['octocat']
         MockGitHub.organisationsAre([])
 
@@ -193,7 +193,7 @@ class SoloTeamSpec extends BaseGitHubSignInSpec {
 
     /** The GitHub ids of the Teams that exist: the Solo-Team of octocat has the id 1. */
     private List<Long> teamIds() {
-        jdbc.queryForList("select provider_id from team where provider = 'github' order by provider_id", Long)
+        jdbc.queryForList("select provider_id from team where provider = 'github' order by provider_id::bigint", Long)
     }
 
     /** The logins of the users that are members of the Team (github, 1), sorted. */
@@ -203,7 +203,7 @@ class SoloTeamSpec extends BaseGitHubSignInSpec {
                 from team_member m
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
-                where t.provider = 'github' and t.provider_id = 1
+                where t.provider = 'github' and t.provider_id = '1'
                 order by u.login
                 ''', String)
     }

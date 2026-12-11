@@ -37,6 +37,16 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    // Stub of the task: the provider ids become text; replaces the numeric signatures
+    public Optional<User> byProviderUserId(String provider, String providerUserId) {
+        throw new UnsupportedOperationException("not implemented");
+    }
+
+    // Stub of the task: the provider ids become text; replaces the numeric signatures
+    public User signedIn(String provider, String providerUserId, String login, String name, String avatarUrl) {
+        throw new UnsupportedOperationException("not implemented");
+    }
+
     private static User newUser(String provider, long providerUserId, Instant now) {
         User user = new User();
         user.setProvider(provider);

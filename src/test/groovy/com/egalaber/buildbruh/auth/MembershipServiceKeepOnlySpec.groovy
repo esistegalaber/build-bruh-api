@@ -35,9 +35,9 @@ class MembershipServiceKeepOnlySpec extends BaseBuildBruhSpec {
 
     def "keepOnly with no ids removes every membership of the provider's Teams, and none of another provider's"() {
         given:
-        User user = users.signedIn('github', 100L, 'octocat', null, null)
-        def acme = memberships.join(user, 'github', 10L, 'acme', null)
-        def other = memberships.join(user, 'other', 10L, 'acme', null)
+        User user = users.signedIn('github', '100', 'octocat', null, null)
+        def acme = memberships.join(user, 'github', '10', 'acme', null)
+        def other = memberships.join(user, 'other', '10', 'acme', null)
 
         when:
         memberships.keepOnly(user, 'github', [] as Set)
@@ -51,11 +51,11 @@ class MembershipServiceKeepOnlySpec extends BaseBuildBruhSpec {
 
     def "keepOnly with every joined id removes nothing"() {
         given:
-        User user = users.signedIn('github', 100L, 'octocat', null, null)
-        def acme = memberships.join(user, 'github', 10L, 'acme', null)
+        User user = users.signedIn('github', '100', 'octocat', null, null)
+        def acme = memberships.join(user, 'github', '10', 'acme', null)
 
         when:
-        memberships.keepOnly(user, 'github', [10L, 30L] as Set)
+        memberships.keepOnly(user, 'github', ['10', '30'] as Set)
         entityManager.flush()
         entityManager.clear()
 

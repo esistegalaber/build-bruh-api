@@ -39,13 +39,13 @@ class UserEndpointImplSpec extends Specification {
         given:
         signedInAs(new OAuth2AuthenticationToken(
                 new DefaultOAuth2User([], [id: 5_000_000_000L, login: 'ada'], 'id'), [], 'github'))
-        User user = new User(provider: 'github', providerUserId: 5_000_000_000L, login: 'ada')
+        User user = new User(provider: 'github', login: 'ada')
 
         when:
         IUser body = endpoint.getSignedInUser()
 
         then:
-        1 * users.byProviderUserId('github', 5_000_000_000L) >> Optional.of(user)
+        1 * users.byProviderUserId('github', '5000000000') >> Optional.of(user)
         body.login() == 'ada'
     }
 

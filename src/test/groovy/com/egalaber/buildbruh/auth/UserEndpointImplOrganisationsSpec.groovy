@@ -22,7 +22,7 @@ class UserEndpointImplOrganisationsSpec extends Specification {
     private List<IOrganisation> organisationsOfSession(Map<String, Object> attributes) {
         SecurityContextHolder.setContext(new SecurityContextImpl(
                 new OAuth2AuthenticationToken(new DefaultOAuth2User([], attributes, 'id'), [], 'github')))
-        users.byProviderUserId('github', 1L) >> Optional.of(new User(provider: 'github', providerUserId: 1L, login: 'ada'))
+        users.byProviderUserId('github', '1') >> Optional.of(new User(provider: 'github', login: 'ada'))
         endpoint.getSignedInUser().organisations()
     }
 

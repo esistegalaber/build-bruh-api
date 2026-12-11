@@ -32,7 +32,7 @@ class GitLabSignInTeamsSpec extends BaseGitLabSignInSpec {
         redirectedTo(response) == apiUrl('/home')
 
         and: 'both Teams exist, though no /api/v1 request was made'
-        jdbc.queryForList("select provider_id from team where provider = 'gitlab' order by provider_id", Long) == [7L, 500L]
+        jdbc.queryForList("select provider_id from team where provider = 'gitlab' order by provider_id::bigint", Long) == [7L, 500L]
 
         and: 'the user is a member of both'
         jdbc.queryForList('''
@@ -41,7 +41,7 @@ class GitLabSignInTeamsSpec extends BaseGitLabSignInSpec {
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
                 where u.provider = 'gitlab' and u.login = ?
-                order by t.provider_id
+                order by t.provider_id::bigint
                 ''', Long, USERNAME) == [7L, 500L]
     }
 }

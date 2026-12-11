@@ -41,7 +41,7 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
         Instant before = Instant.now().minusMillis(1)
 
         when:
-        teams.seen('github', 10L, 'acme', 'https://avatars.example/acme')
+        teams.seen('github', '10', 'acme', 'https://avatars.example/acme')
         Instant after = Instant.now().plusMillis(1)
 
         and:
@@ -50,7 +50,7 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
         then:
         rows.size() == 1
         rows[0].provider == 'github'
-        rows[0].provider_id == 10L
+        rows[0].provider_id == '10'
         rows[0].login == 'acme'
         rows[0].avatar_url == 'https://avatars.example/acme'
         rows[0].id != null
@@ -64,11 +64,11 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
     // TC2
     def "seen again keeps the id and created-at and overwrites login and avatar"() {
         given:
-        teams.seen('github', 10L, 'acme', 'https://avatars.example/acme')
+        teams.seen('github', '10', 'acme', 'https://avatars.example/acme')
         Map<String, Object> first = teamRows()[0]
 
         when:
-        teams.seen('github', 10L, 'acme-corp', 'https://avatars.example/acme-corp')
+        teams.seen('github', '10', 'acme-corp', 'https://avatars.example/acme-corp')
 
         and:
         List<Map<String, Object>> rows = teamRows()
@@ -78,7 +78,7 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
         rows[0].id == first.id
         rows[0].created_at == first.created_at
         rows[0].provider == 'github'
-        rows[0].provider_id == 10L
+        rows[0].provider_id == '10'
         rows[0].login == 'acme-corp'
         rows[0].avatar_url == 'https://avatars.example/acme-corp'
     }
@@ -86,7 +86,7 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
     // TC3
     def "An avatar that is null is stored as null"() {
         when:
-        teams.seen('github', 10L, 'acme', null)
+        teams.seen('github', '10', 'acme', null)
 
         and:
         List<Map<String, Object>> rows = teamRows()
@@ -100,16 +100,16 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
     // TC4
     def "Two provider ids give two Teams, and the same provider and provider id can't be inserted twice"() {
         when:
-        teams.seen('github', 10L, 'acme', null)
-        teams.seen('github', 11L, 'globex', null)
+        teams.seen('github', '10', 'acme', null)
+        teams.seen('github', '11', 'globex', null)
 
         then:
-        teamRows()*.provider_id == [10L, 11L]
+        teamRows()*.provider_id == ['10', '11']
 
         when:
         jdbcTemplate.update('''
                 insert into team (provider, provider_id, login, avatar_url, created_at)
-                values ('github', 10, 'impostor', null, now())
+                values ('github', '10', 'impostor', null, now())
                 ''')
 
         then:

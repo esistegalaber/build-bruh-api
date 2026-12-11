@@ -48,8 +48,8 @@ class TeamCredentialFilterEdgeSpec extends BaseBuildBruhSpec {
         // BaseBuildBruhSpec puts test-team into the context; these specs start without a request's Team
         SecurityContextHolder.clearContext()
         filter = new TeamCredentialFilter(tokens, users, memberships)
-        octocat = users.signedIn('github', 1L, 'octocat', 'The Octocat', null)
-        acme = teams.seen('github', 10L, 'acme', null)
+        octocat = users.signedIn('github', '1', 'octocat', 'The Octocat', null)
+        acme = teams.seen('github', '10', 'acme', null)
     }
 
     def cleanup() {
@@ -215,9 +215,9 @@ class TeamCredentialFilterEdgeSpec extends BaseBuildBruhSpec {
                 id: userId,
                 login: 'octocat',
                 organisations: [
-                        [login: 'octocat', avatarUrl: null, id: userId],
-                        [login: 'acme', avatarUrl: null, id: 10L],
-                        [login: 'beta', avatarUrl: null, id: 20L]]]
+                        [login: 'octocat', avatarUrl: null, id: String.valueOf(userId)],
+                        [login: 'acme', avatarUrl: null, id: '10'],
+                        [login: 'beta', avatarUrl: null, id: '20']]]
         def principal = new DefaultOAuth2User([new SimpleGrantedAuthority('OAUTH2_USER')], attributes, 'id')
         SecurityContextHolder.context.authentication =
                 new OAuth2AuthenticationToken(principal, principal.authorities, 'github')

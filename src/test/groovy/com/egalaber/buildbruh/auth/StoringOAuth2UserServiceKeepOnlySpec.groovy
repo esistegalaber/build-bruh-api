@@ -22,7 +22,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
     UserService users = Mock()
     MembershipService memberships = Mock()
     OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate = Mock()
-    User stored = new User(id: 1L, provider: 'github', providerUserId: 1L, login: 'ada')
+    User stored = new User(id: 1L, provider: 'github', providerUserId: '1', login: 'ada')
 
     private static OAuth2UserRequest request() {
         def registration = CommonOAuth2Provider.GITHUB.getBuilder('github').clientId('id').clientSecret('secret').build()
@@ -49,7 +49,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.keepOnly(stored, 'github', [1L, 10L, 5_000_000_000L] as Set)
+        1 * memberships.keepOnly(stored, 'github', ['1', '10', '5000000000'] as Set)
     }
 
     def "After a successful call listing nothing keepOnly gets only the user's own id"() {
@@ -61,7 +61,7 @@ class StoringOAuth2UserServiceKeepOnlySpec extends Specification {
         service.loadUser(request())
 
         then:
-        1 * memberships.keepOnly(stored, 'github', [1L] as Set)
+        1 * memberships.keepOnly(stored, 'github', ['1'] as Set)
     }
 
     def "After a failed call keepOnly is not called"() {

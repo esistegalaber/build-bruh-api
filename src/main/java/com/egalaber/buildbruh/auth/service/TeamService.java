@@ -39,6 +39,16 @@ public class TeamService {
         return teamRepository.save(team);
     }
 
+    // Stub of the task: the provider ids become text; replaces the numeric signatures
+    public Optional<Team> byProviderId(String provider, String providerId) {
+        throw new UnsupportedOperationException("not implemented");
+    }
+
+    // Stub of the task: the provider ids become text; replaces the numeric signatures
+    public Team seen(String provider, String providerId, String login, String avatarUrl) {
+        throw new UnsupportedOperationException("not implemented");
+    }
+
     private static Team newTeam(String provider, long providerId, Instant now) {
         Team team = new Team();
         team.setProvider(provider);

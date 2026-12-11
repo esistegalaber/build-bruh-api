@@ -80,8 +80,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
 
     def "The organisation is matched ignoring case when listing"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken created = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
         String cookie = signIn()
 
         when:
@@ -94,8 +94,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
 
     def "A member of the Team since sign-in revokes one of its tokens, and no second membership is added"() {
         given:
-        User creator = users.signedIn('github', 2L, 'hubot', 'Hubot', AVATAR_URL)
-        CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '2', 'hubot', 'Hubot', AVATAR_URL)
+        CreatedToken created = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
         String cookie = signIn()
 
         when:
@@ -109,8 +109,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
 
     def "A session that holds no organisation, because GitHub's answer could not be read, gets 404 on revoke and 403 on list"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken created = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
         MockGitHub.organisationsFailWith(500)
         String cookie = signIn()
 
@@ -141,8 +141,8 @@ class TokenEndpointEdgeSpec extends BaseGitHubSignInSpec {
 
     def "Revoking a token again logs nothing more"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken created = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
         String cookie = signIn()
 
         when:

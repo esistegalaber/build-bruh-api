@@ -152,9 +152,9 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
     // TC5
     def "Listing acme's tokens answers its two, newest first, revoked included, with the six properties and no secret"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        Team acme = teams.seen('github', 10L, 'acme', null)
-        Team beta = teams.seen('github', 20L, 'beta', null)
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        Team acme = teams.seen('github', '10', 'acme', null)
+        Team beta = teams.seen('github', '20', 'beta', null)
         CreatedToken older = tokens.create(acme, creator, 'older')
         CreatedToken newer = tokens.create(acme, creator, 'newer')
         tokens.create(beta, creator, 'elsewhere')
@@ -230,8 +230,8 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
     // TC8
     def "Revoking an acme token answers 204 and ends it; revoking again answers 204 and changes nothing"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken created = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken created = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
         long id = created.token().id
         String cookie = signIn()
 
@@ -258,8 +258,8 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
     // TC9
     def "Revoking a token of a Team outside the session, or an unknown token, answers 404 with IExceptionInfo"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken foreign = tokens.create(teams.seen('github', 30L, 'zeta', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken foreign = tokens.create(teams.seen('github', '30', 'zeta', null), creator, 'CI')
         String cookie = signIn()
 
         when:
@@ -280,8 +280,8 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
     // TC10
     def "Without a session POST, GET and DELETE answer an empty 401"() {
         given:
-        User creator = users.signedIn('github', 1L, 'octocat', 'The Octocat', AVATAR_URL)
-        CreatedToken existing = tokens.create(teams.seen('github', 10L, 'acme', null), creator, 'CI')
+        User creator = users.signedIn('github', '1', 'octocat', 'The Octocat', AVATAR_URL)
+        CreatedToken existing = tokens.create(teams.seen('github', '10', 'acme', null), creator, 'CI')
 
         when:
         HttpResponse<String> post = create(null, [organisation: 'acme', name: 'CI'])
@@ -415,8 +415,8 @@ class TokenEndpointImplSpec extends BaseGitHubSignInSpec {
                 from team_member m
                 join team t on t.id = m.team_id
                 join app_user u on u.id = m.user_id
-                where t.provider = 'github' and t.provider_id = ?
+                where t.provider = 'github' and t.provider_id::text = ?
                 order by u.login
-                ''', String, organisationId)
+                ''', String, String.valueOf(organisationId))
     }
 }

@@ -40,6 +40,11 @@ public class MembershipService {
         return team;
     }
 
+    // Stub of the task: the provider ids become text; replaces the numeric signature
+    public Team join(User user, String provider, String organisationId, String login, String avatarUrl) {
+        throw new UnsupportedOperationException("not implemented");
+    }
+
     public boolean isMember(User user, Team team) {
         return teamMemberRepository.exists(TeamMemberSpecs.byUser(user).and(TeamMemberSpecs.byTeam(team)));
     }
