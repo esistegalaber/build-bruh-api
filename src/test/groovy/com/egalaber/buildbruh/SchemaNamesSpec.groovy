@@ -19,6 +19,9 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             deployment                    : ['data', 'deployed_at', 'id', 'server_id', 'team_id', 'version'],
             project                       : ['active', 'id', 'name', 'team_id', 'version'],
             server                        : ['description', 'id', 'name', 'nick_name', 'team_id', 'version'],
+            spring_session                : ['creation_time', 'expiry_time', 'last_access_time', 'max_inactive_interval',
+                                             'primary_id', 'principal_name', 'session_id'],
+            spring_session_attributes     : ['attribute_bytes', 'attribute_name', 'session_primary_id'],
             team                          : ['avatar_url', 'created_at', 'id', 'login', 'provider', 'provider_id', 'version'],
             team_member                   : ['id', 'joined_at', 'team_id', 'user_id', 'version'],
             token                         : ['created_at', 'created_by', 'id', 'name', 'prefix', 'revoked_at', 'secret_hash',
@@ -37,6 +40,8 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
             deployment                    : ['fk_deploy_server', 'fk_deployment_team', 'idx_deployment_data'],
             project                       : ['fk_project_team'],
             server                        : ['fk_server_team', 'unq_server_name'],
+            spring_session                : ['idx_spring_session_expiry_time', 'idx_spring_session_principal_name',
+                                             'unq_spring_session_session_id'],
             team                          : ['unq_team_provider_id'],
             team_member                   : ['unq_team_member_team_user'],
             token                         : ['unq_token_secret_hash']
@@ -173,7 +178,7 @@ class SchemaNamesSpec extends BaseBuildBruhSpec {
         definitions.first().toLowerCase().contains('using gin (data jsonb_path_ops)')
     }
 
-    // TC4 (updated by task filter-builds-by-data: the index on build.data; by task optimistic-locking: version; by task filter-deployments-by-data: the index on deployment.data)
+    // TC4 (updated by task 02-spring-session-jdbc: spring_session and spring_session_attributes; by task filter-builds-by-data: the index on build.data; by task optimistic-locking: version; by task filter-deployments-by-data: the index on deployment.data)
     def "The application tables, their columns and indexes are named as the schema says"() {
         when:
         List<Map<String, Object>> columnRows = jdbcTemplate.queryForList("""
