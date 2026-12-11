@@ -26,7 +26,6 @@
     <properties>
         <revision>1.0-SNAPSHOT</revision>
         <java.version>25</java.version>
-        <swagger-ui.version>5.36.0</swagger-ui.version>
         <spock.version>2.5-groovy-5.0</spock.version>
         <equalsverifier.version>4.5.2</equalsverifier.version>
         <wiremock.version>3.13.2</wiremock.version>
@@ -39,6 +38,9 @@
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <!-- The released build-bruh-dsl the specs run against; a bump is deliberate (Dependabot ignores it) -->
         <build-bruh-dsl.version>0.3.0</build-bruh-dsl.version>
+        <!-- The released build-bruh-contract the API is generated from, and the one place that names its version; a bump
+             is deliberate (Dependabot ignores it). -Dbuild-bruh-contract.version=<v> builds against another one. -->
+        <build-bruh-contract.version>1.0.0</build-bruh-contract.version>
 
         <!-- PostgreSQL image used by the Testcontainers test database; override with -Dtest.postgresql.image=... -->
         <test.postgresql.image>postgres:18</test.postgresql.image>
@@ -52,16 +54,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
-        </dependency>
-        <!-- Swagger UI for the contract (static/swagger-ui/index.html); the locator allows version-less /webjars URLs -->
-        <dependency>
-            <groupId>org.webjars</groupId>
-            <artifactId>swagger-ui</artifactId>
-            <version>${swagger-ui.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.webjars</groupId>
-            <artifactId>webjars-locator-lite</artifactId>
         </dependency>
         <!-- Sign in with GitHub (#68): OAuth2 login; nothing requires sign-in yet -->
         <dependency>
@@ -112,6 +104,13 @@
         </dependency>
 
         <!-- Test -->
+        <!-- The contracts as a jar, for ContractSpec; test scope, so the YAMLs reach neither the app jar nor the image -->
+        <dependency>
+            <groupId>com.egalaber.buildbruh</groupId>
+            <artifactId>build-bruh-contract</artifactId>
+            <version>${build-bruh-contract.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -171,6 +170,34 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <!-- GitHub Packages of the owner: build-bruh-contract and build-bruh-dsl. It needs a token even to read (server id
+         github in ~/.m2/settings.xml locally, see the README; the PACKAGES_TOKEN secret in CI). -->
+    <repositories>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/esistegalaber/*</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <!-- the contract jar is a dependency of openapi-generator-maven-plugin: plugin dependencies resolve only from here -->
+        <pluginRepository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/esistegalaber/*</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
 
     <build>
         <plugins>
@@ -288,11 +315,20 @@
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
                 <version>${openapi-generator.version}</version>
+                <dependencies>
+                    <!-- The contracts, read from the classpath by both executions (inputSpec) -->
+                    <dependency>
+                        <groupId>com.egalaber.buildbruh</groupId>
+                        <artifactId>build-bruh-contract</artifactId>
+                        <version>${build-bruh-contract.version}</version>
+                    </dependency>
+                </dependencies>
                 <executions>
                     <!--
                       Contract first: the endpoint interfaces (api.v1, one per tag, e.g. BuildsApi) and the API model
-                      records (api.model) are generated from the contract into target/generated-sources/openapi.
-                      Change the contract, then implement the regenerated interfaces in api.v1.impl.
+                      records (api.model) are generated from the contract of the build-bruh-contract jar into
+                      target/generated-sources/openapi. The contract changes there; bump build-bruh-contract.version,
+                      then implement the regenerated interfaces in api.v1.impl.
                     -->
                     <execution>
                         <id>api-from-contract</id>
@@ -301,7 +337,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>${project.basedir}/src/main/resources/openapi/build-bruh-api.yaml</inputSpec>
+                            <inputSpec>openapi/build-bruh-api.yaml</inputSpec>
                             <generatorName>spring</generatorName>
                             <output>${project.build.directory}/generated-sources/openapi</output>
                             <apiPackage>com.egalaber.buildbruh.api.v1</apiPackage>
@@ -324,7 +360,7 @@
                                 <useBeanValidation>false</useBeanValidation>
                                 <!-- enums accept any case, e.g. sortDirection "desc" (the UI sends lowercase) -->
                                 <useEnumCaseInsensitive>true</useEnumCaseInsensitive>
-                                <!-- the docs are the contract itself (served at /openapi/build-bruh-api.yaml), not annotations -->
+                                <!-- the docs are the contract itself (build-bruh-contract), not annotations -->
                                 <documentationProvider>none</documentationProvider>
                                 <annotationLibrary>none</annotationLibrary>
                                 <dateLibrary>java8</dateLibrary>
@@ -339,8 +375,8 @@
                         </configuration>
                     </execution>
                     <!--
-                      The UI's own user contract (auth.api, auth.api.model): outside the served openapi/ folder, so it is
-                      neither served nor in Swagger UI. Same options as api-from-contract.
+                      The UI's own user contract (auth.api, auth.api.model), from the same jar. Same options as
+                      api-from-contract.
                     -->
                     <execution>
                         <id>user-from-contract</id>
@@ -349,7 +385,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>${project.basedir}/src/main/resources/auth-openapi/build-bruh-user.yaml</inputSpec>
+                            <inputSpec>auth-openapi/build-bruh-user.yaml</inputSpec>
                             <generatorName>spring</generatorName>
                             <output>${project.build.directory}/generated-sources/auth-openapi</output>
                             <apiPackage>com.egalaber.buildbruh.auth.api</apiPackage>
@@ -372,7 +408,7 @@
                                 <useBeanValidation>false</useBeanValidation>
                                 <!-- enums accept any case, e.g. sortDirection "desc" (the UI sends lowercase) -->
                                 <useEnumCaseInsensitive>true</useEnumCaseInsensitive>
-                                <!-- the docs are the contract itself (not served for this one), not annotations -->
+                                <!-- the docs are the contract itself (build-bruh-contract), not annotations -->
                                 <documentationProvider>none</documentationProvider>
                                 <annotationLibrary>none</annotationLibrary>
                                 <dateLibrary>java8</dateLibrary>
@@ -384,29 +420,6 @@
                             <importMappings>
                                 <importMapping>Instant=java.time.Instant</importMapping>
                             </importMappings>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- Copies the contract to target/openapi/, for the api-docs CI artifact (redoc-docs.sh adds the HTML page) -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>contract-to-api-docs</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/openapi</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>${project.basedir}/src/main/resources/openapi</directory>
-                                </resource>
-                            </resources>
                         </configuration>
                     </execution>
                 </executions>
@@ -471,9 +484,7 @@
     </build>
 
     <profiles>
-        <!-- The specs' database state: build-bruh-dsl (a test dependency) and the GitHub Packages repository it comes
-             from, which needs a token even to read (server id github in ~/.m2/settings.xml locally, see the README;
-             the DSL_PACKAGES_TOKEN secret in CI). -->
+        <!-- The specs' database state: build-bruh-dsl (a test dependency), from the GitHub Packages repository above. -->
         <profile>
             <id>dsl</id>
             <activation>
@@ -482,18 +493,6 @@
                     <name>!dsl.off</name>
                 </property>
             </activation>
-            <repositories>
-                <repository>
-                    <id>github</id>
-                    <url>https://maven.pkg.github.com/esistegalaber/build-bruh-dsl</url>
-                    <releases>
-                        <enabled>true</enabled>
-                    </releases>
-                    <snapshots>
-                        <enabled>false</enabled>
-                    </snapshots>
-                </repository>
-            </repositories>
             <dependencies>
                 <!-- Declares the database state of each spec (BuildBruhState); from GitHub Packages, or from ~/.m2 after
                      ./mvnw install in the build-bruh-dsl checkout at the same version -->

@@ -13,7 +13,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Implements {@link UserApi}, which is generated from the user contract ({@code auth-openapi/build-bruh-user.yaml}).
+ * Implements {@link UserApi}, which is generated from build-bruh-contract ({@code auth-openapi/build-bruh-user.yaml}).
  * {@link SecurityConfig} lets only signed-in sessions get here.
  */
 @RestController

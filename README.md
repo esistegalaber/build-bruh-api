@@ -68,19 +68,15 @@ curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/projects
 curl -s -b "JSESSIONID=$SESSION" -H 'X-Build-Bruh-Team: acme' http://localhost:8080/api/v1/projects
 ```
 
-`/api/auth/**`, `/actuator/health/**`, Swagger UI and `/openapi/*.yaml` need neither. The data is still shared between Teams.
+`/api/auth/**` and `/actuator/health/**` need neither. The data is still shared between Teams.
 
 ## API overview
 
-All endpoints live under `/api/v1`. The API is defined contract first: the OpenAPI contract
-[`src/main/resources/openapi/build-bruh-api.yaml`](src/main/resources/openapi/build-bruh-api.yaml) is the source of
-the API surface, and the build generates the endpoint interfaces and API models from it. The running app serves the
-contract at `/openapi/build-bruh-api.yaml` and shows it in Swagger UI at
-<http://localhost:8080/swagger-ui/index.html>.
-
-For static docs, `./redoc-docs.sh` (needs Node) renders the contract with [Redocly](https://redocly.com/redoc-ce)
-into a self-contained page at `target/openapi/redoc/index.html`; `./mvnw package` copies the contract next to it.
-CI publishes both as the `api-docs` build artifact.
+All endpoints live under `/api/v1`. The API is defined contract first, and the contract lives in
+[build-bruh-contract](https://github.com/esistegalaber/build-bruh-contract), not here: the build generates the
+endpoint interfaces and API models from its released jar (`com.egalaber.buildbruh:build-bruh-contract`, the pom property
+`build-bruh-contract.version`: see [The contract](#the-contract)). The running app serves neither the contract nor docs
+of it; read the contract, and its licence, in that repo.
 
 | Area          | Endpoints                                                                                              |
 |---------------|--------------------------------------------------------------------------------------------------------|
@@ -94,12 +90,12 @@ CI publishes both as the `api-docs` build artifact.
 
 ## Tech stack
 
-Java 25, Spring Boot 4, Spring Data JPA / Hibernate, PostgreSQL 18 with Flyway migrations, OpenAPI contract first (openapi-generator, Swagger UI).
+Java 25, Spring Boot 4, Spring Data JPA / Hibernate, PostgreSQL 18 with Flyway migrations, OpenAPI contract first (openapi-generator, from build-bruh-contract).
 Tests are Spock specifications that run against a PostgreSQL 18 started by Testcontainers.
 
 ## Build
 
-Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs also need build-bruh-dsl, which Maven fetches from GitHub Packages: see [Specs and their database state](#specs-and-their-database-state) for the credentials.
+Requires JDK 25 or newer, and a running Docker daemon for the tests. The build needs build-bruh-contract (it generates the API from it) and the specs build-bruh-dsl, which Maven fetches from GitHub Packages: see [The contract](#the-contract) for the credentials.
 
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
@@ -107,15 +103,40 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The specs a
 
 ## CI
 
-CI is built from the shared stages of [build-bruh-workflows](https://github.com/esistegalaber/build-bruh-workflows) (its README lists each stage and its inputs), plus the API docs, the one step only this repo needs. Every stage only calls this repo's own commands, so each build, test and check also runs locally without that repo. The stages are pinned to a release by its full commit SHA (`# vX.Y.Z` names the version); Dependabot's `github-actions` updates bump the pin. Because that repo is private, the `github-actions` entry in `.github/dependabot.yml` reads it through a `git` registry, with the Dependabot secret `BUILD_BRUH_WORKFLOWS_TOKEN` (Settings → Secrets and variables → Dependabot; not an Actions secret): a fine-grained token with Contents read-only on build-bruh-workflows only. When it expires, Dependabot's `github_actions` run fails with "Either the repo doesn't exist, or Dependabot doesn't have access to it" and bumps nothing: create a new token with the same scope and replace the secret's value, then trigger the run (Insights → Dependency graph → Dependabot → Check for updates). Until then, bump the pin by hand as that README's "Moving to a new version" says. Tool versions (Trivy, gitleaks, Semgrep, actionlint, zizmor, diff-cover) are set only there.
+CI is built from the shared stages of [build-bruh-workflows](https://github.com/esistegalaber/build-bruh-workflows) (its README lists each stage and its inputs), Every stage only calls this repo's own commands, so each build, test and check also runs locally without that repo. The stages are pinned to a release by its full commit SHA (`# vX.Y.Z` names the version); Dependabot's `github-actions` updates bump the pin. Because that repo is private, the `github-actions` entry in `.github/dependabot.yml` reads it through a `git` registry, with the Dependabot secret `BUILD_BRUH_WORKFLOWS_TOKEN` (Settings → Secrets and variables → Dependabot; not an Actions secret): a fine-grained token with Contents read-only on build-bruh-workflows only. When it expires, Dependabot's `github_actions` run fails with "Either the repo doesn't exist, or Dependabot doesn't have access to it" and bumps nothing: create a new token with the same scope and replace the secret's value, then trigger the run (Insights → Dependency graph → Dependabot → Check for updates). Until then, bump the pin by hand as that README's "Moving to a new version" says. Tool versions (Trivy, gitleaks, Semgrep, actionlint, zizmor, diff-cover) are set only there.
 
 | Workflow | Runs on | What |
 |---|---|---|
-| `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate, the API docs (`./redoc-docs.sh`, artifact `api-docs`); `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
+| `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate; `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
 | `release.yml` | `vX.Y.Z` tags, hand-started runs on `main` | `check.yml`, then the Image stage with `publish: true`, which packs the jar that run tested (see [Run as Docker service](#run-as-docker-service)) |
 | `ghcr-cleanup.yml` | weekly, by hand | the Image cleanup stage |
 
 A new push to a PR cancels its running `check.yml`. The checks are the same as before, except that there is no image smoke test in CI. Only `release.yml` holds `packages: write`.
+
+## The contract
+
+The API holds no contract of its own. It generates its interfaces and models from `com.egalaber.buildbruh:build-bruh-contract` (`openapi/build-bruh-api.yaml` and `auth-openapi/build-bruh-user.yaml` of its jar, read from the classpath by both `openapi-generator-maven-plugin` executions), at the version of the pom property `build-bruh-contract.version`, the one place that names it. The jar is also a `test` dependency (`ContractSpec` reads both contracts from it); it never reaches the app jar or the image. To change the contract, change build-bruh-contract and release it; then bump the property here by hand (Dependabot ignores it) and implement what the compiler asks for.
+
+GitHub Packages needs a token even to read, so set it up once, either way (the same goes for build-bruh-dsl, see [Specs and their database state](#specs-and-their-database-state)):
+
+- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml` (the id of the one repository, `https://maven.pkg.github.com/esistegalaber/*`, that serves every package of the owner; declared as a plugin repository too, for the generator's contract dependency):
+
+  ```xml
+  <settings>
+    <servers>
+      <server>
+        <id>github</id>
+        <username>YOUR_GITHUB_LOGIN</username>
+        <password>THE_TOKEN</password>
+      </server>
+    </servers>
+  </settings>
+  ```
+
+- **A local contract,** for a contract change that isn't released yet: `./mvnw install` in the build-bruh-contract checkout (its `./install-local.sh` builds every client too) puts the jar into `~/.m2`, where Maven finds it without asking GitHub. It installs the version of that checkout's pom (`${revision}`; `-Drevision=1.1.0-rc.1` picks another): build here against it with the same version in the pom, or without editing it: `./mvnw verify -Dbuild-bruh-contract.version=<version>`.
+- **A release candidate:** a PR that needs an unreleased contract sets the property to `X.Y.Z-rc.N` (an rc published by build-bruh-contract) and moves it to `X.Y.Z` before the merge.
+
+CI resolves both packages with the repo secret `PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read them. The Dockerfile only packs a built jar, so `docker build .` needs no credentials.
 
 ## Coverage gate
 
@@ -146,25 +167,7 @@ A false positive is suppressed only through the tool's ignore file in the repo r
 
 ## Specs and their database state
 
-Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`). GitHub Packages needs a token even to read, so set it up once, either way:
-
-- **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml`:
-
-  ```xml
-  <settings>
-    <servers>
-      <server>
-        <id>github</id>
-        <username>YOUR_GITHUB_LOGIN</username>
-        <password>THE_TOKEN</password>
-      </server>
-    </servers>
-  </settings>
-  ```
-
-- **A local install:** `git checkout v<version>` in the build-bruh-dsl checkout (the version the pom names), then `./mvnw install` there. Maven finds it in `~/.m2` and never asks GitHub for it.
-
-CI builds with the repo secret `DSL_PACKAGES_TOKEN`, a classic PAT with `read:packages`: Maven packages are scoped to their own repo, so this repo's `GITHUB_TOKEN` can't read the DSL. The dependency and its repository sit in the pom's profile `dsl`, on by default. The Dockerfile only packs a built jar, so `docker build .` needs no credentials. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
+Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`), through the same repository and credentials as the contract (token or local install: see [The contract](#the-contract); for the DSL, `git checkout v<version>` in the build-bruh-dsl checkout, then `./mvnw install` there). Its dependency sits in the pom profile `dsl`, on by default. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
 
 `StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 
@@ -453,4 +456,4 @@ version comes from the tag only: `pom.xml` stays at `1.0-SNAPSHOT` and is never 
 
 build-bruh-api is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`) from `v0.6.0` on. Releases up to `v0.5.0` stay under Apache 2.0.
 
-The API contract (`src/main/resources/openapi/build-bruh-api.yaml`) and any copy of it, such as `api/build-bruh-api.yaml` in build-bruh-ui and build-bruh-cli, stay under Apache 2.0, so anyone may build a client from it without AGPL obligations.
+The API contract lives in [build-bruh-contract](https://github.com/esistegalaber/build-bruh-contract), which says under which licence it is published.

@@ -87,8 +87,8 @@ class TeamCredentialSpec extends BaseRestSpec {
         'a Bearer without value' | ['Not a Bearer token', 'Unknown or revoked token']
     }
 
-    // TC7 (guard)
-    def "Without credentials the sign-in user answers an empty 401, health, the contract and Swagger UI answer 200"() {
+    // TC7 (guard), updated by task api-on-released-contract: the contract and Swagger UI are not served any more
+    def "Without credentials the sign-in user answers an empty 401 and health answers 200, the contract and Swagger UI no 200"() {
         when:
         ResponseEntity<String> user = getOutside('/api/auth/user')
         ResponseEntity<String> liveness = getOutside('/actuator/health/liveness')
@@ -99,8 +99,8 @@ class TeamCredentialSpec extends BaseRestSpec {
         user.statusCode.value() == 401
         !user.body
         liveness.statusCode.value() == 200
-        contract.statusCode.value() == 200
-        swagger.statusCode.value() == 200
+        contract.statusCode.value() != 200
+        swagger.statusCode.value() != 200
     }
 
     // TC9
