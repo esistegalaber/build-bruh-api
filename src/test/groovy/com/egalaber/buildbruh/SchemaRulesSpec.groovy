@@ -93,7 +93,8 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         foreignKeys.sort() == (ENTITY_TABLES + ['team_member', 'token']).sort()
     }
 
-    def "The unique indexes start with team_id, and each entity table has an index on team_id"() {
+    // TC1
+    def "The unique indexes start with team_id, and each entity table has an index starting with team_id"() {
         when:
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
                 select i.relname as index_name, t.relname as table_name, ix.indisunique as is_unique,
@@ -116,10 +117,13 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         byIndex['unq_env_name'] == 'build_set_template (team_id, name) unique'
         byIndex['idx_project_branch'] == 'build_number (team_id, project, branch) unique'
         byIndex['idx_build_project_branch_number'] == 'build (team_id, project, branch, build_number) unique'
+        byIndex['uq_project_team_name'] == 'project (team_id, name) unique'
+        byIndex['uq_branch_team_project_name'] == 'branch (team_id, project_id, name) unique'
 
-        and: 'every entity table has its index fk_<table>_team'
-        ENTITY_TABLES.collectEntries { [(it): byIndex["fk_${it}_team".toString()]] } ==
-                ENTITY_TABLES.collectEntries { [(it): "${it} (team_id)".toString()] }
+        and: 'every entity table has an index whose first column is team_id'
+        ENTITY_TABLES.findAll { table ->
+            !rows.any { it.table_name == table && it.columns.toString().split(', ')[0] == 'team_id' }
+        } == []
     }
 
     // Spring Session's tables are excluded: it matches session ids and attribute names exactly, so they have no collation
