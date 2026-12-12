@@ -12,19 +12,11 @@ import org.testcontainers.utility.DockerImageName
  * The field is static, so one container is shared by every test context in the JVM.
  * The image comes from the {@code test.postgresql.image} Maven property
  * (set in pom.xml, passed via Surefire); there is no fallback in this class.
- * A leftover {@code TEST_DB} environment variable from earlier versions is ignored.
  */
 class TestDatabase {
 
     @ServiceConnection
-    static final JdbcDatabaseContainer DATABASE = choose(System.getenv('TEST_DB'))
-
-    /**
-     * The PostgreSQL container, whatever {@code TEST_DB} says: the argument is ignored.
-     */
-    static JdbcDatabaseContainer choose(String ignoredTestDb) {
-        new PostgreSQLContainer(image('test.postgresql.image'))
-    }
+    static final JdbcDatabaseContainer DATABASE = new PostgreSQLContainer(image('test.postgresql.image'))
 
     /** The image the pom names (passed to Surefire as a system property); no fallback, so the pom stays the one place. */
     private static DockerImageName image(String property) {
