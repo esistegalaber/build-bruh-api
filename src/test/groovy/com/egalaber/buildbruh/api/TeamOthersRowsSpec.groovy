@@ -1,5 +1,6 @@
 package com.egalaber.buildbruh.api
 
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
@@ -13,17 +14,11 @@ import org.springframework.http.ResponseEntity
 class TeamOthersRowsSpec extends BaseTeamScopedSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-            buildSet('main') {
-                template('backend', 'main', 1)
-            }
-            server 'testserver'
-            deployment('testserver') {
-                builds 'backend/main#1'
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1).buildSet('main').template('backend', 'main', 1)
+                .server('testserver').deployment('backend/main#1')
+        otherTeam()
     }
 
     /** Every table a request here could change, in a form that can be compared. */
@@ -40,7 +35,7 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
         Map<String, List<Map<String, Object>>> before = snapshot()
 
         when:
-        ResponseEntity<Map> response = other.exchange("${baseUrl()}${path(written)}", method, body == null ? null : new HttpEntity<>(body), Map)
+        ResponseEntity<Map> response = other.exchange("${baseUrl()}${path(this)}", method, body == null ? null : new HttpEntity<>(body), Map)
 
         then:
         response.statusCode.value() == status
@@ -51,11 +46,11 @@ class TeamOthersRowsSpec extends BaseTeamScopedSpec {
 
         where:
         endpoint                                    | method            | path                                    | body                                    | status
-        'GET builds/{id}'                           | HttpMethod.GET    | { w -> "/builds/${w.build('test-team', 'backend', 'main', 1).id}" }                  | null                                    | 404
-        'POST projects/active/{id}'                 | HttpMethod.POST   | { w -> "/projects/active/${w.project('test-team', 'backend').id}" }                  | null                                    | 404
-        'POST projects/inactive/{id}'               | HttpMethod.POST   | { w -> "/projects/inactive/${w.project('test-team', 'backend').id}" }                | null                                    | 404
-        'POST projects/branch-active/{id}'          | HttpMethod.POST   | { w -> "/projects/branch-active/${w.branch('test-team', 'backend', 'main').id}" }    | null                                    | 404
-        'POST projects/branch-inactive/{id}'        | HttpMethod.POST   | { w -> "/projects/branch-inactive/${w.branch('test-team', 'backend', 'main').id}" }  | null                                    | 404
+        'GET builds/{id}'                           | HttpMethod.GET    | { w -> "/builds/${w.buildId('test-team', 'backend', 'main', 1)}" }                  | null                                    | 404
+        'POST projects/active/{id}'                 | HttpMethod.POST   | { w -> "/projects/active/${w.projectId('test-team', 'backend')}" }                  | null                                    | 404
+        'POST projects/inactive/{id}'               | HttpMethod.POST   | { w -> "/projects/inactive/${w.projectId('test-team', 'backend')}" }                | null                                    | 404
+        'POST projects/branch-active/{id}'          | HttpMethod.POST   | { w -> "/projects/branch-active/${w.branchId('test-team', 'backend', 'main')}" }    | null                                    | 404
+        'POST projects/branch-inactive/{id}'        | HttpMethod.POST   | { w -> "/projects/branch-inactive/${w.branchId('test-team', 'backend', 'main')}" }  | null                                    | 404
         'GET build-sets/{name}'                     | HttpMethod.GET    | { w -> '/build-sets/main' }                                                           | null                                    | 404
         'GET build-sets/of/{name}'                  | HttpMethod.GET    | { w -> '/build-sets/of/main' }                                                        | null                                    | 404
         'GET deployments/{serverName}'              | HttpMethod.GET    | { w -> '/deployments/testserver' }                                                    | null                                    | 404

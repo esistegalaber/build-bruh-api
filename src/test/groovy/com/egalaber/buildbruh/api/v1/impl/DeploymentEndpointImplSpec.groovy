@@ -8,6 +8,7 @@ import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IDeploymentSearch
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
+import groovy.transform.TypeChecked
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import org.springframework.http.HttpStatus
@@ -17,25 +18,20 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
 
     /** backend/main builds 1-3, and two deployments of them on testserver, the newer one first. */
     @Override
-    Closure dbState() {
-        return credentials({
-            (1..3).each { n ->
-                build('backend', 'main', n)
-            }
-            server 'testserver'
-            deployment('testserver') {
-                builds 'backend/main#3', 'backend/main#2'
-                deployedAt Instant.now().minus(1, ChronoUnit.DAYS)
-            }
-            deployment('testserver') {
-                builds 'backend/main#1'
-                deployedAt Instant.now().minus(2, ChronoUnit.DAYS)
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam()
+        (1..3).each { n ->
+            build('backend', 'main', n)
+        }
+        server('testserver')
+                .deployment(['backend/main#3', 'backend/main#2'] as String[], deployedAt: Instant.now().minus(1, ChronoUnit.DAYS))
+                .deployment('backend/main#1', deployedAt: Instant.now().minus(2, ChronoUnit.DAYS))
+        otherTeam()
     }
 
-    private Long buildId(long number) {
-        written.build('test-team', 'backend', 'main', number).id
+    private Long mainBuildId(long number) {
+        buildId('test-team', 'backend', 'main', number)
     }
     def "Search"() {
         given:
@@ -58,7 +54,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = "prod-1"
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: buildId(1)), aBuild(id: buildId(2)), aBuild(id: buildId(3))]
+                builds: [aBuild(id: mainBuildId(1)), aBuild(id: mainBuildId(2)), aBuild(id: mainBuildId(3))]
         )
 
         when:
@@ -104,7 +100,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = 'prod-1'
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: buildId(1))]
+                builds: [aBuild(id: mainBuildId(1))]
         )
 
         when: 'creating it and reading it again, as raw JSON'
@@ -127,7 +123,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
     // TC4 (task data-contract), updated by task store-data: the data is stored now
     def "A deployment created with data reads back with that data"() {
         given:
-        Map deployment = [serverName: 'prod-1', builds: [[id: buildId(1)]], data: [a: 1]]
+        Map deployment = [serverName: 'prod-1', builds: [[id: mainBuildId(1)]], data: [a: 1]]
 
         when:
         ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments", deployment, Map)
@@ -146,12 +142,12 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
     def "merge-data-to-builds answers 404 not-found for an unknown deployment and for a deployment of another Team, and changes nothing"() {
         given:
         String url = "${baseUrl()}/deployments/merge-data-to-builds"
-        Long deploymentId = written.deployments('test-team', 'testserver')[0].id
+        Long deploymentId = deploymentIds('test-team', 'testserver')[0]
         Map data = [a: 1]
 
         when:
         ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
-        ResponseEntity<Map> ofAnotherTeam = otherTeam().postForEntity("${url}/${deploymentId}", data, Map)
+        ResponseEntity<Map> ofAnotherTeam = otherTeamClient().postForEntity("${url}/${deploymentId}", data, Map)
         Map deployment = restTemplate.postForEntity("${baseUrl()}/deployments/search", aDeploymentSearch(pageSize: 100), Map)
                 .body.data.find { it.id == deploymentId }
 

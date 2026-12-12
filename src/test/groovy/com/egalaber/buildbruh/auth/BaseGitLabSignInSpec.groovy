@@ -3,6 +3,7 @@ package com.egalaber.buildbruh.auth
 import com.egalaber.buildbruh.api.BaseRestSpec
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+import groovy.transform.TypeChecked
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -33,8 +34,8 @@ abstract class BaseGitLabSignInSpec extends BaseRestSpec {
 
     /** The sign-in specs work with the tables empty, and sign in with sessions, not with the test token. */
     @Override
-    Closure dbState() {
-        return { }
+    @TypeChecked
+    void buildBruhState() {
     }
 
     def setup() {

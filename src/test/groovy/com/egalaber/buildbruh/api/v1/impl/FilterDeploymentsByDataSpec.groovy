@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.api.v1.impl
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -11,16 +12,13 @@ class FilterDeploymentsByDataSpec extends BaseRestSpec {
 
     /** A build, and two deployments of it without data. */
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'base', 1)
-            server 'base-server'
-            2.times {
-                deployment('base-server') {
-                    builds 'backend/base#1'
-                }
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'base', 1).server('base-server')
+        2.times {
+            deployment('backend/base#1')
+        }
+        otherTeam()
     }
 
     // TC1
@@ -138,7 +136,7 @@ class FilterDeploymentsByDataSpec extends BaseRestSpec {
     /** Records a deployment of build 1 on the server (created on the fly) with {@code data}, and returns its id. */
     private long deploy(String serverName, Map data) {
         ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments",
-                [serverName: serverName, builds: [[id: written.build('test-team', 'backend', 'base', 1).id]], data: data], Map)
+                [serverName: serverName, builds: [[id: buildId('test-team', 'backend', 'base', 1)]], data: data], Map)
         assert created.statusCode == HttpStatus.OK
         (created.body.id as Number).longValue()
     }

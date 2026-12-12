@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import java.sql.Connection
 import java.sql.Statement
 import javax.sql.DataSource
@@ -13,8 +14,8 @@ class UnwritableUsersOffSpec extends BaseRestSpec {
     DataSource dataSource
 
     @Override
-    Closure dbState() {
-        return { }
+    @TypeChecked
+    void buildBruhState() {
     }
 
     def "Lifting the failure when it is not on, or twice, changes nothing"() {

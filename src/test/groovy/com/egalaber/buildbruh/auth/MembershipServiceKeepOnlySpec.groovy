@@ -5,6 +5,7 @@ import com.egalaber.buildbruh.auth.domain.User
 import com.egalaber.buildbruh.auth.service.MembershipService
 import com.egalaber.buildbruh.auth.service.TeamService
 import com.egalaber.buildbruh.auth.service.UserService
+import groovy.transform.TypeChecked
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
@@ -27,10 +28,9 @@ class MembershipServiceKeepOnlySpec extends BaseBuildBruhSpec {
 
     /** test-team has no members. */
     @Override
-    Closure dbState() {
-        return {
-            team('test-team') { }
-        }
+    @TypeChecked
+    void buildBruhState() {
+        team('test-team')
     }
 
     def "keepOnly with no ids removes every membership of the provider's Teams, and none of another provider's"() {

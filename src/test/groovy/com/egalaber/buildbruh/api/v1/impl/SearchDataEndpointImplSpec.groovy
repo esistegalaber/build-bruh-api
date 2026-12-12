@@ -2,16 +2,17 @@ package com.egalaber.buildbruh.api.v1.impl
 
 import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.ISearchData
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class SearchDataEndpointImplSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1)
+        otherTeam()
     }
 
     def "SearchData()"() {

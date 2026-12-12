@@ -13,6 +13,7 @@ import com.egalaber.buildbruh.api.model.IExceptionInfo
 import com.egalaber.buildbruh.api.model.IProject
 import com.egalaber.buildbruh.api.model.ISearchData
 import com.egalaber.buildbruh.api.model.IServer
+import groovy.transform.TypeChecked
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -24,14 +25,10 @@ class TeamOwnedWritesSpec extends BaseTeamScopedSpec {
 
     /** The servers testserver, staging and prod-1 of test-team, and other-server of other-team. */
     @Override
-    Closure dbState() {
-        return credentials({
-            server 'testserver'
-            server 'staging'
-            server 'prod-1'
-        }, {
-            server 'other-server'
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().server('testserver').server('staging').server('prod-1')
+        otherTeam().server('other-server')
     }
 
     // TC2

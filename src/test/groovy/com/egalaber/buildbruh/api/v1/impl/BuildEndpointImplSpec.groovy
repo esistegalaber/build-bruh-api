@@ -6,22 +6,24 @@ import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.IBuild
 import com.egalaber.buildbruh.api.model.IBuildSearch
 import com.egalaber.buildbruh.api.model.IBuildSearchResult
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildEndpointImplSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            (1..3).each { n ->
-                build('backend', 'main', n)
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam()
+        (1..3).each { n ->
+            build('backend', 'main', n)
+        }
+        otherTeam()
     }
 
     private Long firstBuildId() {
-        written.build('test-team', 'backend', 'main', 1).id
+        buildId('test-team', 'backend', 'main', 1)
     }
     def "Search"() {
         given:
@@ -161,7 +163,7 @@ class BuildEndpointImplSpec extends BaseRestSpec {
 
         when:
         ResponseEntity<Map> unknown = restTemplate.postForEntity("${url}/-1", data, Map)
-        ResponseEntity<Map> ofAnotherTeam = otherTeam().postForEntity("${url}/${firstBuildId()}", data, Map)
+        ResponseEntity<Map> ofAnotherTeam = otherTeamClient().postForEntity("${url}/${firstBuildId()}", data, Map)
         ResponseEntity<Map> read = restTemplate.getForEntity("${baseUrl()}/builds/${firstBuildId()}", Map)
 
         then:

@@ -5,6 +5,7 @@ import com.egalaber.buildbruh.core.domain.Server
 import com.egalaber.buildbruh.core.repository.BuildRepository
 import com.egalaber.buildbruh.core.repository.ServerRepository
 import com.egalaber.buildbruh.core.service.ServerService
+import groovy.transform.TypeChecked
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.context.SecurityContextHolder
@@ -25,10 +26,10 @@ class TeamGuardSpec extends BaseBuildBruhSpec {
     ServerService serverService
 
     @Override
-    Closure dbState() {
-        return credentials({
-            server 'testserver'
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().server('testserver')
+        otherTeam()
     }
 
     // TC7

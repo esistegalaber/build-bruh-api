@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -8,10 +9,10 @@ import org.springframework.http.ResponseEntity
 class GitLabNotConfiguredSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1)
+        otherTeam()
     }
 
     // TC10 (guard)

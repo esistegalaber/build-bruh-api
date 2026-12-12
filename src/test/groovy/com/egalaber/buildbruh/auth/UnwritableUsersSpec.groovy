@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import java.sql.Connection
 import java.sql.PreparedStatement
 import java.sql.ResultSet
@@ -25,8 +26,8 @@ class UnwritableUsersSpec extends BaseRestSpec {
 
     /** The app tables are empty: the spec writes and reads app_user itself. */
     @Override
-    Closure dbState() {
-        return { }
+    @TypeChecked
+    void buildBruhState() {
     }
 
     // TC1

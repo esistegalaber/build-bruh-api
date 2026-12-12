@@ -6,6 +6,7 @@ import com.egalaber.buildbruh.BaseBuildBruhSpec
 import com.egalaber.buildbruh.api.fault.DataNotFoundException
 import com.egalaber.buildbruh.api.model.IServer
 import com.egalaber.buildbruh.core.domain.Server
+import groovy.transform.TypeChecked
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 
@@ -15,12 +16,10 @@ class ServerServiceTest extends BaseBuildBruhSpec {
     ServerService serverService
 
     @Override
-    Closure dbState() {
-        return credentials({
-            server 'testserver'
-            server 'staging'
-            server 'prod-1'
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().server('testserver').server('staging').server('prod-1')
+        otherTeam()
     }
 
     def "all"() {
@@ -30,7 +29,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
 
     def "ByName"() {
         expect:
-        serverService.byName("prod-1").get().id == written.server('test-team', 'prod-1').id
+        serverService.byName("prod-1").get().id == serverId('test-team', 'prod-1')
     }
 
     def "ByName not found"() {
@@ -43,7 +42,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
         Server existing = serverService.findOrCreate("prod-1")
 
         then:
-        existing.id == written.server('test-team', 'prod-1').id
+        existing.id == serverId('test-team', 'prod-1')
     }
 
     def "FindOrCreate with new"() {
@@ -58,7 +57,7 @@ class ServerServiceTest extends BaseBuildBruhSpec {
         given:
         String newNick = 'Glorious Test-machine'
         String newDescription = 'My private Server'
-        IServer server = aServer(id: written.server('test-team', 'testserver').id, nickName: newNick, description: newDescription)
+        IServer server = aServer(id: serverId('test-team', 'testserver'), nickName: newNick, description: newDescription)
 
         when:
         IServer updated = serverService.updateServerDetails(server)

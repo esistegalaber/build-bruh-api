@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.api.v1.impl
 
 import com.egalaber.buildbruh.api.BaseRestSpec
 import groovy.json.JsonOutput
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -11,14 +12,14 @@ import org.springframework.http.ResponseEntity
 class StoredDataSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1)
+        otherTeam()
     }
 
     private Long declaredBuildId() {
-        written.build('test-team', 'backend', 'main', 1).id
+        buildId('test-team', 'backend', 'main', 1)
     }
 
     /** The limit of the serialized JSON of one {@code data}: 64 KiB. */

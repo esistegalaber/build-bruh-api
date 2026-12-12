@@ -3,16 +3,17 @@ package com.egalaber.buildbruh.api.v1.impl
 import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.IBranch
 import com.egalaber.buildbruh.api.model.IProject
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class ProjectEndpointImplSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1)
+        otherTeam()
     }
 
     def "GetProjectData"() {
@@ -30,7 +31,7 @@ class ProjectEndpointImplSpec extends BaseRestSpec {
 
     def "Toggle Project active"() {
         given:
-        Long projectId = written.project('test-team', 'backend').id
+        Long projectId = projectId('test-team', 'backend')
         String ACTIVATE_URL = "${baseUrl()}/projects/active/${projectId}"
         String DE_ACTIVATE_URL = "${baseUrl()}/projects/inactive/${projectId}"
         String WRONG_ID_URL = "${baseUrl()}/projects/inactive/-1"
@@ -53,7 +54,7 @@ class ProjectEndpointImplSpec extends BaseRestSpec {
 
     def "Toggle Branch active"() {
         given:
-        Long branchId = written.branch('test-team', 'backend', 'main').id
+        Long branchId = branchId('test-team', 'backend', 'main')
         String ACTIVATE_URL = "${baseUrl()}/projects/branch-active/${branchId}"
         String DE_ACTIVATE_URL = "${baseUrl()}/projects/branch-inactive/${branchId}"
         String WRONG_ID_URL = "${baseUrl()}/projects/branch-inactive/-1"

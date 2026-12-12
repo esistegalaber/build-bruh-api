@@ -12,6 +12,7 @@ import com.egalaber.buildbruh.api.model.IBuildSearch
 import com.egalaber.buildbruh.api.model.IBuildSet
 import com.egalaber.buildbruh.api.model.IBuildTemplate
 import com.egalaber.buildbruh.core.domain.Build
+import groovy.transform.TypeChecked
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import spock.lang.Subject
@@ -24,26 +25,24 @@ class BuildServiceTest extends BaseBuildBruhSpec {
 
     /** backend: builds 1-10 of main and next; frontend: builds 1-3 of main; the build set main takes backend 9 and frontend 1. */
     @Override
-    Closure dbState() {
-        return credentials({
-            (1..10).each { n ->
-                build('backend', 'main', n)
-                build('backend', 'next', n)
-            }
-            (1..3).each { n ->
-                build('frontend', 'main', n)
-            }
-            buildSet('main') {
-                template('backend', 'main', 9)
-                template('frontend', 'main', 1)
-            }
-            buildSet('feature-test-stage-1')
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam()
+        (1..10).each { n ->
+            build('backend', 'main', n)
+            build('backend', 'next', n)
+        }
+        (1..3).each { n ->
+            build('frontend', 'main', n)
+        }
+        buildSet('main').template('backend', 'main', 9).template('frontend', 'main', 1)
+        buildSet('feature-test-stage-1')
+        otherTeam()
     }
 
     def "ById finds existing Build"() {
         when:
-        Optional<IBuild> build = service.byId(written.build('test-team', 'backend', 'main', 1).id)
+        Optional<IBuild> build = service.byId(buildId('test-team', 'backend', 'main', 1))
 
         then:
         build.isPresent()

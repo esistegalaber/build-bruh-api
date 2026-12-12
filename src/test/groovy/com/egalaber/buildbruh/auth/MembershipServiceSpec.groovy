@@ -6,6 +6,7 @@ import com.egalaber.buildbruh.auth.domain.User
 import com.egalaber.buildbruh.auth.service.MembershipService
 import com.egalaber.buildbruh.auth.service.TeamService
 import com.egalaber.buildbruh.auth.service.UserService
+import groovy.transform.TypeChecked
 import jakarta.persistence.EntityManager
 import java.sql.Timestamp
 import java.time.Instant
@@ -37,10 +38,9 @@ class MembershipServiceSpec extends BaseBuildBruhSpec {
 
     /** These tests count the memberships they make: test-team has none. */
     @Override
-    Closure dbState() {
-        return {
-            team('test-team') { }
-        }
+    @TypeChecked
+    void buildBruhState() {
+        team('test-team')
     }
 
     def setup() {

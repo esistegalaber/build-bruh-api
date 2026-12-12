@@ -16,16 +16,16 @@ abstract class BaseTeamScopedSpec extends BaseRestSpec {
     @Autowired
     JdbcTemplate jdbc
 
-    TestRestTemplate other = otherTeam()
+    TestRestTemplate other = otherTeamClient()
 
-    /** The id of test-team, as written. */
+    /** The id of test-team. */
     protected long testTeamId() {
-        written.team('test-team').id
+        teamId('test-team')
     }
 
-    /** The id of other-team, as written. */
+    /** The id of other-team. */
     protected long otherTeamId() {
-        written.team('other-team').id
+        teamId('other-team')
     }
 
     /** Registers a build as the Team of {@code client}; it must succeed. */

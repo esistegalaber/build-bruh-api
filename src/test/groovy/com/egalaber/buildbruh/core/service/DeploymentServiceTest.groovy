@@ -9,6 +9,7 @@ import com.egalaber.buildbruh.api.fault.DataNotFoundException
 import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IDeploymentSearch
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
+import groovy.transform.TypeChecked
 import jakarta.persistence.EntityManager
 import java.time.Instant
 import java.time.LocalDateTime
@@ -35,29 +36,23 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
      * (none).
      */
     @Override
-    Closure dbState() {
-        return credentials({
-            (1..3).each { n ->
-                build('backend', 'main', n)
-            }
-            server 'testserver'
-            server 'staging'
-            server 'prod-1'
-            (1..3).each { days ->
-                deployment('testserver') {
-                    builds 'backend/main#' + days
-                    deployedAt Instant.now().minus(days, ChronoUnit.DAYS)
-                }
-            }
-            deployment('staging') {
-                builds 'backend/main#1'
-                deployedAt Instant.now().minus(5, ChronoUnit.DAYS)
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam()
+        (1..3).each { n ->
+            build('backend', 'main', n)
+        }
+        server('testserver')
+        (1..3).each { days ->
+            deployment('backend/main#' + days, deployedAt: Instant.now().minus(days, ChronoUnit.DAYS))
+        }
+        server('staging').deployment('backend/main#1', deployedAt: Instant.now().minus(5, ChronoUnit.DAYS))
+        server('prod-1')
+        otherTeam()
     }
 
     private Long buildId(long number) {
-        written.build('test-team', 'backend', 'main', number).id
+        buildId('test-team', 'backend', 'main', number)
     }
 
     def "deployedAt is stored in UTC, whatever the JVM's time zone"() {
@@ -147,7 +142,7 @@ class DeploymentServiceTest extends BaseBuildBruhSpec {
         IDeployment deployment = deploymentService.current(serverName)
 
         then: 'the right one should be found'
-        deployment.id == written.deployments('test-team', 'testserver')[0].id
+        deployment.id == deploymentIds('test-team', 'testserver')[0]
     }
 
     def "Current not finding data"() {
