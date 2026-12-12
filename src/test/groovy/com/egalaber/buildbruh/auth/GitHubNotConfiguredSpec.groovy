@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -11,10 +12,10 @@ import org.springframework.http.ResponseEntity
 class GitHubNotConfiguredSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1)
+        otherTeam()
     }
 
     // TC7 (guard)

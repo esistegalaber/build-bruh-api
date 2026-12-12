@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.core.service
 
 import com.egalaber.buildbruh.BaseBuildBruhSpec
 import com.egalaber.buildbruh.api.model.IProject
+import groovy.transform.TypeChecked
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 
@@ -11,13 +12,10 @@ class ProjectServiceTest extends BaseBuildBruhSpec {
     ProjectService projectService
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-            project('abandoned') {
-                active false
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1).project('abandoned', active: false)
+        otherTeam()
     }
 
     def "ProjectData with only active projects"() {

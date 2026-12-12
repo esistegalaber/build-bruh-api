@@ -4,17 +4,17 @@ import static com.egalaber.buildbruh.api.model.ApiModels.*
 
 import com.egalaber.buildbruh.api.BaseRestSpec
 import com.egalaber.buildbruh.api.model.IBuildNumber
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
 class BuildNumberEndpointImplSpec extends BaseRestSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            buildNumber('backend', 'main', 10)
-            buildNumber('backend', 'feature/feature-backend', 10)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().buildNumber('backend', 'main', 10).buildNumber('backend', 'feature/feature-backend', 10)
+        otherTeam()
     }
 
     def "Current() for existing project"() {

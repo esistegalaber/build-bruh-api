@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.core.service
 
 import com.egalaber.buildbruh.BaseBuildBruhSpec
 import com.egalaber.buildbruh.api.model.IBuildNumber
+import groovy.transform.TypeChecked
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 import spock.lang.Unroll
@@ -12,10 +13,10 @@ class BuildNumberServiceTest extends BaseBuildBruhSpec {
     BuildNumberService buildCountService
 
     @Override
-    Closure dbState() {
-        return credentials({
-            buildNumber('backend', 'main', 10)
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().buildNumber('backend', 'main', 10)
+        otherTeam()
     }
 
     @Unroll("#message")

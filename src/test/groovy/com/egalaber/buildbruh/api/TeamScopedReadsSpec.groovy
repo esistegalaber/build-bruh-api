@@ -14,6 +14,7 @@ import com.egalaber.buildbruh.api.model.IDeployment
 import com.egalaber.buildbruh.api.model.IDeploymentSearchResult
 import com.egalaber.buildbruh.api.model.IProject
 import com.egalaber.buildbruh.api.model.ISearchData
+import groovy.transform.TypeChecked
 
 /**
  * What every Team sees of /api/v1: lists, searches, stats, search data and build numbers count only the rows of the
@@ -23,27 +24,16 @@ import com.egalaber.buildbruh.api.model.ISearchData
 class TeamScopedReadsSpec extends BaseTeamScopedSpec {
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 1)
-            build('backoffice', 'main', 1)
-            build('frontend', 'main', 1)
-            project('abandoned') {
-                active false
-            }
-            buildNumber('backend', 'main', 10)
-            server 'testserver'
-            server 'staging'
-            server 'prod-1'
-            3.times {
-                deployment('testserver') {
-                    builds 'backend/main#1'
-                }
-            }
-        }, {
-            branch('backend', 'main')
-            server 'other-server'
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 1).build('backoffice', 'main', 1).build('frontend', 'main', 1)
+                .project('abandoned', active: false).buildNumber('backend', 'main', 10)
+        server('testserver')
+        3.times {
+            deployment('backend/main#1')
+        }
+        server('staging').server('prod-1')
+        otherTeam().branch('backend', 'main').server('other-server')
     }
 
     /** What other-team registers for the reads: two builds of the project scoped. */
@@ -62,12 +52,12 @@ class TeamScopedReadsSpec extends BaseTeamScopedSpec {
 
         then: 'other-team sees its backend and nothing else'
         others*.name == ['backend']
-        others*.id == [written.project('other-team', 'backend').id]
+        others*.id == [projectId('other-team', 'backend')]
         others[0].branches*.name == ['main']
 
         and: 'test-team sees its own projects, with its own backend'
         mine*.name.sort() == ['abandoned', 'backend', 'backoffice', 'frontend']
-        mine.find { it.name == 'backend' }.id == written.project('test-team', 'backend').id
+        mine.find { it.name == 'backend' }.id == projectId('test-team', 'backend')
     }
 
     // TC4

@@ -1,6 +1,7 @@
 package com.egalaber.buildbruh.api.v1.impl
 
 import com.egalaber.buildbruh.api.BaseRestSpec
+import groovy.transform.TypeChecked
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 
@@ -11,12 +12,13 @@ class FilterByDataSpec extends BaseRestSpec {
 
     /** Three builds without data on a branch of their own. */
     @Override
-    Closure dbState() {
-        return credentials({
-            (1..3).each { n ->
-                build('backend', 'base', n)
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam()
+        (1..3).each { n ->
+            build('backend', 'base', n)
+        }
+        otherTeam()
     }
 
     // TC1

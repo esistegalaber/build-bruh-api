@@ -169,26 +169,27 @@ A false positive is suppressed only through the tool's ignore file in the repo r
 
 Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`), through the same repository and credentials as the contract (token or local install: see [The contract](#the-contract); for the DSL, `git checkout v<version>` in the build-bruh-dsl checkout, then `./mvnw install` there). Its dependency sits in the pom profile `dsl`, on by default. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
 
-`StateListener` (in `BaseBuildBruhSpec` and `BaseRestSpec`) runs before each test method, on a connection of its own in auto-commit mode: it empties every table and restarts the sequences (`BuildBruhState.reset`), writes the spec's `dbState()` (`BuildBruhState.write`) and keeps the handles in the spec's `written` field. The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
+Every spec extends `BaseBuildBruhSpec` or `BaseRestSpec`, which extend the DSL's `AbstractBuildBruhSpec` and implement the API's `SpecState` trait (on top of the DSL's `BuildBruhState`). The spec declares its state once, in `buildBruhState()`; before each test method (in `setup()`) the DSL empties every table and restarts the sequences, then writes that state, on a connection of its own in auto-commit mode (`SpecState.buildBruhConnection()`, the Testcontainers database). The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 
-A spec overrides `dbState()`. `credentials(testTeamBlock, otherTeamBlock)` declares the Teams `test-team` (first, so its id is `TEST_TEAM_ID`) and `other-team`, with the tokens `TEST_TOKEN_SECRET` and `OTHER_TEAM_TOKEN_SECRET`, and runs the blocks inside them; the default `dbState()` is just that. `BaseGitHubSignInSpec` declares nothing (an empty database).
+`SpecState` holds `testTeam()` and `otherTeam()`, which declare the Teams `test-team` and `other-team` with the tokens `TEST_TOKEN_SECRET` and `OTHER_TEAM_TOKEN_SECRET`. The default `buildBruhState()` is just those two calls. A spec that needs data overrides it, calls `testTeam()` first (so `test-team` is the first Team, with the id `TEST_TEAM_ID`) and `otherTeam()` too, and chains its own calls after the Team they belong to. Don't call `super.buildBruhState()` and add to it: a Team can't be declared twice. A spec that needs an empty database (`BaseGitHubSignInSpec` and the other sign-in specs) overrides it with an empty body. Put `@TypeChecked` on every `buildBruhState()`, never on the spec class (it breaks Spock's conditions).
 
 ```groovy
 @Override
-Closure dbState() {
-    return credentials({                       // inside team('test-team')
-        build('backend', 'main', 1) { data qa: 'passed' }
-        server 'staging'
-    })
+@TypeChecked
+void buildBruhState() {
+    testTeam().build('backend', 'main', 1, data: [qa: 'passed']).server('staging')
+    otherTeam()
 }
 
 def "reads a build"() {
     expect:
-    restTemplate.getForEntity("${baseUrl()}/builds/${written.build('test-team', 'backend', 'main', 1).id}", Map)
+    restTemplate.getForEntity("${baseUrl()}/builds/${buildId('test-team', 'backend', 'main', 1)}", Map)
 }
 ```
 
-Refer to rows through the handles in `written` (`written.build(team, project, branch, number).id`, `written.server(team, name).id`, `written.team('other-team').id`, …), never through hard-coded ids. Write the closure as `return { … }` or `credentials({ … })`, without a parameter list, and give `team('x')` a block. See the build-bruh-dsl README for everything a declaration offers.
+In a REST spec, `otherTeam()` declares the Team; `otherTeamClient()` is the HTTP client that sends other-team's token. Under `@TypeChecked`, a `deployment` of several builds with options takes its builds as an array: `deployment(['backend/main#2', 'backend/main#1'] as String[], deployedAt: …)`.
+
+Refer to rows through the trait's lookups (`buildId(team, project, branch, number)`, `serverId(team, name)`, `teamId('other-team')`, `deploymentIds(team, server)`, …), never through hard-coded ids. See the build-bruh-dsl README for everything a declaration offers.
 
 ## Formatting
 

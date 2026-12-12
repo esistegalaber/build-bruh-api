@@ -7,6 +7,7 @@ import com.egalaber.buildbruh.auth.service.CreatedToken
 import com.egalaber.buildbruh.auth.service.TeamService
 import com.egalaber.buildbruh.auth.service.TokenService
 import com.egalaber.buildbruh.auth.service.UserService
+import groovy.transform.TypeChecked
 import jakarta.persistence.EntityManager
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -41,8 +42,8 @@ class TokenServiceSpec extends BaseBuildBruhSpec {
 
     /** These tests count the rows they make: no row exists before them. */
     @Override
-    Closure dbState() {
-        return { }
+    @TypeChecked
+    void buildBruhState() {
     }
 
     def setup() {

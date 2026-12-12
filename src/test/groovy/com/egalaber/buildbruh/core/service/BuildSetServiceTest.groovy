@@ -6,6 +6,7 @@ import com.egalaber.buildbruh.BaseBuildBruhSpec
 import com.egalaber.buildbruh.api.fault.InvalidRequestException
 import com.egalaber.buildbruh.api.model.IBuildSetTemplate
 import com.egalaber.buildbruh.api.model.IBuildTemplate
+import groovy.transform.TypeChecked
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Subject
 import spock.lang.Unroll
@@ -19,13 +20,10 @@ class BuildSetServiceTest extends BaseBuildBruhSpec {
     BuildSetTemplateService service
 
     @Override
-    Closure dbState() {
-        return credentials({
-            build('backend', 'main', 9)
-            buildSet('main') {
-                template('backend', 'main', 9)
-            }
-        })
+    @TypeChecked
+    void buildBruhState() {
+        testTeam().build('backend', 'main', 9).buildSet('main').template('backend', 'main', 9)
+        otherTeam()
     }
 
     @Unroll("#message")
@@ -71,7 +69,7 @@ class BuildSetServiceTest extends BaseBuildBruhSpec {
                 branch: 'some-branch'
         )
         IBuildSetTemplate environment = aBuildSetTemplate(
-                id: written.buildSet('test-team', 'main').id,
+                id: buildSetId('test-team', 'main'),
                 name: 'main',
                 buildTemplates: [artifact]
         )

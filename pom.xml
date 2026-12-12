@@ -37,7 +37,7 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <!-- The released build-bruh-dsl the specs run against; a bump is deliberate (Dependabot ignores it) -->
-        <build-bruh-dsl.version>0.3.0</build-bruh-dsl.version>
+        <build-bruh-dsl.version>0.4.0</build-bruh-dsl.version>
         <!-- The released build-bruh-contract the API is generated from, and the one place that names its version; a bump
              is deliberate (Dependabot ignores it). -Dbuild-bruh-contract.version=<v> builds against another one. -->
         <build-bruh-contract.version>1.0.0</build-bruh-contract.version>

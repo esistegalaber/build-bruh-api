@@ -2,6 +2,7 @@ package com.egalaber.buildbruh.auth
 
 import com.egalaber.buildbruh.BaseBuildBruhSpec
 import com.egalaber.buildbruh.auth.service.TeamService
+import groovy.transform.TypeChecked
 import jakarta.persistence.EntityManager
 import java.sql.Timestamp
 import java.time.Instant
@@ -25,8 +26,8 @@ class TeamServiceSpec extends BaseBuildBruhSpec {
 
     /** These tests count the Teams they make: no row exists before them. */
     @Override
-    Closure dbState() {
-        return { }
+    @TypeChecked
+    void buildBruhState() {
     }
 
     /** The rows of team as the database holds them: pending changes are flushed first. */
