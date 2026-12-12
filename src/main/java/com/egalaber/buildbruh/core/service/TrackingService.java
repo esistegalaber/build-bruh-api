@@ -14,9 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Makes sure the project and branch of a build exist, each once per Team, however many builds arrive at once. The
- * unique indexes on {@code project} and {@code branch} decide the race: the insert does nothing when the row exists
- * (a concurrent insert waits for the other transaction), and the read that follows finds the row that won.
+ * Makes sure the project and branch of a build exist, each once per Team, however many builds arrive at once. Each is
+ * read first, and only a miss inserts: a build of a tracked project and branch writes nothing and uses up no id. The
+ * unique indexes on {@code project} and {@code branch} decide the race between two misses: the insert does nothing when
+ * the row exists (a concurrent insert waits for the other transaction), and the read that follows finds the row that
+ * won.
  */
 @Service
 @Transactional
@@ -39,15 +41,22 @@ public class TrackingService {
     }
 
     public void handleBuildCreated(IBuild build) {
-        Long teamId = currentTeam.get().getId();
-        insertProjectIfAbsent(teamId, build.project());
         Project theProject = projectRepository
                 .findOne(ProjectSpecs.projectNamed(build.project()))
-                .orElseThrow();
-        insertBranchIfAbsent(teamId, theProject, build.branch());
+                .orElseGet(() -> {
+                    insertProject(build.project());
+                    return projectRepository
+                            .findOne(ProjectSpecs.projectNamed(build.project()))
+                            .orElseThrow();
+                });
         Branch theBranch = branchRepository
                 .findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
-                .orElseThrow();
+                .orElseGet(() -> {
+                    insertBranch(theProject, build.branch());
+                    return branchRepository
+                            .findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
+                            .orElseThrow();
+                });
         log.info(
                 "handleBuildCreated(build={}) - theProject.id={}, theBranch.id={}",
                 build,
@@ -56,21 +65,21 @@ public class TrackingService {
     }
 
     // Native SQL bypasses the tenant of Hibernate, so team_id is set here; active and version take their defaults.
-    private void insertProjectIfAbsent(Long teamId, String projectName) {
+    private void insertProject(String projectName) {
         entityManager
                 .createNativeQuery("insert into project (name, team_id) values (:name, :teamId) on conflict do nothing")
                 .setParameter("name", projectName)
-                .setParameter("teamId", teamId)
+                .setParameter("teamId", currentTeam.get().getId())
                 .executeUpdate();
     }
 
-    private void insertBranchIfAbsent(Long teamId, Project project, String branchName) {
+    private void insertBranch(Project project, String branchName) {
         entityManager
                 .createNativeQuery(
                         "insert into branch (name, project_id, team_id) values (:name, :projectId, :teamId) on conflict do nothing")
                 .setParameter("name", branchName)
                 .setParameter("projectId", project.getId())
-                .setParameter("teamId", teamId)
+                .setParameter("teamId", currentTeam.get().getId())
                 .executeUpdate();
     }
 }

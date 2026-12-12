@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 @Service
+@Transactional
 public class BuildService {
     private final BuildRepository buildRepository;
     private final BuildSetTemplateRepository buildSetTemplateRepository;
@@ -45,7 +46,6 @@ public class BuildService {
         return buildRepository.findById(id).map(BuildMapper::toApi);
     }
 
-    @Transactional
     public IBuild create(IBuild toCreate) {
         DataLimit.check(toCreate.data(), "build");
         Optional<Build> alreadyExisting = of(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
@@ -64,7 +64,6 @@ public class BuildService {
      * Deep-merges {@code data} into the data of a build, see {@link DataMerge}. The merged data is checked against
      * {@link DataLimit} before anything is saved.
      */
-    @Transactional
     public IBuild mergeData(Long id, Map<String, Object> data) {
         Build build = buildRepository
                 .findById(id)
