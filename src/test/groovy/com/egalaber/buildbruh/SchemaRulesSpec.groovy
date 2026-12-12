@@ -17,7 +17,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
     @Autowired
     JdbcTemplate jdbcTemplate
 
-    // TC7 (task store-data)
     def "The 3 data owners have a non-null jsonb data column"() {
         when:
         List<String> dataColumns = jdbcTemplate.queryForList('''
@@ -31,7 +30,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         dataColumns == ['build', 'build_template', 'deployment']
     }
 
-    // TC7 (task filter-builds-by-data)
     def "build has a GIN index on data with jsonb_path_ops"() {
         when:
         List<String> definitions = jdbcTemplate.queryForList('''
@@ -44,7 +42,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         definitions.any { it.toLowerCase().contains('using gin (data jsonb_path_ops)') }
     }
 
-    // TC6 (task filter-deployments-by-data)
     def "deployment has a GIN index idx_deployment_data on data with jsonb_path_ops"() {
         when:
         List<String> definitions = jdbcTemplate.queryForList('''
@@ -58,7 +55,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         definitions.first().toLowerCase().contains('using gin (data jsonb_path_ops)')
     }
 
-    // TC1 (task optimistic-locking)
     def "Each of the 12 domain tables has a version column, bigint and not null"() {
         when:
         List<String> versioned = jdbcTemplate.queryForList('''
@@ -72,7 +68,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         versioned == VERSIONED_TABLES
     }
 
-    // TC8
     def "The 8 entity tables have team_id, bigint and not null, with a foreign key to team"() {
         when:
         List<String> notNull = jdbcTemplate.queryForList("""
@@ -98,7 +93,6 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
         foreignKeys.sort() == (ENTITY_TABLES + ['team_member', 'token']).sort()
     }
 
-    // TC8
     def "The unique indexes start with team_id, and each entity table has an index on team_id"() {
         when:
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
@@ -128,7 +122,7 @@ class SchemaRulesSpec extends BaseBuildBruhSpec {
                 ENTITY_TABLES.collectEntries { [(it): "${it} (team_id)".toString()] }
     }
 
-    // TC4 (guard; updated by task 02-spring-session-jdbc: not Spring Session's tables, which match session ids and attribute names exactly)
+    // Spring Session's tables are excluded: it matches session ids and attribute names exactly, so they have no collation
     def "Every text column of the application tables uses the collation case_accent_insensitive"() {
         when:
         List<Map<String, Object>> columns = jdbcTemplate.queryForList('''
