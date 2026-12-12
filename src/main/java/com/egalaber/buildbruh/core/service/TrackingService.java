@@ -10,6 +10,8 @@ import com.egalaber.buildbruh.core.repository.ProjectRepository;
 import com.egalaber.buildbruh.core.repository.ProjectSpecs;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import java.util.Optional;
+import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -41,27 +43,25 @@ public class TrackingService {
     }
 
     public void handleBuildCreated(IBuild build) {
-        Project theProject = projectRepository
-                .findOne(ProjectSpecs.projectNamed(build.project()))
-                .orElseGet(() -> {
-                    insertProject(build.project());
-                    return projectRepository
-                            .findOne(ProjectSpecs.projectNamed(build.project()))
-                            .orElseThrow();
-                });
-        Branch theBranch = branchRepository
-                .findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
-                .orElseGet(() -> {
-                    insertBranch(theProject, build.branch());
-                    return branchRepository
-                            .findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch()))
-                            .orElseThrow();
-                });
+        Project theProject = findOrInsert(
+                () -> projectRepository.findOne(ProjectSpecs.projectNamed(build.project())),
+                () -> insertProject(build.project()));
+        Branch theBranch = findOrInsert(
+                () -> branchRepository.findOne(BranchSpecs.branchOfProjectNamed(theProject, build.branch())),
+                () -> insertBranch(theProject, build.branch()));
         log.info(
                 "handleBuildCreated(build={}) - theProject.id={}, theBranch.id={}",
                 build,
                 theProject.getId(),
                 theBranch.getId());
+    }
+
+    // Read first; only a miss inserts (which does nothing if a concurrent insert won) and reads again.
+    private <T> T findOrInsert(Supplier<Optional<T>> find, Runnable insert) {
+        return find.get().orElseGet(() -> {
+            insert.run();
+            return find.get().orElseThrow();
+        });
     }
 
     // Native SQL bypasses the tenant of Hibernate, so team_id is set here; active and version take their defaults.
