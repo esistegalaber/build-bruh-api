@@ -30,16 +30,22 @@ import org.springframework.util.ObjectUtils;
 public class BuildService {
     private final BuildRepository buildRepository;
     private final BuildSetTemplateRepository buildSetTemplateRepository;
+    private final TrackingService trackingService;
 
-    public BuildService(BuildRepository buildRepository, BuildSetTemplateRepository buildSetTemplateRepository) {
+    public BuildService(
+            BuildRepository buildRepository,
+            BuildSetTemplateRepository buildSetTemplateRepository,
+            TrackingService trackingService) {
         this.buildRepository = buildRepository;
         this.buildSetTemplateRepository = buildSetTemplateRepository;
+        this.trackingService = trackingService;
     }
 
     public Optional<IBuild> byId(Long id) {
         return buildRepository.findById(id).map(BuildMapper::toApi);
     }
 
+    @Transactional
     public IBuild create(IBuild toCreate) {
         DataLimit.check(toCreate.data(), "build");
         Optional<Build> alreadyExisting = of(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
@@ -49,7 +55,9 @@ public class BuildService {
         }
         Build newBuild = new Build(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
         newBuild.setData(new HashMap<>(toCreate.data()));
-        return BuildMapper.toApi(buildRepository.save(newBuild));
+        Build saved = buildRepository.save(newBuild);
+        trackingService.handleBuildCreated(toCreate);
+        return BuildMapper.toApi(saved);
     }
 
     /**
