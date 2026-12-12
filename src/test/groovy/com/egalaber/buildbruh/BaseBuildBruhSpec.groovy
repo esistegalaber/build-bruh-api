@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 @SpringBootTest
 @ContextConfiguration
 @Transactional
-@TestExecutionListeners(listeners = [TestTeamListener, AsyncWorkListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
+@TestExecutionListeners(listeners = [TestTeamListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 abstract class BaseBuildBruhSpec extends AbstractBuildBruhSpec implements SpecState {
 
     /** The id of the Team test-team, which {@link SpecState#testTeam()} declares first; {@link TestTeamListener} relies on it. */

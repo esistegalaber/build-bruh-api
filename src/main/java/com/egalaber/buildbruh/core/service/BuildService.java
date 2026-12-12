@@ -27,13 +27,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 @Service
+@Transactional
 public class BuildService {
     private final BuildRepository buildRepository;
     private final BuildSetTemplateRepository buildSetTemplateRepository;
+    private final TrackingService trackingService;
 
-    public BuildService(BuildRepository buildRepository, BuildSetTemplateRepository buildSetTemplateRepository) {
+    public BuildService(
+            BuildRepository buildRepository,
+            BuildSetTemplateRepository buildSetTemplateRepository,
+            TrackingService trackingService) {
         this.buildRepository = buildRepository;
         this.buildSetTemplateRepository = buildSetTemplateRepository;
+        this.trackingService = trackingService;
     }
 
     public Optional<IBuild> byId(Long id) {
@@ -49,14 +55,15 @@ public class BuildService {
         }
         Build newBuild = new Build(toCreate.project(), toCreate.branch(), toCreate.buildNumber());
         newBuild.setData(new HashMap<>(toCreate.data()));
-        return BuildMapper.toApi(buildRepository.save(newBuild));
+        Build saved = buildRepository.save(newBuild);
+        trackingService.handleBuildCreated(toCreate);
+        return BuildMapper.toApi(saved);
     }
 
     /**
      * Deep-merges {@code data} into the data of a build, see {@link DataMerge}. The merged data is checked against
      * {@link DataLimit} before anything is saved.
      */
-    @Transactional
     public IBuild mergeData(Long id, Map<String, Object> data) {
         Build build = buildRepository
                 .findById(id)

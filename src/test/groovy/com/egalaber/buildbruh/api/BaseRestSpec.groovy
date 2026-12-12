@@ -1,7 +1,6 @@
 package com.egalaber.buildbruh.api
 
 
-import com.egalaber.buildbruh.AsyncWorkListener
 import com.egalaber.buildbruh.SpecCredentials
 import com.egalaber.buildbruh.SpecState
 import com.egalaber.buildbruh.TestDatabase
@@ -11,14 +10,12 @@ import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.boot.testcontainers.context.ImportTestcontainers
-import org.springframework.test.context.TestExecutionListeners
 
 /**
  * Created by Josip.Mihelko @ Gmail
  */
 @ImportTestcontainers(TestDatabase)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-@TestExecutionListeners(listeners = [AsyncWorkListener], mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 class BaseRestSpec extends AbstractBuildBruhSpec implements SpecState {
     /** The secret of the token of the Team test-team (declared by default, see {@link SpecState#buildBruhState()}). */
     public static final String TEST_TOKEN_SECRET = SpecCredentials.TEST_TOKEN_SECRET

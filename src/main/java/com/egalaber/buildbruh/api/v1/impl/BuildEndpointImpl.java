@@ -8,11 +8,9 @@ import com.egalaber.buildbruh.api.model.IBuildSearch;
 import com.egalaber.buildbruh.api.model.IBuildSearchResult;
 import com.egalaber.buildbruh.api.v1.BuildsApi;
 import com.egalaber.buildbruh.core.domain.Build;
-import com.egalaber.buildbruh.core.events.BuildCreatedEvent;
 import com.egalaber.buildbruh.core.service.BuildService;
 import jakarta.transaction.Transactional;
 import java.util.Map;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,11 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Transactional
 public class BuildEndpointImpl implements BuildsApi {
-    protected final ApplicationEventPublisher applicationEventPublisher;
     private final BuildService buildService;
 
-    public BuildEndpointImpl(ApplicationEventPublisher applicationEventPublisher, BuildService buildService) {
-        this.applicationEventPublisher = applicationEventPublisher;
+    public BuildEndpointImpl(BuildService buildService) {
         this.buildService = buildService;
     }
 
@@ -45,9 +41,7 @@ public class BuildEndpointImpl implements BuildsApi {
 
     @Override
     public IBuild createBuild(IBuild build) {
-        IBuild created = buildService.create(build);
-        applicationEventPublisher.publishEvent(new BuildCreatedEvent(build));
-        return created;
+        return buildService.create(build);
     }
 
     @Override
