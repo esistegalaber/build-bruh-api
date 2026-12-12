@@ -2,8 +2,6 @@
 
 Spring Boot 4.2 (Java 25) REST API, backed by PostgreSQL 18 with Flyway. Tests are Spock specs (Groovy) on Testcontainers. Build, test and run: see `README.md`.
 
-Layers (`com.egalaber.buildbruh`): `api.v1.impl` (controllers) → `core.service` (+ static mappers in `core.mapping`) → `core.repository` → `core.domain` (entities). The auth domain (users, Teams, memberships and tokens) lives apart from `core`, in `auth.domain` / `auth.repository` / `auth.service`.
-
 ## Gotchas
 
 - **Contract first, and the contract is not here.** The released jar `com.egalaber.buildbruh:build-bruh-contract` (pom property `build-bruh-contract.version`, the one place; Dependabot ignores it, a bump is by hand) holds `openapi/build-bruh-api.yaml`, which generates the endpoint interfaces (`api.v1`) and the `I*` model records (`api.model`), and `auth-openapi/build-bruh-user.yaml` (→ `auth.api` / `auth.api.model`, only for the UI). Never edit or hand-write them, and put no logic in them. Change the contract in build-bruh-contract, release it, bump the version, run `./mvnw generate-sources`, then implement what the compiler asks for. The jar is a plugin dependency of both generator executions (classpath `inputSpec`) and a `test` dependency (`ContractSpec`); it is not served and not in the app jar. Local or rc contract: README, "The contract".
