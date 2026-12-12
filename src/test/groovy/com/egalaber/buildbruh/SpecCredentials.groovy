@@ -1,10 +1,6 @@
 package com.egalaber.buildbruh
 
-/**
- * The secrets of the two tokens every spec starts from: the Teams test-team (first, so its id is
- * {@link BaseBuildBruhSpec#TEST_TEAM_ID}) and other-team are declared by {@link SpecState}, each with a token the
- * REST specs send. The secrets are constants here, as static fields in traits are fragile.
- */
+/** The secrets of the two spec tokens (constants, as static fields in traits are fragile); the Teams are declared in {@link SpecState}. */
 class SpecCredentials {
 
     /** The secret of the token of the Team test-team, which the REST specs send by default. */

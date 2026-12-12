@@ -30,7 +30,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         otherTeam()
     }
 
-    private Long buildId(long number) {
+    private Long mainBuildId(long number) {
         buildId('test-team', 'backend', 'main', number)
     }
     def "Search"() {
@@ -54,7 +54,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = "prod-1"
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: buildId(1)), aBuild(id: buildId(2)), aBuild(id: buildId(3))]
+                builds: [aBuild(id: mainBuildId(1)), aBuild(id: mainBuildId(2)), aBuild(id: mainBuildId(3))]
         )
 
         when:
@@ -100,7 +100,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
         String serverName = 'prod-1'
         IDeployment newDeployment = aDeployment(
                 serverName: serverName,
-                builds: [aBuild(id: buildId(1))]
+                builds: [aBuild(id: mainBuildId(1))]
         )
 
         when: 'creating it and reading it again, as raw JSON'
@@ -123,7 +123,7 @@ class DeploymentEndpointImplSpec extends BaseRestSpec {
     // TC4 (task data-contract), updated by task store-data: the data is stored now
     def "A deployment created with data reads back with that data"() {
         given:
-        Map deployment = [serverName: 'prod-1', builds: [[id: buildId(1)]], data: [a: 1]]
+        Map deployment = [serverName: 'prod-1', builds: [[id: mainBuildId(1)]], data: [a: 1]]
 
         when:
         ResponseEntity<Map> created = restTemplate.postForEntity("${baseUrl()}/deployments", deployment, Map)

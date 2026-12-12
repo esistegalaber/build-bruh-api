@@ -27,19 +27,22 @@ class BaseRestSpec extends AbstractBuildBruhSpec implements SpecState {
     public static final String OTHER_TEAM_TOKEN_SECRET = SpecCredentials.OTHER_TEAM_TOKEN_SECRET
 
     /** Sends the test token as {@code Authorization: Bearer} with every request; {@link #anonymous()} sends none. */
-    TestRestTemplate restTemplate = new TestRestTemplate(
-            new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + TEST_TOKEN_SECRET))
+    TestRestTemplate restTemplate = clientWithToken(TEST_TOKEN_SECRET)
     @LocalServerPort
     Integer port
 
     /** A client that sends other-team's token with every request. */
     protected static TestRestTemplate otherTeamClient() {
-        new TestRestTemplate(new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + OTHER_TEAM_TOKEN_SECRET))
+        clientWithToken(OTHER_TEAM_TOKEN_SECRET)
     }
 
     /** A client that sends no credential on its own. */
     protected static TestRestTemplate anonymous() {
         new TestRestTemplate()
+    }
+
+    private static TestRestTemplate clientWithToken(String secret) {
+        new TestRestTemplate(new RestTemplateBuilder().defaultHeader('Authorization', 'Bearer ' + secret))
     }
 
     protected String baseUrl() {

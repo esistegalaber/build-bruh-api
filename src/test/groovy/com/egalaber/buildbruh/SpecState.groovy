@@ -10,11 +10,9 @@ import org.testcontainers.containers.JdbcDatabaseContainer
  * What the API's specs add to build-bruh-dsl's {@link BuildBruhState}: the default state (the Teams test-team and
  * other-team, each with a token), the two Teams as chain starters, and the connection to the test database.
  * <p>
- * Implemented by {@link BaseBuildBruhSpec} and {@link BaseRestSpec}. A spec that needs more data overrides
- * {@code buildBruhState()}, calls {@link #testTeam()} first (so test-team gets the id
- * {@link BaseBuildBruhSpec#TEST_TEAM_ID}) and {@link #otherTeam()} too, and chains its own calls after the Team they
- * belong to: {@code testTeam().build('backend', 'main', 1).server('srv'); otherTeam().server('x')}. Calling
- * {@code super.buildBruhState()} and adding to it doesn't work: a Team can't be declared twice.
+ * Implemented by {@link BaseBuildBruhSpec} and {@link BaseRestSpec}. A spec with more data overrides
+ * {@code buildBruhState()} and chains its calls after the Team they belong to (README, "Specs and their database state"):
+ * {@code testTeam().build('backend', 'main', 1).server('srv'); otherTeam().server('x')}.
  */
 trait SpecState extends BuildBruhState {
 
