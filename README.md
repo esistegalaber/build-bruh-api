@@ -108,7 +108,7 @@ CI is built from the shared stages of [build-bruh-workflows](https://github.com/
 | Workflow | Runs on | What |
 |---|---|---|
 | `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate; `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
-| `release.yml` | `vX.Y.Z` tags, hand-started runs on `main` | `check.yml`, then the Image stage with `publish: true`, which packs the jar that run tested (see [Run as Docker service](#run-as-docker-service)) |
+| `release.yml` | `vX.Y.Z` tags, hand-started runs on `main` | `check.yml`, then the Image stage with `publish: true`, which packs the jar that run tested (see [Run as Docker service](#run-as-docker-service)), then the Register build stage, which registers the build in Build Bruh (Actions secret `BRUH_TOKEN`, a Team token `build-bruh-api`; only warns when Build Bruh fails) |
 | `ghcr-cleanup.yml` | weekly, by hand | the Image cleanup stage |
 
 A new push to a PR cancels its running `check.yml`. The checks are the same as before, except that there is no image smoke test in CI. Only `release.yml` holds `packages: write`.
@@ -451,7 +451,7 @@ exception class>`). A workspace the user left is dropped at their next sign-in.
 
 Create a GitHub release with a new tag `vX.Y.Z` on a commit of `main`. CI builds, tests and checks that commit and
 publishes the image as `X.Y.Z`, `X.Y` and `latest` (pre-releases such as `v1.0.0-rc1` don't get `latest`). The
-version comes from the tag only: `pom.xml` stays at `1.0-SNAPSHOT` and is never bumped.
+version comes from the tag only: `pom.xml` stays at `1.0-SNAPSHOT` and is never bumped. Each release run (a tag or a hand-started run on `main`) also registers its build in Build Bruh, with the image reference as `artifact`.
 
 ## License
 
