@@ -7,7 +7,7 @@ import java.sql.DriverManager
 import org.testcontainers.containers.JdbcDatabaseContainer
 
 /**
- * What the API's specs add to build-bruh-dsl's {@link BuildBruhState}: the default state (the Teams test-team and
+ * What the API's specs add to the DSL's {@link BuildBruhState}: the default state (the Teams test-team and
  * other-team, each with a token), the two Teams as chain starters, and the connection to the test database.
  * <p>
  * Implemented by {@link BaseBuildBruhSpec} and {@link BaseRestSpec}. A spec with more data overrides

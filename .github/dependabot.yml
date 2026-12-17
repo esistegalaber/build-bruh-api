@@ -33,11 +33,9 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
-    # build-bruh-dsl and build-bruh-contract come from GitHub Packages, which Dependabot can't read without a token. Their
-    # bumps are deliberate anyway: a change that needs a new DSL (a migration) bumps the DSL first, a contract change
-    # bumps the contract, then the pom.
+    # build-bruh-contract comes from GitHub Packages, which Dependabot can't read without a token. Its bumps are
+    # deliberate anyway: a contract change bumps the contract, then the pom.
     ignore:
-      - dependency-name: com.egalaber.buildbruh:build-bruh-dsl
       - dependency-name: com.egalaber.buildbruh:build-bruh-contract
     groups:
       maven-minor-and-patch:
