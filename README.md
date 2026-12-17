@@ -465,6 +465,6 @@ version comes from the tag only: `pom.xml` stays at `1.0-SNAPSHOT` and is never 
 
 ## License
 
-build-bruh-api is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`) from `v0.6.0` on. Releases up to `v0.5.0` stay under Apache 2.0.
+build-bruh-api is licensed under the [MIT License](LICENSE) from the release after `v0.9.0` on. Releases `v0.6.0` to `v0.9.0` stay under AGPL-3.0-only, and releases up to `v0.5.0` under Apache 2.0.
 
 The API contract lives in [build-bruh-contract](https://github.com/esistegalaber/build-bruh-contract), which says under which licence it is published.

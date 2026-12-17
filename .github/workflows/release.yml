@@ -38,6 +38,7 @@ jobs:
       artifact: app-jar
       artifact-path: target
       description: "Build Bruh REST API: builds, build sets, servers and deployments"
+      licence: MIT
       publish: true
 
   # The reference of the image the Image stage published: the tag without its v on a release, sha-<7> on main
