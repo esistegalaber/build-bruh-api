@@ -1,6 +1,8 @@
 # Build Bruh
 
 [![Check](https://github.com/esistegalaber/build-bruh-api/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/esistegalaber/build-bruh-api/actions/workflows/check.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=esistegalaber_build-bruh-api&metric=coverage)](https://sonarcloud.io/summary/new_code?id=esistegalaber_build-bruh-api)
 
 Build Bruh is a small REST service that keeps track of **what your CI has built and where it has been deployed**.
 
@@ -103,11 +105,11 @@ Requires JDK 25 or newer, and a running Docker daemon for the tests. The build n
 
 ## CI
 
-CI is built from the shared stages of [build-bruh-workflows](https://github.com/esistegalaber/build-bruh-workflows) (its README lists each stage and its inputs), Every stage only calls this repo's own commands, so each build, test and check also runs locally without that repo. The stages are pinned to a release by its full commit SHA (`# vX.Y.Z` names the version); Dependabot's `github-actions` updates bump the pin. Because that repo is private, the `github-actions` entry in `.github/dependabot.yml` reads it through a `git` registry, with the Dependabot secret `BUILD_BRUH_WORKFLOWS_TOKEN` (Settings → Secrets and variables → Dependabot; not an Actions secret): a fine-grained token with Contents read-only on build-bruh-workflows only. When it expires, Dependabot's `github_actions` run fails with "Either the repo doesn't exist, or Dependabot doesn't have access to it" and bumps nothing: create a new token with the same scope and replace the secret's value, then trigger the run (Insights → Dependency graph → Dependabot → Check for updates). Until then, bump the pin by hand as that README's "Moving to a new version" says. Tool versions (Trivy, gitleaks, Semgrep, actionlint, zizmor, diff-cover) are set only there.
+CI is built from the shared stages of [build-bruh-workflows](https://github.com/esistegalaber/build-bruh-workflows) (its README lists each stage and its inputs). Every stage only calls this repo's own commands, so each build, test and check also runs locally without that repo. The stages are pinned to a release by its full commit SHA (`# vX.Y.Z` names the version); Dependabot's `github-actions` updates bump the pin (or bump it by hand, as that README's "Moving to a new version" says). Tool versions (Trivy, gitleaks, Semgrep, actionlint, zizmor, diff-cover) are set only there.
 
 | Workflow | Runs on | What |
 |---|---|---|
-| `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate; `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
+| `check.yml` | pushes to `main`, PRs (and called by `release.yml`) | `build`: the Maven build (`./mvnw -B verify`, uploads the jar as `app-jar`), Dependency scan, Coverage gate, Sonar; `security`: the Security stage; `workflow-lint`: the Workflow lint stage |
 | `release.yml` | `vX.Y.Z` tags, hand-started runs on `main` | `check.yml`, then the Image stage with `publish: true`, which packs the jar that run tested (see [Run as Docker service](#run-as-docker-service)), then the Register build stage, which registers the build in Build Bruh (Actions secret `BRUH_TOKEN`, a Team token `build-bruh-api`; only warns when Build Bruh fails) |
 | `ghcr-cleanup.yml` | weekly, by hand | the Image cleanup stage |
 
@@ -164,6 +166,10 @@ Every push and PR runs three checks in CI. Semgrep and gitleaks run in the `secu
 The Image stage's Trivy scan (`release.yml`: release tags and hand-started runs on `main`) covers the base image's OS packages. Dependabot proposes updates for GitHub Actions, Maven dependencies and the Docker base images.
 
 A false positive is suppressed only through the tool's ignore file in the repo root (`.semgrepignore`, `.gitleaksignore`, `.trivyignore`), and every entry carries a comment that says why. Run a check locally with its Docker image, for example `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo`.
+
+## SonarCloud
+
+The `build` job ends with the Sonar stage: `./mvnw -B sonar:sonar` sends the analysis, with the JaCoCo report the build wrote, to the SonarCloud project [`esistegalaber_build-bruh-api`](https://sonarcloud.io/project/overview?id=esistegalaber_build-bruh-api) (the `sonar.*` properties are in `pom.xml`). It runs on pushes to `main` and on PRs, and does nothing, without failing the job, on release tags (each tag would become a Sonar branch), without the Actions secret `SONAR_TOKEN` (Dependabot PRs get no secrets, and `release.yml`'s call doesn't pass it) and while the repo is private (SonarCloud's free plan covers public repos only). Sonar's quality gate is informational: it is not a required check, and the [Coverage gate](#coverage-gate) stays the check that blocks a merge, next to the [security checks](#security-checks). SonarCloud's Automatic Analysis must stay off, because it clashes with this analysis.
 
 ## Specs and their database state
 
