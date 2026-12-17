@@ -36,8 +36,6 @@
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
-        <!-- The released build-bruh-dsl the specs run against; a bump is deliberate (Dependabot ignores it) -->
-        <build-bruh-dsl.version>0.4.0</build-bruh-dsl.version>
         <!-- The released build-bruh-contract the API is generated from, and the one place that names its version; a bump
              is deliberate (Dependabot ignores it). -Dbuild-bruh-contract.version=<v> builds against another one. -->
         <build-bruh-contract.version>1.0.0</build-bruh-contract.version>
@@ -171,7 +169,7 @@
         </dependency>
     </dependencies>
 
-    <!-- GitHub Packages of the owner: build-bruh-contract and build-bruh-dsl. It needs a token even to read (server id
+    <!-- GitHub Packages of the owner: build-bruh-contract. It needs a token even to read (server id
          github in ~/.m2/settings.xml locally, see the README; the PACKAGES_TOKEN secret in CI). -->
     <repositories>
         <repository>
@@ -482,27 +480,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <!-- The specs' database state: build-bruh-dsl (a test dependency), from the GitHub Packages repository above. -->
-        <profile>
-            <id>dsl</id>
-            <activation>
-                <!-- On unless disabled, also when another profile is switched on (activeByDefault would turn off then) -->
-                <property>
-                    <name>!dsl.off</name>
-                </property>
-            </activation>
-            <dependencies>
-                <!-- Declares the database state of each spec (BuildBruhState); from GitHub Packages, or from ~/.m2 after
-                     ./mvnw install in the build-bruh-dsl checkout at the same version -->
-                <dependency>
-                    <groupId>com.egalaber.buildbruh</groupId>
-                    <artifactId>build-bruh-dsl</artifactId>
-                    <version>${build-bruh-dsl.version}</version>
-                    <scope>test</scope>
-                </dependency>
-            </dependencies>
-        </profile>
-    </profiles>
 </project>

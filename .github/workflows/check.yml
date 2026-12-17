@@ -10,7 +10,7 @@ on:
   workflow_call:
     secrets:
       PACKAGES_TOKEN:
-        description: Classic PAT with read:packages, which resolves build-bruh-contract and build-bruh-dsl from GitHub Packages
+        description: Classic PAT with read:packages, which resolves build-bruh-contract from GitHub Packages
         required: false
 
 permissions: {}
@@ -24,9 +24,9 @@ concurrency:
 
 jobs:
   # The specs and the build on PostgreSQL 18: the Testcontainers database, its image named by the pom property
-  # test.postgresql.image. build-bruh-contract (the API is generated from it) and build-bruh-dsl (a test dependency) come
-  # from GitHub Packages, which needs a token even to read. Maven packages are scoped to their own repo, so this repo's
-  # GITHUB_TOKEN can't read them: the secret PACKAGES_TOKEN holds a classic PAT with read:packages.
+  # test.postgresql.image. build-bruh-contract (the API is generated from it) comes from GitHub Packages, which needs a
+  # token even to read. Maven packages are scoped to their own repo, so this repo's GITHUB_TOKEN can't read them: the
+  # secret PACKAGES_TOKEN holds a classic PAT with read:packages.
   build:
     name: Build
     runs-on: ubuntu-latest

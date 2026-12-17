@@ -95,7 +95,7 @@ Tests are Spock specifications that run against a PostgreSQL 18 started by Testc
 
 ## Build
 
-Requires JDK 25 or newer, and a running Docker daemon for the tests. The build needs build-bruh-contract (it generates the API from it) and the specs build-bruh-dsl, which Maven fetches from GitHub Packages: see [The contract](#the-contract) for the credentials.
+Requires JDK 25 or newer, and a running Docker daemon for the tests. The build needs build-bruh-contract (it generates the API from it), which Maven fetches from GitHub Packages: see [The contract](#the-contract) for the credentials.
 
 ```shell
 ./mvnw verify    # the tests run on PostgreSQL 18, started by Testcontainers
@@ -117,7 +117,7 @@ A new push to a PR cancels its running `check.yml`. The checks are the same as b
 
 The API holds no contract of its own. It generates its interfaces and models from `com.egalaber.buildbruh:build-bruh-contract` (`openapi/build-bruh-api.yaml` and `auth-openapi/build-bruh-user.yaml` of its jar, read from the classpath by both `openapi-generator-maven-plugin` executions), at the version of the pom property `build-bruh-contract.version`, the one place that names it. The jar is also a `test` dependency (`ContractSpec` reads both contracts from it); it never reaches the app jar or the image. To change the contract, change build-bruh-contract and release it; then bump the property here by hand (Dependabot ignores it) and implement what the compiler asks for.
 
-GitHub Packages needs a token even to read, so set it up once, either way (the same goes for build-bruh-dsl, see [Specs and their database state](#specs-and-their-database-state)):
+GitHub Packages needs a token even to read, so set it up once, either way:
 
 - **A token:** a personal access token with `read:packages`, as a server with the id `github` in `~/.m2/settings.xml` (the id of the one repository, `https://maven.pkg.github.com/esistegalaber/*`, that serves every package of the owner; declared as a plugin repository too, for the generator's contract dependency):
 
@@ -167,9 +167,9 @@ A false positive is suppressed only through the tool's ignore file in the repo r
 
 ## Specs and their database state
 
-Every spec declares the database state it needs with build-bruh-dsl (a Groovy DSL in its own repo) and gets exactly that state before each test: no shared SQL file. The DSL is a test dependency, a released and pinned `com.egalaber.buildbruh:build-bruh-dsl` (the pom property `build-bruh-dsl.version`), published to GitHub Packages (`esistegalaber/build-bruh-dsl`), through the same repository and credentials as the contract (token or local install: see [The contract](#the-contract); for the DSL, `git checkout v<version>` in the build-bruh-dsl checkout, then `./mvnw install` there). Its dependency sits in the pom profile `dsl`, on by default. Dependabot ignores the DSL, so **bumping it is by hand**: release the new DSL first (a migration needs that anyway), then change `build-bruh-dsl.version` in the pom.
+Every spec declares the database state it needs with the state DSL and gets exactly that state before each test: no shared SQL file. The DSL is the API's own test code, in `src/test/groovy/com/egalaber/buildbruh/dsl/` (package `com.egalaber.buildbruh.dsl`): the `BuildBruhState` trait (chained methods and id lookups), `AbstractBuildBruhSpec` (which writes the declared state before every test), `StateWriter` (the plain JDBC writer) and `DatabaseReset`. It was copied from build-bruh-dsl v0.4.0 (commit `596a1d6`) and has no release or version of its own: a schema change and its DSL change are one commit.
 
-Every spec extends `BaseBuildBruhSpec` or `BaseRestSpec`, which extend the DSL's `AbstractBuildBruhSpec` and implement the API's `SpecState` trait (on top of the DSL's `BuildBruhState`). The spec declares its state once, in `buildBruhState()`; before each test method (in `setup()`) the DSL empties every table and restarts the sequences, then writes that state, on a connection of its own in auto-commit mode (`SpecState.buildBruhConnection()`, the Testcontainers database). The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
+Every spec extends `BaseBuildBruhSpec` or `BaseRestSpec`, which extend `AbstractBuildBruhSpec` and implement the API's `SpecState` trait (on top of `BuildBruhState`). The spec declares its state once, in `buildBruhState()`; before each test method (in `setup()`) the DSL empties every table and restarts the sequences, then writes that state, on a connection of its own in auto-commit mode (`SpecState.buildBruhConnection()`, the Testcontainers database). The rows are committed, so the REST server sees them. A transactional spec (`BaseBuildBruhSpec`) still rolls back what the test writes itself.
 
 `SpecState` holds `testTeam()` and `otherTeam()`, which declare the Teams `test-team` and `other-team` with the tokens `TEST_TOKEN_SECRET` and `OTHER_TEAM_TOKEN_SECRET`. The default `buildBruhState()` is just those two calls. A spec that needs data overrides it, calls `testTeam()` first (so `test-team` is the first Team, with the id `TEST_TEAM_ID`) and `otherTeam()` too, and chains its own calls after the Team they belong to. Don't call `super.buildBruhState()` and add to it: a Team can't be declared twice. A spec that needs an empty database (`BaseGitHubSignInSpec` and the other sign-in specs) overrides it with an empty body. Put `@TypeChecked` on every `buildBruhState()`, never on the spec class (it breaks Spock's conditions).
 
@@ -189,7 +189,17 @@ def "reads a build"() {
 
 In a REST spec, `otherTeam()` declares the Team; `otherTeamClient()` is the HTTP client that sends other-team's token. Under `@TypeChecked`, a `deployment` of several builds with options takes its builds as an array: `deployment(['backend/main#2', 'backend/main#1'] as String[], deployedAt: …)`.
 
-Refer to rows through the trait's lookups (`buildId(team, project, branch, number)`, `serverId(team, name)`, `teamId('other-team')`, `deploymentIds(team, server)`, …), never through hard-coded ids. See the build-bruh-dsl README for everything a declaration offers.
+What a declaration offers:
+
+- **Chained methods:** each returns the trait, so calls chain. `team(name)`, `member(login)`, `project(name)`, `branch(project, name)`, `build(project, branch, number)`, `buildNumber(project, branch, number)`, `server(name)`, `deployment(buildKey…)`, `buildSet(name)`, `template(project, branch, number)` and `token(name, secret: …)`. Required values are positional, optional ones are named options (`version` on all but `token`; `data` on `build`, `deployment` and `template`; `createdAt`, `joinedAt`, `deployedAt`, `revokedAt` and `active` where they fit). A `deployment` belongs to the most recent `server` and names its builds as `project/branch#number` keys of the same Team; a `template` to the most recent `buildSet`. Every call belongs to the most recent `team`; `token(…, secret: 'bruh_ABCDEFGHrest')` stores the SHA-256 hex hash and the prefix `ABCDEFGH`.
+- **`@TypeChecked`** on `buildBruhState()` turns a misspelt method, an unknown option and an option of the wrong type into compile errors. Put it on the method: on a whole Spock spec it breaks Spock's conditions. Without it the DSL checks the options at run time and throws a `DeclarationException` naming the key.
+- **Lookups:** refer to rows through the trait's lookups, never through hard-coded ids: `teamId(t)`, `memberId(t, login)`, `projectId(t, p)`, `branchId(t, p, b)`, `buildId(t, p, b, n)`, `buildNumberId(t, p, b)`, `serverId(t, s)`, `deploymentIds(t, s)` (a list, in declared order), `buildSetId(t, name)` and `tokenId(t, name)` return the ids of the last write. An undeclared name, or a lookup before the first write (in `setupSpec`, say), throws an `IllegalStateException` naming it.
+- **When it runs:** `setupSpec` declares and checks the whole declaration once; `setup` resets the database and writes the declared state before every test. A spec's own `setup()` runs after that.
+- **Defaults:** a Team gets provider `github`, a unique `provider_id` and its name as login. A token in a Team without members is created by `<team>-admin`, a member of it; with members, by the first one. Timestamps default to one instant per write; `createdAt`, `joinedAt`, `deployedAt` and token `revokedAt` set them. `version` and `data` keep their column defaults when not set.
+- **`buildNumber('backend', 'main', 5)`** writes the `build_number` row; builds don't create one.
+- **Mistakes** (a call before its parent, an unknown option, an unknown build in a deployment, a duplicate build, server, member, token or build set, a secret without `bruh_` or with fewer than 8 characters after it) fail the spec in `setupSpec` with a `DeclarationException` naming the culprit, before the first row is written.
+- **The reset** (`DatabaseReset.reset`) truncates every table except `flyway_schema_history` (`TRUNCATE … RESTART IDENTITY CASCADE`). A table the DSL doesn't know makes it fail, naming the table, before anything is truncated: a migration that adds a table adds it to `DatabaseReset.KNOWN_TABLES` in the same change, and a column the writer must fill needs a line in `StateWriter`.
+- **Connections:** the base spec asks `buildBruhConnection()` for a connection for each write, closes it after use, and neither commits it nor changes its auto-commit mode. On a connection in auto-commit mode a database error in the middle of a write leaves the rows before it.
 
 ## Formatting
 
