@@ -1,10 +1,8 @@
 # The checks, on the shared stages of esistegalaber/build-bruh-workflows (pinned to a release by its commit SHA;
-# Dependabot bumps the pin). Runs on pushes to main and PRs, and is called by release.yml before an image is built.
+# Dependabot bumps the pin). Runs on PRs, and is called by release.yml (pushes to main, tags, hand-started runs) before an image is built.
 name: Check
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     types: [ opened, synchronize, reopened ]
   workflow_call:
@@ -13,13 +11,13 @@ on:
         description: Classic PAT with read:packages, which resolves build-bruh-contract from GitHub Packages
         required: false
       SONAR_TOKEN:
-        description: SonarCloud token; release.yml doesn't pass it, so the Sonar step does nothing in its runs
+        description: SonarCloud token; release.yml passes it, so main is analysed in its runs
         required: false
 
 permissions: {}
 
 # One run per ref at a time. On PRs, a new push cancels the running one: its result would be replaced anyway. On main,
-# runs queue, so a push and a release run on main run their checks one after the other. In a called workflow
+# runs queue, so a push's run and a hand-started release run on main run their checks one after the other. In a called workflow
 # github.workflow is the caller's, so the group is named here, apart from release.yml's.
 concurrency:
   group: check-${{ github.ref }}
@@ -57,7 +55,7 @@ jobs:
           report: target/site/jacoco/jacoco.xml
           src-roots: src/main/java
       # SonarCloud analysis with the JaCoCo report; informational (the Coverage gate above is the enforced check). The stage
-      # does nothing on tags, without a token (Dependabot PRs, release.yml's call: the secret isn't passed) and while the repo is private.
+      # does nothing on tags, without a token (Dependabot PRs: they get no secrets) and while the repo is private.
       - uses: esistegalaber/build-bruh-workflows/.github/actions/sonar@1f41a5a230eafc0d59b112c653bac4064574c167 # v0.5.0
         with:
           sonar-token: ${{ secrets.SONAR_TOKEN }}
